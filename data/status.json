@@ -1,12 +1,11 @@
 {
- "run": "2026-11-29T23:34:04Z",
- "seconds": 42,
+ "run": "2026-11-29T23:35:23Z",
+ "seconds": 70,
  "events": 401,
  "states": {
-  "done": 267,
+  "done": 269,
   "closed": 15,
-  "pending": 117,
-  "new": 2
+  "pending": 117
  },
  "source_failures": {
   "dukascopy": 1,
@@ -16,7 +15,7 @@
  "translator_failures": {
   "google": 0
  },
- "with_prices": 285,
+ "with_prices": 287,
  "cnn": "ok: 38234 постов в архиве, 449 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
@@ -28,12 +27,13 @@
   "ts-117039604712486897",
   "ts-116404390855989138",
   "ts-116290846597255331",
-  "ts-116255809955960965",
-  "ts-116253527175738987"
+  "ts-116253388303392718",
+  "ts-116250236426568567"
  ],
  "finished": 5,
+ "dukascopy_days": 1,
  "histdata_months": 8,
- "backlog": 119,
+ "backlog": 117,
  "untranslated": 0,
  "idle": 0,
  "words": 160,
