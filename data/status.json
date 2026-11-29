@@ -1,12 +1,12 @@
 {
- "run": "2026-11-29T23:27:28Z",
- "seconds": 84,
+ "run": "2026-11-29T23:29:30Z",
+ "seconds": 157,
  "events": 401,
  "states": {
-  "done": 263,
-  "closed": 14,
-  "pending": 117,
-  "new": 7
+  "done": 264,
+  "closed": 15,
+  "pending": 116,
+  "new": 6
  },
  "source_failures": {
   "dukascopy": 1,
@@ -16,7 +16,7 @@
  "translator_failures": {
   "google": 0
  },
- "with_prices": 279,
+ "with_prices": 281,
  "cnn": "ok: 38234 постов в архиве, 449 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
@@ -25,19 +25,20 @@
  "updated": [
   "ts-117470376164503349",
   "ts-117369363664701946",
+  "ts-117266146923128186",
   "ts-117039604712486897",
   "ts-116404390855989138",
   "ts-116290846597255331",
-  "ts-116261796648776538"
+  "ts-116256218451397252"
  ],
- "finished": 5,
- "dukascopy_days": 4,
+ "finished": 6,
+ "dukascopy_days": 6,
  "histdata_months": 7,
- "backlog": 124,
+ "backlog": 122,
  "untranslated": 0,
  "idle": 0,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-117266146923128186: URLError: <urlopen error timed out>"
+  "dukascopy-day ts-117232304514057261: TimeoutError: The read operation timed out"
  ]
 }
