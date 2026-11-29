@@ -149,7 +149,7 @@ def fetch_posts():
         if t < since:
             continue
         text = clean(p.get('content') or p.get('text') or '')
-        if len(text) < 15 or re.fullmatch(r'(RT\s*)?https?://\S+', text) or re.match(r'RT\s*@', text):
+        if len(text) < 15 or re.fullmatch(r'(RT\s*)?https?://\S+', text) or re.match(r'RT\b', text):
             continue
         if not relevant(text):
             continue
@@ -419,7 +419,7 @@ def main():
     path = os.path.join(DATA, 'events.json')
     state = load_json(path, {'events': []})
     known = {e['id']: e for e in state.get('events', [])
-             if not (e.get('type') == 'post' and re.match(r'RT\s*@', e['phrases'][0].get('text', '')))}
+             if not (e.get('type') == 'post' and re.match(r'RT\b', e['phrases'][0].get('text', '')))}
 
     manual = load_json(os.path.join(DATA, 'manual.json'), {'events': []}).get('events', [])
     for m in manual:

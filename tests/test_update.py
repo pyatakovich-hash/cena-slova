@@ -23,6 +23,7 @@ posts = [
     {'id': 1005, 'created_at': '2026-11-26T22:40:00Z', 'content': 'We will hit their oil terminals very hard &amp; fast'},
     {'id': 1006, 'created_at': '2026-11-21T14:00:00Z', 'content': 'OPEC must lower prices immediately!'},
     {'id': 1007, 'created_at': '2026-11-26T12:00:00Z', 'content': 'RT @someone Great energy at the rally!'},
+    {'id': 1008, 'created_at': '2026-11-26T12:05:00Z', 'content': 'RT: https://truthsocial.com/users/x/statuses/1 Iran oil'},
 ]
 calls = []
 def fake_get(url, timeout=40, tries=3, data=None, headers=None, backoff=1.5):
