@@ -44,7 +44,7 @@ PRE, POST = 30, 90                                    # минуты до и п�
 DUKA_LAG = dt.timedelta(hours=2)                      # через сколько после окна ждём файлы Dukascopy
 YAHOO_DAYS = 6.5                                      # глубина минуток у Yahoo
 MAX_TEXT = 1000
-BUDGET = float(os.environ.get('RUN_BUDGET') or 420)    # секунд на запуск, потом сохраняем что есть
+BUDGET = float(os.environ.get('RUN_BUDGET') or 900)    # секунд на запуск, потом сохраняем что есть
 T_START = time.time()
 fails = {'dukascopy': 0, 'yahoo': 0}                 # подряд идущие ошибки источника
 
