@@ -39,11 +39,11 @@ UA = ('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
 
 SINCE = os.environ.get('SINCE') or '2026-02-28'      # начало войны с Ираном
 MAX_POSTS = int(os.environ.get('MAX_POSTS') or 150)   # сколько последних постов держать
-PER_RUN = int(os.environ.get('PER_RUN') or 12)        # сколько событий обновлять за запуск
+PER_RUN = int(os.environ.get('PER_RUN') or 40)        # сколько событий обновлять за запуск
 MAX_TRIES = 40                                        # потом событие считаем безнадёжным
 PRE, POST = 30, 90                                    # минуты до и после
 DUKA_LAG = dt.timedelta(hours=2)                      # через сколько после окна ждём файлы Dukascopy
-YAHOO_DAYS = 6.5                                      # глубина минуток у Yahoo
+YAHOO_DAYS = 29                                       # минутки Yahoo есть примерно за 30 дней
 MAX_TEXT = 1000
 BUDGET = float(os.environ.get('RUN_BUDGET') or 600)    # секунд на запуск, потом сохраняем что есть
 T_START = time.time()
@@ -252,8 +252,9 @@ def yahoo_window(start, n):
         yf = None
     if yf is not None:
         age = dt.datetime.now(dt.timezone.utc) - start
-        interval = '1m' if age < dt.timedelta(days=6.5) else '2m'
+        interval = '1m' if age < dt.timedelta(days=29) else '2m'
         stats['yahoo_calls'] += 1
+        time.sleep(0.4)
         df = yf.Ticker('BZ=F').history(start=start - 3 * MIN, end=start + (n + 1) * MIN,
                                        interval=interval, prepost=True, auto_adjust=False)
         if df is not None and len(df):
@@ -302,43 +303,47 @@ def coverage(vals, a=0, b=None):
 
 
 def update_prices(ev, now):
+    """Свежие и недавние события (до 29 дней) берём у Yahoo, старые и запасной вариант — Dukascopy."""
     start, n, end, anchor = window_of(ev)
     ia = int((anchor.replace(second=0, microsecond=0) - start) / MIN)
     recent = now - start < dt.timedelta(days=YAHOO_DAYS)
     final = now - end >= DUKA_LAG
-    vals, src, pending = None, None, True
-    if (final or not recent) and fails['dukascopy'] < 5:
-        try:
-            vals, pending = duka_window(start, n, now)
-            src = 'dukascopy'
-            fails['dukascopy'] = 0
-        except Exception as e:
-            fails['dukascopy'] += 1
-            note(f'dukascopy {ev["id"]}: {type(e).__name__}: {e}')
-    if recent and (vals is None or coverage(vals) < 0.3) and fails['yahoo'] < 4:
+    vals, src, errored = None, None, False
+    if recent and fails['yahoo'] < 4:
         try:
             y = yahoo_window(start, n)
             fails['yahoo'] = 0
-            if y and coverage(y) > (coverage(vals) if vals else 0):
+            if y and coverage(y) > 0:
                 vals, src = y, 'yahoo'
         except Exception as e:
             fails['yahoo'] += 1
+            errored = True
             note(f'yahoo {ev["id"]}: {type(e).__name__}: {e}')
+    if (vals is None or coverage(vals) < 0.3) and (final or not recent) and fails['dukascopy'] < 5:
+        try:
+            d, pending = duka_window(start, n, now)
+            fails['dukascopy'] = 0
+            errored = errored or pending
+            if d and coverage(d) > (coverage(vals) if vals else 0):
+                vals, src = d, 'dukascopy'
+        except Exception as e:
+            fails['dukascopy'] += 1
+            errored = True
+            note(f'dukascopy {ev["id"]}: {type(e).__name__}: {e}')
     ev['tries'] = ev.get('tries', 0) + 1
     if vals:
         ev['prices'] = {'source': src, 'start': iso(start), 'step': 60, 'values': vals}
         stats['updated'].append(ev['id'])
-    has_any = bool(vals) and coverage(vals) > 0
     near_anchor = bool(vals) and coverage(vals, ia, ia + 16) > 0
-    if final and src == 'dukascopy' and not pending:
-        ev['state'] = 'done' if near_anchor else 'closed'
-    elif final and has_any and not recent:
-        ev['state'] = 'done' if near_anchor else 'closed'
-    elif ev['tries'] >= MAX_TRIES:
-        ev['state'] = 'done' if near_anchor else 'failed'
+    if not final:
+        ev['state'] = 'pending'
+    elif near_anchor:
+        ev['state'] = 'done'
+    elif not errored or ev['tries'] >= MAX_TRIES:
+        ev['state'] = 'closed'          # источники ответили, но торгов не было (выходные, ночь)
     else:
         ev['state'] = 'pending'
-    ev['closed'] = ev['state'] in ('closed', 'failed')
+    ev['closed'] = ev['state'] == 'closed'
 
 
 # ---------- перевод ----------

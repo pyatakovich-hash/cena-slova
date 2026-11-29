@@ -62,10 +62,13 @@ st = json.load(open(os.path.join(tmp, 'status.json')))
 print('ids', sorted(ev), 'states', st['states'], 'errors', st['errors'])
 assert set(ev) == {'manual-2026-04-01-address', 'ts-1001', 'ts-1003', 'ts-1005', 'ts-1006'}, ev.keys()
 e = ev['ts-1003']; v = e['prices']['values']
-assert e['state'] == 'done' and e['prices']['source'] == 'dukascopy', e.get('state')
+assert e['state'] == 'done' and e['prices']['source'] == 'yahoo', (e.get('state'), e['prices']['source'])
 assert e['prices']['start'] == '2026-11-25T15:00:00Z' and len(v) == 30 + 91
-assert abs(v[0] - price(dt.datetime(2026, 11, 25, 15, 0, tzinfo=UTC))) < 1e-9, v[0]
-assert abs(v[30] - price(dt.datetime(2026, 11, 25, 15, 30, tzinfo=UTC))) < 1e-9
+assert abs(v[0] - price(dt.datetime(2026, 11, 25, 15, 0, tzinfo=UTC)) - 1.5) < 1e-6, v[0]
+assert abs(v[30] - price(dt.datetime(2026, 11, 25, 15, 30, tzinfo=UTC)) - 1.5) < 1e-6
+assert ev['manual-2026-04-01-address']['prices']['source'] == 'dukascopy'
+mv = ev['manual-2026-04-01-address']['prices']['values']
+assert abs(mv[0] - price(dt.datetime(2026, 4, 2, 0, 31, tzinfo=UTC))) < 1e-9, mv[0]
 assert ev['ts-1001']['state'] == 'done' and ev['ts-1001']['phrases'][0]['time'] == '2026-11-26T19:03:00Z'
 assert ev['ts-1001']['phrases'][0]['text'] == 'Iran must open the Strait of Hormuz NOW!'
 e = ev['ts-1005']
@@ -81,7 +84,7 @@ assert len(m['prices']['values']) == 30 + 19 + 91
 
 # второй запуск: готовые события повторно не качаются, свежее обновляется
 calls.clear(); U.stats['updated'] = []; U.main()
-assert not any('2026/10/25' in c for c in calls), 'ts-1003 скачан повторно'
+assert not any('period1=%d' % (int(dt.datetime(2026, 11, 25, 15, 0, tzinfo=UTC).timestamp()) - 180) in c for c in calls), 'ts-1003 скачан повторно'
 assert any('yahoo' in c for c in calls)
 assert ev['ts-1001']['phrases'][0]['text_ru'] == 'ПЕРЕВОД: готово' and ev['ts-1001']['phrases'][0]['tr'] == 'google'
 assert 'text_ru' in ev['manual-2026-04-01-address']['phrases'][0]
