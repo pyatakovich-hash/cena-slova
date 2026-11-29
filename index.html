@@ -263,24 +263,38 @@ function readout(){
   ro.textContent=parts.length?(E.sp?'С начала речи: ':'После фразы: ')+parts.join(', '):a==null?'В момент фразы рынок был закрыт':'Данные после фразы ещё собираются';
 }
 function setMood(md){if(md!==mood){mood=md;pres.dataset.mood=md}}
-function ac(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.45;const c=AC.createDynamicsCompressor();master.connect(c);c.connect(AC.destination)}if(AC.state!=='running')AC.resume()}catch(e){AC=null}return AC}
-function blah(t,f,dur){try{
-  const o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*1.12,t);o.frequency.exponentialRampToValueAtTime(f,t+.06);o.frequency.exponentialRampToValueAtTime(f*.9,t+dur);
-  const a=AC.createBiquadFilter();a.type='bandpass';a.Q.value=5;a.frequency.setValueAtTime(320,t);a.frequency.linearRampToValueAtTime(780,t+.05);
-  const b=AC.createBiquadFilter();b.type='bandpass';b.Q.value=7;b.frequency.setValueAtTime(950,t);b.frequency.linearRampToValueAtTime(1230,t+.05);
-  const gb=AC.createGain();gb.gain.value=.55;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1,t+.02);g.gain.setValueAtTime(1,t+dur*.65);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(a);a.connect(g);o.connect(b);b.connect(gb);gb.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03);
-}catch(e){}}
+let VOICE=null,BUF={},decoding=null,cur=null;
+fetch('audio/voice.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.clips))VOICE=j}).catch(()=>{});
+const soundOn=()=>snd.getAttribute('aria-pressed')==='true';
+function ac(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}if(AC.state!=='running')AC.resume()}catch(e){AC=null}if(AC)decodeAll();return AC}
+function decodeAll(){
+  if(decoding||!AC||!VOICE)return decoding;
+  decoding=Promise.all(VOICE.clips.map(c=>fetch(c.file).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{BUF[c.file]=buf}).catch(()=>{})));
+  return decoding;
+}
+function pickClip(text){
+  if(!VOICE)return null;
+  const words=(text||'').trim().split(/\s+/).filter(Boolean).length,want=Math.max(4,Math.min(14,Math.round(words*.9)));
+  let pool=VOICE.clips.filter(c=>c.mood===mood);if(!pool.length)pool=VOICE.clips.slice();
+  pool.sort((a,b)=>Math.abs(a.n-want)-Math.abs(b.n-want));
+  return pool[Math.random()<.7||pool.length<2?0:1];
+}
+function plan(text){
+  const words=(text||'').match(/[\p{L}\p{N}']+/gu)||['бла'],syl=[];let t=.05;
+  for(const w of words.slice(0,12)){const n=Math.min(3,Math.max(1,(w.match(/[aeiouyаеёиоуыэюя]/gi)||[]).length));for(let k=0;k<n;k++){syl.push([t,t+.13]);t+=.17}t+=.06}
+  return {syl,dur:t+.1};
+}
 function speak(text){
-  const words=(text||'').match(/[\p{L}\p{N}']+|[.,!?;:]/gu)||['бла'],rate=mood==='shock'?.75:mood==='nervous'?.86:1,syl=[];let t=.05;
-  for(const w of words){if(/^[.,!?;:]$/.test(w)){t+=.17*rate;continue}const n=Math.min(3,Math.max(1,(w.match(/[aeiouyаеёиоуыэюя]/gi)||[]).length));
-    for(let k=0;k<n&&syl.length<24;k++){const d=(.11+Math.random()*.06)*rate;syl.push({a:t,b:t+d});t+=d+(.025+Math.random()*.035)*rate}t+=.04*rate;if(syl.length>=24)break}
-  const now=performance.now()/1000;speech={t0:now,syl,end:now+t+.3};
-  if(snd.getAttribute('aria-pressed')==='true'&&ac()){const base=AC.currentTime+.03,f0=mood==='shock'?178:mood==='nervous'?150:mood==='pleased'?126:116;syl.forEach((s,j)=>blah(base+s.a,f0*(1+(Math.random()-.5)*.18)*(1-.12*j/syl.length),s.b-s.a))}
+  if(cur){try{cur.stop()}catch(e){}cur=null}
+  const clip=pickClip(text)||plan(text),now=performance.now()/1000;
+  const sp={t0:now,syl:clip.syl,end:now+clip.dur+.1,clip};speech=sp;
+  if(!clip.file||!soundOn()||!ac())return;
+  const start=()=>{const b=BUF[clip.file];if(!b||speech!==sp)return false;const s=AC.createBufferSource();s.buffer=b;s.connect(master);s.start();cur=s;sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1;return true};
+  if(!start()){sp.t0=now+30;sp.end=now+30.5;const fallback=setTimeout(()=>{if(speech===sp&&sp.t0>now+1){sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1}},700);(decodeAll()||Promise.resolve()).then(()=>{if(start())clearTimeout(fallback)})}
 }
 function frame(now){
   let open=0;
-  if(speech){if(now>=speech.end)speech=null;else{const t=now-speech.t0;for(const s of speech.syl)if(t>=s.a&&t<=s.b){open=Math.sin(Math.PI*Math.min(1,(t-s.a)/(s.b-s.a)*1.1));break}}}
+  if(speech){if(now>=speech.end)speech=null;else{const t=now-speech.t0;for(const s of speech.syl)if(t>=s[0]&&t<=s[1]){open=Math.sin(Math.PI*Math.min(1,(t-s[0])/(s[1]-s[0])*1.1));break}}}
   let d=open*(mood==='shock'?17:12);if(!speech&&mood==='shock')d=14;
   jaw.style.transform='translateY('+d.toFixed(1)+'px)';
   lip.setAttribute('d',LIPS[mood]||'M160,186 L160,186');lip.style.opacity=d>2?0:1;
@@ -326,9 +340,9 @@ async function load(first){
   sel.value=pick.id;if(first||pick.id!==cur||!playing)show(pick);
 }
 sel.addEventListener('change',()=>{picked=true;const e=EVS.find(v=>v.id===sel.value);if(e){try{history.replaceState(null,'','#'+encodeURIComponent(e.id))}catch(_){}show(e)}});
-pl.addEventListener('click',()=>{if(!E||E.last<0)return;if(playing){playing=false;updBtn();return}if(snd.getAttribute('aria-pressed')==='true')ac();if(play>=E.last){play=0;spoken=new Set()}hov=null;playing=true;lastT=0;updBtn()});
-snd.addEventListener('click',()=>{const on=snd.getAttribute('aria-pressed')!=='true';snd.setAttribute('aria-pressed',String(on));snd.textContent=on?'Звук':'Без звука';if(on)ac()});
-$('tv').addEventListener('click',()=>{if(!E||!E.ph.length)return;if(snd.getAttribute('aria-pressed')==='true')ac();const p=E.ph[focus];speak(p.text_ru||p.text)});
+pl.addEventListener('click',()=>{if(!E||E.last<0)return;if(playing){playing=false;updBtn();return}if(soundOn())ac();if(play>=E.last){play=0;spoken=new Set()}hov=null;playing=true;lastT=0;updBtn()});
+snd.addEventListener('click',()=>{const on=!soundOn();snd.setAttribute('aria-pressed',String(on));snd.textContent=on?'Звук':'Без звука';if(on)ac();else if(cur){try{cur.stop()}catch(e){}cur=null}});
+$('tv').addEventListener('click',()=>{if(!E||!E.ph.length)return;if(soundOn())ac();const p=E.ph[focus];speak(p.text_ru||p.text)});
 mf.addEventListener('pointermove',ev=>{if(!geo||!E)return;const r=ms.getBoundingClientRect();let i=Math.round((ev.clientX-r.left-geo.m.l)/geo.iw*(E.N-1));i=Math.max(0,Math.min(Math.floor(Math.min(play,E.last)),i));hov=E.v[i]==null?null:i;if(hov!=null&&!speech)setMood(moodAt(hov));draw()});
 mf.addEventListener('pointerleave',()=>{hov=null;if(E&&!playing)setMood(moodAt(restI));draw()});
 mf.addEventListener('keydown',ev=>{if(!E)return;if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();let i=hov==null?Math.floor(Math.min(play,E.last)):hov;do{i+=ev.key==='ArrowRight'?1:-1}while(i>0&&i<E.last&&E.v[i]==null);hov=Math.max(0,Math.min(E.last,i));if(E.v[hov]==null)hov=null;else setMood(moodAt(hov));draw()}else if(ev.key==='Escape'){hov=null;setMood(moodAt(restI));draw()}});
