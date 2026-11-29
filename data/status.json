@@ -1,11 +1,11 @@
 {
- "run": "2026-11-29T22:49:48Z",
- "seconds": 253,
+ "run": "2026-11-29T22:54:35Z",
+ "seconds": 406,
  "events": 401,
  "states": {
-  "done": 26,
-  "closed": 8,
-  "pending": 110,
+  "done": 29,
+  "closed": 9,
+  "pending": 106,
   "new": 257
  },
  "source_failures": {
@@ -15,24 +15,34 @@
  "translator_failures": {
   "google": 0
  },
- "with_prices": 29,
+ "with_prices": 32,
  "cnn": "ok: 38231 постов в архиве, 449 по теме с 2026-02-28",
- "dukascopy_files": 2,
+ "dukascopy_files": 0,
  "dukascopy_missing": 0,
- "yahoo_calls": 0,
- "translated": 38,
- "updated": [],
- "finished": 0,
- "dukascopy_days": 1,
- "backlog": 367,
+ "yahoo_calls": 16,
+ "translated": 8,
+ "updated": [
+  "ts-117434446535757477",
+  "ts-117434416172660722",
+  "ts-117431307261297275"
+ ],
+ "finished": 4,
+ "dukascopy_days": 2,
+ "backlog": 363,
  "untranslated": 0,
- "words": 26,
+ "words": 30,
  "errors": [
-  "dukascopy-day ts-117470376164503349: TimeoutError: The read operation timed out",
+  "dukascopy-day ts-117470376164503349: HTTPError: HTTP Error 503: Service Unavailable",
   "dukascopy ts-117470376164503349: TimeoutError: The read operation timed out",
-  "dukascopy-day ts-117463828588421761: TimeoutError: The read operation timed out",
-  "dukascopy ts-117463828588421761: HTTPError: HTTP Error 503: Service Unavailable",
-  "dukascopy-day ts-117434446535757477: HTTPError: HTTP Error 503: Service Unavailable",
-  "dukascopy ts-117434446535757477: HTTPError: HTTP Error 503: Service Unavailable"
+  "dukascopy-day ts-117463828588421761: HTTPError: HTTP Error 503: Service Unavailable",
+  "dukascopy ts-117463828588421761: TimeoutError: The read operation timed out",
+  "dukascopy-day ts-117428329406671403: URLError: <urlopen error timed out>",
+  "dukascopy ts-117428329406671403: URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>",
+  "dukascopy-day ts-117416516229323591: URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>",
+  "dukascopy ts-117416516229323591: URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>",
+  "dukascopy-day ts-117414533410378018: URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>",
+  "dukascopy ts-117414533410378018: HTTPError: HTTP Error 503: Service Unavailable",
+  "dukascopy-day ts-117412435306815143: HTTPError: HTTP Error 503: Service Unavailable",
+  "dukascopy ts-117412435306815143: TimeoutError: The read operation timed out"
  ]
 }
