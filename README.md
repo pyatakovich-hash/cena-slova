@@ -12,7 +12,7 @@
 
 ## Как это работает
 
-`.github/workflows/update.yml` раз в 15 минут запускает `scripts/update.py`. Скрипт дописывает `data/events.json`, сохраняет его в репозиторий и публикует сайт на GitHub Pages. Что получилось в последнем запуске, видно в `data/status.json`.
+`.github/workflows/update.yml` раз в 15 минут запускает `scripts/update.py`: первая задача дописывает `data/events.json` и сохраняет его в репозиторий, вторая публикует сайт на GitHub Pages. Что получилось в последнем запуске, видно в `data/status.json`.
 
 ## Настройка (один раз)
 
