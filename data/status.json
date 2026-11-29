@@ -1,6 +1,6 @@
 {
- "run": "2026-11-29T23:43:02Z",
- "seconds": 24,
+ "run": "2026-11-29T23:44:04Z",
+ "seconds": 62,
  "events": 401,
  "states": {
   "done": 269,
@@ -31,12 +31,13 @@
   "ts-117169795722157998"
  ],
  "finished": 3,
+ "dukascopy_days": 1,
  "histdata_months": 8,
  "backlog": 117,
  "untranslated": 0,
  "idle": 0,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-117470376164503349: HTTPError: HTTP Error 503: Service Unavailable"
+  "dukascopy-day ts-117470376164503349: URLError: <urlopen error timed out>"
  ]
 }
