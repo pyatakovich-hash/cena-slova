@@ -1,31 +1,24 @@
 {
- "run": "2026-11-29T17:24:54Z",
- "seconds": 146,
+ "run": "2026-11-29T21:18:40Z",
+ "seconds": 34,
  "events": 151,
  "states": {
-  "done": 140,
-  "pending": 3,
-  "closed": 8
+  "done": 141,
+  "closed": 10
  },
  "source_failures": {
-  "dukascopy": 3,
+  "dukascopy": 0,
   "yahoo": 0
  },
- "translator_failures": {
-  "google": 0
- },
- "with_prices": 146,
- "cnn": "ok: 38229 постов в архиве, 1161 по теме с 2026-02-28",
- "dukascopy_files": 0,
+ "translator_failures": {},
+ "with_prices": 147,
+ "cnn": "ok: 38230 постов в архиве, 1161 по теме с 2026-02-28",
+ "dukascopy_files": 9,
  "dukascopy_missing": 0,
- "yahoo_calls": 4,
- "translated": 1,
+ "yahoo_calls": 3,
+ "translated": 0,
  "updated": [
-  "ts-117548726413357011"
+  "ts-117683175541431490"
  ],
- "errors": [
-  "dukascopy ts-117683175541431490: URLError: <urlopen error timed out>",
-  "dukascopy ts-117622076975145007: URLError: <urlopen error timed out>",
-  "dukascopy ts-117582778301201947: URLError: <urlopen error timed out>"
- ]
+ "errors": []
 }
