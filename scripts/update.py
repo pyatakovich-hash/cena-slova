@@ -1,0 +1,403 @@
+#!/usr/bin/env python3
+"""Обновляет data/events.json для сайта «Цена слова».
+
+1. Берёт посты Трампа в Truth Social из открытого архива CNN и оставляет те,
+   что касаются нефти, Ирана, Ормузского пролива, ОПЕК и т. п.
+2. Добавляет выступления из data/manual.json (фразы с точным временем).
+3. Для каждого события скачивает минутные котировки Brent: окно от 30 минут
+   до первой фразы и до 90 минут после последней.
+   - Dukascopy (CFD на Brent, тики → минуты) — основной источник, данные
+     публикуются почасово с небольшой задержкой.
+   - Yahoo Finance (фьючерс BZ=F, 1m) — для свежих событий, пока у Dukascopy
+     ещё нет файла за нужный час.
+4. Если задан LLM_API_KEY, переводит новые посты на русский (ProxyAPI или любой
+   OpenAI-совместимый сервис).
+
+Только стандартная библиотека Python. Запуск: python3 scripts/update.py
+"""
+import datetime as dt
+import html
+import json
+import lzma
+import os
+import re
+import statistics
+import struct
+import time
+import urllib.error
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.environ.get('DATA_DIR') or os.path.join(ROOT, 'data')
+CNN_URL = os.environ.get('CNN_URL') or 'https://ix.cnn.io/data/truth-social/truth_archive.json'
+DUKA_URL = 'https://datafeed.dukascopy.com/datafeed/BRENTCMDUSD/{y}/{m:02d}/{d:02d}/{h:02d}h_ticks.bi5'
+YAHOO_URL = ('https://query{host}.finance.yahoo.com/v8/finance/chart/BZ%3DF'
+             '?interval=1m&period1={a}&period2={b}&includePrePost=true')
+UA = ('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
+      '(KHTML, like Gecko) Chrome/124.0 Safari/537.36')
+
+SINCE = os.environ.get('SINCE') or '2026-02-28'      # начало войны с Ираном
+MAX_POSTS = int(os.environ.get('MAX_POSTS') or 150)   # сколько последних постов держать
+PER_RUN = int(os.environ.get('PER_RUN') or 30)        # сколько событий обновлять за запуск
+MAX_TRIES = 40                                        # потом событие считаем безнадёжным
+PRE, POST = 30, 90                                    # минуты до и после
+DUKA_LAG = dt.timedelta(hours=2)                      # через сколько после окна ждём файлы Dukascopy
+YAHOO_DAYS = 6.5                                      # глубина минуток у Yahoo
+MAX_TEXT = 1000
+
+STRONG = re.compile(r"\b(oil|crude|brent|wti|opec\+?|gasoline|gas prices?|petroleum|barrels?|"
+                    r"drill(?:ing)?|refiner(?:y|ies)|pipelines?|lng|natural gas|hormuz|tankers?)\b", re.I)
+GEO = re.compile(r"\b(iran(?:ian)?s?|tehran|khamenei|saudi|venezuela|strait|sanctions?|ceasefire|energy)\b", re.I)
+TAG = re.compile(r'<[^>]+>')
+
+MIN = dt.timedelta(minutes=1)
+HOUR = dt.timedelta(hours=1)
+errors = []
+stats = {'cnn': None, 'dukascopy_files': 0, 'dukascopy_missing': 0, 'yahoo_calls': 0,
+         'translated': 0, 'updated': []}
+
+
+def now_utc():
+    fixed = os.environ.get('NOW')
+    if fixed:
+        return parse(fixed)
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def parse(s):
+    s = s.strip().replace('Z', '+00:00')
+    t = dt.datetime.fromisoformat(s)
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=dt.timezone.utc)
+    return t.astimezone(dt.timezone.utc)
+
+
+def iso(t):
+    return t.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def note(msg):
+    print(msg, flush=True)
+    errors.append(msg[:300])
+
+
+def get(url, timeout=40, tries=3, data=None, headers=None):
+    """GET/POST; None при 404, исключение при прочих ошибках после повторов."""
+    last = None
+    for k in range(tries):
+        try:
+            h = {'User-Agent': UA, 'Accept': '*/*'}
+            h.update(headers or {})
+            req = urllib.request.Request(url, data=data, headers=h)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            last = e
+            if e.code in (403, 429, 500, 502, 503, 504):
+                time.sleep(2 * (k + 1))
+                continue
+            raise
+        except Exception as e:  # сеть, таймаут
+            last = e
+            time.sleep(2 * (k + 1))
+    raise last
+
+
+def load_json(path, default):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return default
+
+
+def clean(s):
+    s = re.sub(r'(?i)<br\s*/?>|</p>', '\n', s or '')
+    s = html.unescape(TAG.sub('', s))
+    s = re.sub(r'[ \t ]+', ' ', s)
+    s = re.sub(r'\n{3,}', '\n\n', s)
+    return s.strip()
+
+
+def relevant(text):
+    return bool(STRONG.search(text)) or (len(text) >= 40 and bool(GEO.search(text)))
+
+
+# ---------- посты ----------
+
+def fetch_posts():
+    raw = get(CNN_URL, timeout=90)
+    if not raw:
+        raise RuntimeError('архив CNN пустой')
+    data = json.loads(raw)
+    if isinstance(data, dict):
+        data = data.get('posts') or data.get('data') or []
+    since = parse(SINCE + 'T00:00:00Z')
+    out = []
+    for p in data:
+        try:
+            t = parse(str(p.get('created_at')))
+        except Exception:
+            continue
+        if t < since:
+            continue
+        text = clean(p.get('content') or p.get('text') or '')
+        if len(text) < 15 or re.fullmatch(r'(RT\s*)?https?://\S+', text):
+            continue
+        if not relevant(text):
+            continue
+        pid = str(p.get('id'))
+        url = p.get('url') or f'https://truthsocial.com/@realDonaldTrump/{pid}'
+        out.append({'id': 'ts-' + pid, 'type': 'post', 'url': url,
+                    'phrases': [{'time': iso(t.replace(microsecond=0)), 'text': text[:MAX_TEXT]}]})
+    stats['cnn'] = f'ok: {len(data)} постов в архиве, {len(out)} по теме с {SINCE}'
+    return out
+
+
+# ---------- котировки ----------
+
+def window_of(ev):
+    times = [parse(p['time']) for p in ev['phrases']]
+    a = parse(ev['span']['start']) if ev.get('span') else min(times)
+    b = parse(ev['span']['end']) if ev.get('span') else max(times)
+    start = a.replace(second=0, microsecond=0) - PRE * MIN
+    end = b.replace(second=0, microsecond=0) + (POST + 1) * MIN
+    n = int((end - start) / MIN)
+    return start, n, end, a
+
+
+def scale_factor(raw_mids):
+    med = statistics.median(raw_mids)
+    for f in (1000, 100, 10000, 10, 100000, 1):
+        if 20 <= med / f <= 250:
+            return f
+    return 1000
+
+
+def duka_hour(h):
+    raw = get(DUKA_URL.format(y=h.year, m=h.month - 1, d=h.day, h=h.hour))
+    if raw is None:
+        stats['dukascopy_missing'] += 1
+        return None
+    stats['dukascopy_files'] += 1
+    if not raw:
+        return []
+    data = lzma.decompress(raw)
+    out = []
+    for i in range(0, len(data) - len(data) % 20, 20):
+        ms, ask, bid, _, _ = struct.unpack('>3I2f', data[i:i + 20])
+        out.append((h + dt.timedelta(milliseconds=ms), (ask + bid) / 2))
+    return out
+
+
+def to_minutes(ticks, start, n):
+    """Цена на начало каждой минуты: последняя котировка не позже этого момента."""
+    vals = [None] * n
+    for t, price in sorted(ticks):
+        sec = (t - start).total_seconds()
+        i = int(-(-sec // 60))  # ceil
+        if 0 <= i < n:
+            vals[i] = price
+    return vals
+
+
+def fill_small_gaps(vals, limit=3):
+    out = list(vals)
+    last = None
+    for i, v in enumerate(out):
+        if v is not None:
+            if last is not None and 1 < i - last <= limit + 1:
+                for k in range(last + 1, i):
+                    out[k] = out[last]
+            last = i
+    return out
+
+
+def duka_window(start, n, now):
+    end = start + n * MIN
+    h = start.replace(minute=0, second=0, microsecond=0)
+    ticks, pending = [], False
+    while h < end:
+        if h + HOUR > now:
+            pending = True
+            break
+        got = duka_hour(h)
+        if got is None:
+            if now - (h + HOUR) < 6 * HOUR:
+                pending = True
+            got = []
+        ticks.extend(got)
+        h += HOUR
+    if not ticks:
+        return None, pending
+    f = scale_factor([p for _, p in ticks])
+    vals = to_minutes([(t, p / f) for t, p in ticks], start, n)
+    return [None if v is None else round(v, 3) for v in fill_small_gaps(vals)], pending
+
+
+def yahoo_window(start, n):
+    a = int(start.timestamp()) - 180
+    b = int((start + n * MIN).timestamp()) + 60
+    last_err = None
+    for host in (1, 2):
+        stats['yahoo_calls'] += 1
+        try:
+            raw = get(YAHOO_URL.format(host=host, a=a, b=b), tries=2)
+        except Exception as e:
+            last_err = e
+            continue
+        if not raw:
+            continue
+        j = json.loads(raw)
+        res = (j.get('chart') or {}).get('result') or []
+        if not res:
+            continue
+        r = res[0]
+        ts = r.get('timestamp') or []
+        q = ((r.get('indicators') or {}).get('quote') or [{}])[0]
+        closes = q.get('close') or []
+        ticks = [(dt.datetime.fromtimestamp(t + 60, dt.timezone.utc), float(c))
+                 for t, c in zip(ts, closes) if c is not None]
+        vals = fill_small_gaps(to_minutes(ticks, start, n))
+        return [None if v is None else round(v, 3) for v in vals]
+    if last_err:
+        raise last_err
+    return None
+
+
+def coverage(vals, a=0, b=None):
+    part = vals[a:b]
+    return sum(v is not None for v in part) / max(1, len(part))
+
+
+def update_prices(ev, now):
+    start, n, end, anchor = window_of(ev)
+    ia = int((anchor.replace(second=0, microsecond=0) - start) / MIN)
+    recent = now - start < dt.timedelta(days=YAHOO_DAYS)
+    final = now - end >= DUKA_LAG
+    vals, src, pending = None, None, True
+    if final or not recent:
+        try:
+            vals, pending = duka_window(start, n, now)
+            src = 'dukascopy'
+        except Exception as e:
+            note(f'dukascopy {ev["id"]}: {type(e).__name__}: {e}')
+    if recent and (vals is None or coverage(vals) < 0.3):
+        try:
+            y = yahoo_window(start, n)
+            if y and coverage(y) > (coverage(vals) if vals else 0):
+                vals, src = y, 'yahoo'
+        except Exception as e:
+            note(f'yahoo {ev["id"]}: {type(e).__name__}: {e}')
+    ev['tries'] = ev.get('tries', 0) + 1
+    if vals:
+        ev['prices'] = {'source': src, 'start': iso(start), 'step': 60, 'values': vals}
+        stats['updated'].append(ev['id'])
+    has_any = bool(vals) and coverage(vals) > 0
+    near_anchor = bool(vals) and coverage(vals, ia, ia + 16) > 0
+    if final and src == 'dukascopy' and not pending:
+        ev['state'] = 'done' if near_anchor else 'closed'
+    elif final and has_any and not recent:
+        ev['state'] = 'done' if near_anchor else 'closed'
+    elif ev['tries'] >= MAX_TRIES:
+        ev['state'] = 'done' if near_anchor else 'failed'
+    else:
+        ev['state'] = 'pending'
+    ev['closed'] = ev['state'] in ('closed', 'failed')
+
+
+# ---------- перевод ----------
+
+def translate(text):
+    key = os.environ.get('LLM_API_KEY')
+    if not key:
+        return None
+    base = (os.environ.get('LLM_BASE_URL') or 'https://api.proxyapi.ru/v1').rstrip('/')
+    model = os.environ.get('LLM_MODEL') or 'z-ai/glm-4.7-flash'
+    body = json.dumps({
+        'model': model, 'temperature': 0.2,
+        'messages': [
+            {'role': 'system', 'content': 'Переведи пост политика на русский язык. Сохрани смысл, тон и '
+                                          'восклицания, без комментариев и кавычек. Верни только перевод.'},
+            {'role': 'user', 'content': text[:1500]}]}).encode()
+    raw = get(base + '/chat/completions', timeout=60, tries=2, data=body,
+              headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
+    out = json.loads(raw)['choices'][0]['message']['content'].strip()
+    return out[:MAX_TEXT] or None
+
+
+# ---------- главное ----------
+
+def main():
+    now = now_utc()
+    os.makedirs(DATA, exist_ok=True)
+    path = os.path.join(DATA, 'events.json')
+    state = load_json(path, {'events': []})
+    known = {e['id']: e for e in state.get('events', [])}
+
+    manual = load_json(os.path.join(DATA, 'manual.json'), {'events': []}).get('events', [])
+    for m in manual:
+        old = known.get(m['id'], {})
+        same = old.get('phrases') == m.get('phrases') and old.get('span') == m.get('span')
+        merged = dict(m)
+        if same:
+            for k in ('prices', 'state', 'tries', 'closed'):
+                if k in old:
+                    merged[k] = old[k]
+        known[m['id']] = merged
+
+    try:
+        for p in fetch_posts():
+            if p['id'] in known:
+                old = known[p['id']]
+                old['phrases'][0]['text'] = p['phrases'][0]['text']
+            else:
+                known[p['id']] = p
+    except Exception as e:
+        stats['cnn'] = f'ошибка: {type(e).__name__}: {e}'
+        note(f'cnn: {type(e).__name__}: {e}')
+
+    manual_ids = {m['id'] for m in manual}
+    posts = sorted((e for e in known.values() if e['id'] not in manual_ids),
+                   key=lambda e: e['phrases'][0]['time'], reverse=True)[:MAX_POSTS]
+    events = [known[i] for i in manual_ids] + posts
+
+    todo = [e for e in events if e.get('state') not in ('done', 'closed', 'failed')
+            and parse(e['phrases'][0]['time']) <= now]
+    todo = [e for e in todo if e['id'] in manual_ids] + \
+           sorted((e for e in todo if e['id'] not in manual_ids),
+                  key=lambda e: e['phrases'][0]['time'], reverse=True)
+    for ev in todo[:PER_RUN]:
+        update_prices(ev, now)
+
+    if os.environ.get('LLM_API_KEY'):
+        for ev in posts[:60]:
+            ph = ev['phrases'][0]
+            if ph.get('text_ru') or ev.get('closed') or stats['translated'] >= 25:
+                continue
+            try:
+                ph['text_ru'] = translate(ph['text'])
+                stats['translated'] += 1
+            except Exception as e:
+                note(f'перевод {ev["id"]}: {type(e).__name__}: {e}')
+                break
+
+    events.sort(key=lambda e: e['phrases'][0]['time'], reverse=True)
+    out = {'updated': iso(now), 'events': events}
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    counts = {}
+    for e in events:
+        counts[e.get('state', 'new')] = counts.get(e.get('state', 'new'), 0) + 1
+    status = {'run': iso(now), 'events': len(events), 'states': counts,
+              'with_prices': sum(1 for e in events if e.get('prices')), **stats,
+              'errors': errors[-30:]}
+    with open(os.path.join(DATA, 'status.json'), 'w', encoding='utf-8') as f:
+        json.dump(status, f, ensure_ascii=False, indent=1)
+    print(json.dumps({k: v for k, v in status.items() if k != 'updated'}, ensure_ascii=False)[:2000])
+
+
+if __name__ == '__main__':
+    main()

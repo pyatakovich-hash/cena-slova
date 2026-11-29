@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цена слова</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%276%27 fill=%27%23ff2e7e%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* VOICE everyday satire on real market data: one chart, one talking president
+   IDEA a TV split screen: the oil ticker on the left, the speaker at the podium on the right
+   PICTURE Brent minute line with the phrase marks; a paper-cutout president whose jaw flaps as he babbles the words
+   COLOUR ice #dff1f7 ground, ink #06222e, hot pink #ff2e7e for the words; studio blue inside the frame; night #06222e
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT laptop: chart left, president right with the speech bubble above him; phone: controls, chart, bubble, president */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--mut:light-dark(#3a5966,#9dbfcb);--panel:light-dark(#edf8fb,#0c2f3e);--hair:light-dark(rgba(6,34,46,.13),rgba(223,241,247,.14));--axis:light-dark(rgba(6,34,46,.38),rgba(223,241,247,.38));--wash:light-dark(rgba(6,34,46,.06),rgba(223,241,247,.07));--acc:light-dark(#ff2e7e,#ff5a98);--disp:'Space Grotesk',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;max-width:1440px;margin-inline:auto;padding:14px max(4vw,16px) 10px}
+.mark{display:inline-flex;align-items:center;gap:10px;font:600 22px/1 var(--disp);letter-spacing:-.02em;margin:0}
+.mark i{width:12px;height:12px;border-radius:50%;background:var(--acc)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;flex:0 1 auto}
+select{font:500 15px/1.2 Inter,system-ui,sans-serif;min-height:44px;width:440px;max-width:100%;padding:0 38px 0 16px;border-radius:22px;border:1px solid var(--axis);color:var(--ink);background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b7480' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 15px center;appearance:none;-webkit-appearance:none;cursor:pointer}
+.btn{font:600 16px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 20px;border-radius:22px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;white-space:nowrap}
+.btn:hover{opacity:.88}
+.tg{font:500 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--axis);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.tg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select:focus-visible,.btn:focus-visible,.tg:focus-visible,#mf:focus-visible,.tv:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,.9fr);gap:clamp(18px,3vw,44px);align-items:start;max-width:1440px;margin-inline:auto;padding:6px max(4vw,16px) clamp(24px,4vw,48px)}
+.meta{margin:0 0 4px;font-size:14px;color:var(--mut)}
+#mf{position:relative;height:clamp(300px,66vh,640px);touch-action:pan-y;outline:none}
+#mf>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ro{margin:6px 0 0;font:500 16px/1.4 var(--disp)}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.grid{stroke:var(--hair)}
+.axis{stroke:var(--axis)}
+.tick{fill:var(--mut);font:13px Inter,system-ui,sans-serif}
+.lab{fill:var(--ink);font:500 14px var(--disp)}
+.spb{fill:var(--wash)}
+.ln{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ql{stroke:var(--acc);stroke-width:1;opacity:.6}
+.qd{fill:var(--acc);stroke:var(--bg);stroke-width:2}
+.hd{fill:var(--ink);stroke:var(--bg);stroke-width:2}
+.xh{stroke:var(--ink);stroke-width:1;opacity:.45}
+.tip{position:absolute;top:6px;left:0;pointer-events:none;background:var(--panel);border:1px solid var(--hair);border-radius:8px;padding:8px 11px;font-size:14px;line-height:1.35;width:max-content;max-width:240px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.tip b{display:block;font:600 17px var(--disp)}
+.tip span{display:block}
+.tip .tm{color:var(--mut)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);padding:24px}
+.right{display:flex;flex-direction:column;gap:18px;max-width:430px;width:100%;justify-self:center}
+.bubble{position:relative;background:#fff;color:#10181c;border-radius:20px;padding:14px 18px;min-height:92px;box-shadow:0 1px 0 rgba(6,34,46,.18)}
+.bubble::after{content:'';position:absolute;left:52%;bottom:-15px;border:15px solid transparent;border-top-color:#fff;border-bottom:0;margin-left:-15px}
+.bt{margin:0;font:600 18px/1.3 var(--disp);letter-spacing:-.005em}
+.be{margin:6px 0 0;font-size:14px;color:#4a5a62}
+.bm{margin:8px 0 0;font-size:13px;color:#5d6d75}
+.bm a{color:inherit}
+.tv{position:relative;aspect-ratio:32/34;border-radius:16px;overflow:hidden;cursor:pointer;background:#2a6f98;border:0;padding:0;display:block;width:100%}
+.tv svg{display:block;width:100%;height:100%}
+.about{margin:0;font-size:14px;color:var(--mut)}
+#pres #head{transform-box:view-box;transform-origin:160px 234px}
+#pres #brL,#pres #brR,#pres .ew,#pres .pu{transform-box:fill-box;transform-origin:center;transition:transform .25s ease}
+#pres .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.4s infinite}
+#pres #hair{transform-box:fill-box;transform-origin:50% 85%;transition:transform .25s ease}
+#pres #tie{transform-box:view-box;transform-origin:160px 237px;transition:transform .3s ease}
+#pres #arm{transform-box:view-box;transform-origin:244px 262px;transform:rotate(160deg);opacity:0;transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .2s}
+#pres.arm #arm{transform:rotate(0deg);opacity:1}
+#pres.arm.talk #arm{animation:wave .45s ease-in-out infinite alternate}
+#pres #wr,#pres #ck,#pres #sw1,#pres #sw2{opacity:0;transition:opacity .3s}
+#pres[data-mood=pleased] #brL,#pres[data-mood=pleased] #brR{transform:translateY(-4px)}
+#pres[data-mood=pleased] #ck{opacity:.45}
+#pres[data-mood=uneasy] #brL{transform:translateY(-2px) rotate(-10deg)}
+#pres[data-mood=uneasy] #brR{transform:translateY(-2px) rotate(10deg)}
+#pres[data-mood=uneasy] #sw1{opacity:1}
+#pres[data-mood=uneasy] #tie{transform:rotate(4deg)}
+#pres[data-mood=nervous] #brL{transform:translateY(-5px) rotate(-18deg)}
+#pres[data-mood=nervous] #brR{transform:translateY(-5px) rotate(18deg)}
+#pres[data-mood=nervous] #wr{opacity:.85}
+#pres[data-mood=nervous] #ck{opacity:.5}
+#pres[data-mood=nervous] #tie{transform:rotate(7deg)}
+#pres[data-mood=uneasy] .pu,#pres[data-mood=nervous] .pu{transform:translate(-4px,-2px)}
+#pres[data-mood=shock] #brL,#pres[data-mood=shock] #brR{transform:translateY(-14px)}
+#pres[data-mood=shock] .ew{transform:scale(1.3)}
+#pres[data-mood=shock] .pu{transform:scale(.6)}
+#pres[data-mood=shock] #wr{opacity:1}
+#pres[data-mood=shock] #ck{opacity:.75}
+#pres[data-mood=shock] #hair{transform:translateY(-5px) scale(1.12)}
+#pres[data-mood=shock] #tie{transform:rotate(12deg)}
+#pres[data-mood=nervous] #sw1,#pres[data-mood=shock] #sw1,#pres[data-mood=shock] #sw2{opacity:1;animation:drip 1.5s ease-in infinite}
+#pres[data-mood=shock] #sw2{animation-delay:.6s}
+#pres.talk #head{animation:bob .8s ease-in-out infinite}
+#pres.live[data-mood=shock]:not(.talk) #head{animation:shake .3s linear infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes drip{0%{transform:translateY(0);opacity:1}75%{transform:translateY(9px);opacity:1}100%{transform:translateY(13px);opacity:0}}
+@keyframes bob{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg) translateY(-2px)}}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+@keyframes wave{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){#pres .eye,#pres #head,#pres #sw1,#pres #sw2,#pres #arm{animation:none!important}}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}#mf{height:clamp(260px,50vh,420px)}.right{width:100%;max-width:440px;margin-inline:auto}.top{justify-content:flex-start}select{width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="mark"><i></i>Цена слова</h1>
+  <div class="ctl">
+    <select id="ev" aria-label="Заявление"></select>
+    <button id="pl" class="btn" type="button">▶ Реплей</button>
+    <button id="snd" class="tg" type="button" aria-pressed="true">Звук</button>
+  </div>
+</header>
+<main class="stage">
+  <section aria-label="График нефти">
+    <p class="meta" id="meta">Загружаю данные…</p>
+    <div id="mf" tabindex="0" aria-label="График цены Brent по минутам. Стрелки влево и вправо двигают курсор."><svg id="ms" role="img" aria-label="Цена Brent по минутам вокруг заявления"></svg><div class="tip" id="tip" hidden></div><div class="empty" id="empty" hidden></div></div>
+    <p class="ro" id="ro"></p>
+  </section>
+  <section class="right" aria-label="Президент">
+    <div class="bubble" id="bub" aria-live="polite"><p class="bt" id="bt"></p><p class="be" id="be"></p><p class="bm" id="bm"></p></div>
+    <button class="tv" id="tv" type="button" aria-label="Повторить фразу">
+<svg id="pres" viewBox="0 0 320 340" role="img" aria-label="Карикатурный собирательный президент у трибуны" data-mood="calm">
+<defs><pattern id="tieP" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="12" height="12" fill="#173f69"/><rect width="4.5" height="12" fill="#ff2e7e"/></pattern></defs>
+<rect width="320" height="340" fill="#2a6f98"/>
+<circle cx="160" cy="150" r="150" fill="#3380ad"/>
+<g fill="#1f5a7e"><rect width="34" height="340"/><rect x="286" width="34" height="340"/></g>
+<path d="M10,0 V340 M22,0 V340 M298,0 V340 M310,0 V340" stroke="#184c6c" stroke-width="3"/>
+<path d="M54,340 L64,266 Q76,238 124,230 L196,230 Q244,238 256,266 L266,340 Z" fill="#22365a" stroke="#162640" stroke-width="2"/>
+<path d="M136,228 L160,282 L184,228 Z" fill="#fbfbf6"/>
+<g id="tie"><path d="M150,236 L170,236 L167,251 L153,251 Z" fill="#173f69"/><path d="M153,251 L143,302 L160,320 L177,302 L167,251 Z" fill="url(#tieP)"/></g>
+<path d="M136,228 L148,247 L160,236 Z M184,228 L172,247 L160,236 Z" fill="#fff" stroke="#d5dbe0" stroke-width="1.5"/>
+<path d="M136,229 L110,248 L128,258 L118,268 L158,306 L160,286 Z" fill="#314d78"/>
+<path d="M184,229 L210,248 L192,258 L202,268 L162,306 L160,286 Z" fill="#314d78"/>
+<circle cx="222" cy="258" r="5" fill="#ff2e7e" stroke="#fff" stroke-width="1.6"/>
+<g id="head">
+  <rect x="140" y="200" width="40" height="34" fill="#e3ab84"/>
+  <g fill="#f3c7a2" stroke="#c98b67" stroke-width="2"><ellipse cx="98" cy="150" rx="13" ry="19"/><ellipse cx="222" cy="150" rx="13" ry="19"/></g>
+  <path d="M96,142 Q92,152 99,160 M224,142 Q228,152 221,160" stroke="#c98b67" stroke-width="2" fill="none"/>
+  <path d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178 Z" fill="#f3c7a2"/>
+  <path d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178" fill="none" stroke="#c98b67" stroke-width="2"/>
+  <path d="M106,178 L214,178 L212,206 Q160,232 108,206 Z" fill="#4b1818"/>
+  <ellipse cx="160" cy="204" rx="26" ry="9" fill="#d0546a"/>
+  <rect x="118" y="178" width="84" height="9" rx="2" fill="#fff"/>
+  <g id="jaw">
+    <path d="M100,176.5 L220,176.5 L220,178 Q224,212 196,224 Q160,238 124,224 Q96,212 100,178 Z" fill="#f3c7a2"/>
+    <path d="M100,178 Q96,212 124,224 Q160,238 196,224 Q224,212 220,178" fill="none" stroke="#c98b67" stroke-width="2"/>
+    <path id="lip" d="M128,184 Q160,194 192,184" fill="none" stroke="#7a2e2e" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <ellipse cx="160" cy="160" rx="19" ry="15" fill="#f0a487" stroke="#c98b67" stroke-width="2"/>
+  <ellipse cx="153" cy="154" rx="5.5" ry="3.5" fill="#fff" opacity=".45"/>
+  <g id="ck" fill="#ff7d9a"><circle cx="116" cy="168" r="12"/><circle cx="204" cy="168" r="12"/></g>
+  <g id="eyes"><g class="eye"><ellipse class="ew" cx="136" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><circle class="pu" cx="137" cy="135" r="4.8" fill="#1d1d1d"/></g><g class="eye"><ellipse class="ew" cx="184" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><circle class="pu" cx="185" cy="135" r="4.8" fill="#1d1d1d"/></g></g>
+  <g id="brL" fill="none" stroke-linecap="round"><path d="M114,112 Q132,102 150,110" stroke="#a8b2b9" stroke-width="13"/><path d="M114,112 Q132,102 150,110" stroke="#f6f8f9" stroke-width="9"/></g>
+  <g id="brR" fill="none" stroke-linecap="round"><path d="M170,110 Q188,102 206,112" stroke="#a8b2b9" stroke-width="13"/><path d="M170,110 Q188,102 206,112" stroke="#f6f8f9" stroke-width="9"/></g>
+  <g id="wr" stroke="#d39a76" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M134,93 Q160,87 186,93"/><path d="M140,101 Q160,96 180,101"/></g>
+  <g id="hair"><g fill="#c9d1d6"><circle cx="100" cy="112" r="19"/><circle cx="88" cy="129" r="16"/><circle cx="112" cy="96" r="15"/><circle cx="96" cy="98" r="12"/><circle cx="220" cy="112" r="19"/><circle cx="232" cy="129" r="16"/><circle cx="208" cy="96" r="15"/><circle cx="224" cy="98" r="12"/><circle cx="148" cy="78" r="11"/><circle cx="160" cy="72" r="13"/><circle cx="173" cy="77" r="11"/></g><g fill="#fafbfc"><circle cx="100" cy="112" r="16"/><circle cx="88" cy="129" r="13"/><circle cx="112" cy="96" r="12"/><circle cx="96" cy="98" r="9"/><circle cx="220" cy="112" r="16"/><circle cx="232" cy="129" r="13"/><circle cx="208" cy="96" r="12"/><circle cx="224" cy="98" r="9"/><circle cx="148" cy="78" r="8"/><circle cx="160" cy="72" r="10"/><circle cx="173" cy="77" r="8"/></g></g>
+  <path id="sw1" d="M232,82 Q240,95 232,101 Q224,95 232,82 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
+  <path id="sw2" d="M88,80 Q96,93 88,99 Q80,93 88,80 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
+</g>
+<g id="arm"><path d="M232,278 L254,256 L286,198 L265,187 Z" fill="#22365a" stroke="#162640" stroke-width="2"/><path d="M265,187 L286,198 L291,188 L270,177 Z" fill="#fbfbf6"/><ellipse cx="285" cy="163" rx="16" ry="20" transform="rotate(-25 285 163)" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><ellipse cx="268" cy="171" rx="6.5" ry="10.5" transform="rotate(35 268 171)" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/></g>
+<path d="M146,288 L138,262 M174,288 L182,262" stroke="#2b2f36" stroke-width="4" stroke-linecap="round"/>
+<g fill="#2b2f36"><ellipse cx="137" cy="256" rx="6" ry="9"/><ellipse cx="183" cy="256" rx="6" ry="9"/></g>
+<path d="M66,288 L254,288 L266,340 L54,340 Z" fill="#8b5b37"/>
+<rect x="58" y="279" width="204" height="13" rx="3" fill="#a46e45"/>
+<g transform="translate(160,318)"><circle r="17" fill="#2a6f98" stroke="#f0c75e" stroke-width="3"/><path d="M0,-9 L2.6,-2.8 L9,-2.8 L3.9,1.2 L5.8,7.6 L0,3.8 L-5.8,7.6 L-3.9,1.2 L-9,-2.8 L-2.6,-2.8 Z" fill="#f0c75e"/></g>
+</svg>
+    </button>
+    <p class="about">Слева минутная цена нефти Brent. Справа собирательный президент: он произносит реальные слова Трампа (посты в Truth Social и выступления) и реагирует на то, как цена меняется в следующие минуты. Данные обновляются каждые 15 минут.</p>
+  </section>
+</main>
+<!--EMBED-->
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const mskT=ms=>{const d=new Date(ms+3*3600e3);return {h:d.getUTCHours(),m:d.getUTCMinutes(),D:d.getUTCDate(),M:d.getUTCMonth()}};
+const hm=ms=>{const t=mskT(ms);return pad(t.h)+':'+pad(t.m)};
+const dm=ms=>{const t=mskT(ms);return t.D+' '+MON[t.M]};
+const nf=(v,d=2)=>v.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(v,d=2)=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),d);
+const pct=(a,b)=>(b/a-1)*100;
+const cut=(s,n)=>s.length>n?s.slice(0,n).replace(/\s+\S*$/,'')+'…':s;
+const SRC={dukascopy:'Dukascopy, CFD на Brent',yahoo:'Yahoo Finance, фьючерс BZ=F',digitized:'оцифровано со скриншота Trading Economics'};
+const LIPS={calm:'M128,184 Q160,194 192,184',pleased:'M122,182 Q160,206 198,182',uneasy:'M130,191 Q160,181 190,191',nervous:'M126,188 Q143,180 160,188 Q177,196 194,186',shock:''};
+const sel=$('ev'),ms=$('ms'),mf=$('mf'),tip=$('tip'),pres=$('pres'),jaw=$('jaw'),lip=$('lip'),pl=$('pl'),snd=$('snd');
+let EVS=[],E=null,picked=false,play=0,playing=false,lastT=0,hov=null,speech=null,spoken=new Set(),focus=0,restI=0,geo=null,mood='calm',AC=null,master=null,embedded=false;
+
+function prep(ev){
+  const st=Date.parse(ev.prices.start),step=(ev.prices.step||60)*1000,v=ev.prices.values.map(x=>x==null?null:+x),N=v.length;
+  const ph=(ev.phrases||[]).map(p=>({...p,ms:Date.parse(p.time),i:Math.round((Date.parse(p.time)-st)/step)})).filter(p=>p.i>=0&&p.i<N);
+  const i0=ev.span?Math.round((Date.parse(ev.span.start)-st)/step):(ph.length?ph[0].i:0),R=[];
+  for(let i=1;i<=i0;i++)if(v[i]!=null&&v[i-1]!=null)R.push(pct(v[i-1],v[i]));
+  let sd=0.05;if(R.length>=5){const mu=R.reduce((a,b)=>a+b,0)/R.length;sd=Math.sqrt(R.reduce((a,b)=>a+(b-mu)**2,0)/R.length)}
+  sd=Math.max(sd,0.02);
+  let last=-1;for(let i=N-1;i>=0;i--)if(v[i]!=null){last=i;break}
+  const sp=ev.span?[Math.round((Date.parse(ev.span.start)-st)/step),Math.round((Date.parse(ev.span.end)-st)/step)]:null;
+  const a0=sp?Math.max(0,sp[0]):(ph.length?ph[0].i:0);
+  return {...ev,st,step,v,N,ph,sd,last,sp,a0};
+}
+const near=i=>{if(!E)return null;for(let k=Math.min(Math.floor(i),E.N-1);k>=0;k--)if(E.v[k]!=null)return E.v[k];return null};
+function moodAt(i){
+  const k=Math.round(i),v=E.v;if(k<2||v[k]==null||v[k-2]==null)return 'calm';
+  const z=pct(v[k-2],v[k])/(E.sd*Math.SQRT2);
+  if(z>6)return 'shock';if(z>2.5)return 'nervous';if(z<-2.5)return 'pleased';
+  const a=v[E.a0];
+  return a!=null&&k>E.a0&&pct(a,v[k])>1?'uneasy':'calm';
+}
+function restIndex(){
+  if(!E.ph.length)return Math.max(E.last,0);
+  const a=E.ph[0].i,b=Math.min(E.last,E.ph[E.ph.length-1].i+15);let best=Math.min(a,Math.max(E.last,0)),bz=-1;
+  for(let k=a+1;k<=b;k++){const v=E.v;if(v[k]==null||v[k-2]==null)continue;const z=Math.abs(pct(v[k-2],v[k]));if(z>bz){bz=z;best=k}}
+  return best;
+}
+function ticks(lo,hi,n){
+  const raw=(hi-lo)/n,p=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(k=>k*p).find(k=>k>=raw)||10*p,out=[];
+  for(let x=Math.ceil(lo/st)*st;x<=hi+1e-9;x+=st)out.push(+x.toFixed(6));return {out,st};
+}
+function draw(){
+  const W=ms.clientWidth,H=ms.clientHeight;if(!W||!H||!E||E.last<0)return;
+  const nar=W<520,m={l:6,r:nar?46:56,t:18,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const vals=E.v.filter(x=>x!=null);let lo=Math.min(...vals),hi=Math.max(...vals);const pd=Math.max((hi-lo)*0.1,0.05);lo-=pd;hi+=pd;
+  const x=i=>m.l+i/(E.N-1)*iw,y=p=>m.t+(hi-p)/(hi-lo)*ih;geo={x,m,W,iw};
+  const T=ticks(lo,hi,nar?4:6),dg=T.st<0.1?2:T.st<1?1:0;let h='';
+  const sa=E.sp?E.sp[0]:(E.type==='speech'&&E.ph.length>1?E.ph[0].i:null),sb=E.sp?E.sp[1]:(sa!=null?E.ph[E.ph.length-1].i:null);
+  if(sa!=null)h+='<rect class="spb" x="'+x(Math.max(0,sa))+'" y="'+m.t+'" width="'+(x(Math.min(E.N-1,sb))-x(Math.max(0,sa)))+'" height="'+ih+'"/><text class="tick" x="'+(x(Math.max(0,sa))+6)+'" y="'+(m.t+16)+'">речь</text>';
+  for(const p of T.out)h+='<line class="grid" x1="'+m.l+'" x2="'+(m.l+iw)+'" y1="'+y(p)+'" y2="'+y(p)+'"/><text class="tick" x="'+(W-4)+'" y="'+(y(p)+4)+'" text-anchor="end">'+nf(p,dg)+'</text>';
+  h+='<line class="axis" x1="'+m.l+'" x2="'+(m.l+iw)+'" y1="'+(m.t+ih)+'" y2="'+(m.t+ih)+'"/>';
+  const every=(E.N>150?30:15)*(nar?2:1);
+  for(let i=0;i<E.N;i++){const t=E.st+i*E.step,q=mskT(t);if((q.h*60+q.m)%every===0&&x(i)>24&&x(i)<m.l+iw-20)h+='<text class="tick" x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+hm(t)+'</text>'}
+  let d='',pen=false;const lim=Math.min(Math.floor(play),E.N-1);
+  for(let i=0;i<=lim;i++){const v=E.v[i];if(v==null){pen=false;continue}d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);pen=true}
+  if(play%1&&lim+1<E.N&&E.v[lim]!=null&&E.v[lim+1]!=null)d+='L'+x(play).toFixed(1)+','+y(E.v[lim]+(E.v[lim+1]-E.v[lim])*(play-lim)).toFixed(1);
+  h+='<path class="ln" d="'+d+'"/>';
+  E.ph.forEach((p,j)=>{if(p.i>play)return;const v=E.v[p.i]??near(p.i);if(v==null)return;const cx=x(p.i),cy=y(v);h+='<line class="ql" x1="'+cx+'" x2="'+cx+'" y1="'+(cy+7)+'" y2="'+(m.t+ih)+'"/><circle class="qd" cx="'+cx+'" cy="'+cy+'" r="'+(j===focus?7:5)+'"/>'});
+  const ph=Math.min(play,E.last),pv=near(ph);
+  if(pv!=null){if(playing||play<E.last)h+='<line class="xh" x1="'+x(ph)+'" x2="'+x(ph)+'" y1="'+m.t+'" y2="'+(m.t+ih)+'"/>';const r=x(ph)>W-m.r-80;h+='<circle class="hd" cx="'+x(ph)+'" cy="'+y(pv)+'" r="4"/><text class="lab" x="'+(r?x(ph)-9:x(ph)+9)+'" y="'+(y(pv)-11)+'" text-anchor="'+(r?'end':'start')+'">'+nf(pv)+'</text>'}
+  if(hov!=null&&E.v[hov]!=null)h+='<line class="xh" x1="'+x(hov)+'" x2="'+x(hov)+'" y1="'+m.t+'" y2="'+(m.t+ih)+'"/><circle class="hd" cx="'+x(hov)+'" cy="'+y(E.v[hov])+'" r="5"/>';
+  ms.innerHTML=h;showTip();
+}
+function showTip(){
+  if(hov==null||!geo||E.v[hov]==null){tip.hidden=true;return}
+  const t=E.st+hov*E.step,a=E.v[E.a0];tip.replaceChildren();
+  const add=(tag,txt,c)=>{const n=document.createElement(tag);n.textContent=txt;if(c)n.className=c;tip.appendChild(n)};
+  add('b',nf(E.v[hov])+' $');
+  if(a!=null)add('span',hov>=E.a0?sg(pct(a,E.v[hov]))+(E.sp?'% с начала речи':'% после фразы'):(E.sp?'до речи':'до фразы'));
+  add('span',dm(t)+', '+hm(t)+' МСК','tm');
+  tip.hidden=false;const tx=geo.x(hov),tw=tip.offsetWidth;tip.style.left=(tx+14+tw>geo.W?Math.max(0,tx-14-tw):tx+14)+'px';
+}
+function bubble(j){
+  const p=E.ph[j];if(!p)return;
+  const ru=p.text_ru&&p.text_ru.trim(),en=(p.text||'').trim();
+  $('bt').textContent=ru?'«'+cut(ru,230)+'»':'“'+cut(en,230)+'”';
+  $('be').textContent=ru&&en?'“'+cut(en,160)+'”':'';$('be').hidden=!(ru&&en);
+  const bm=$('bm');bm.replaceChildren(document.createTextNode((E.type==='speech'?'Выступление':'Truth Social')+', '+dm(p.ms)+', '+hm(p.ms)+' МСК'));
+  const url=p.url||E.url;if(url&&/^https:\/\//.test(url)){const a=document.createElement('a');a.href=url;a.textContent='источник';a.target='_blank';a.rel='noopener';bm.append('. ',a)}
+}
+function readout(){
+  const ro=$('ro');if(!E.ph.length){ro.textContent='';return}
+  const i0=E.a0,a=E.v[i0],parts=[];
+  for(const [k,l] of [[5,'5 мин'],[15,'15 мин'],[60,'час']]){const b=E.v[i0+k];if(a!=null&&b!=null)parts.push(sg(pct(a,b))+'% за '+l)}
+  ro.textContent=parts.length?(E.sp?'С начала речи: ':'После фразы: ')+parts.join(', '):a==null?'В момент фразы рынок был закрыт':'Данные после фразы ещё собираются';
+}
+function setMood(md){if(md!==mood){mood=md;pres.dataset.mood=md}}
+function ac(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.45;const c=AC.createDynamicsCompressor();master.connect(c);c.connect(AC.destination)}if(AC.state!=='running')AC.resume()}catch(e){AC=null}return AC}
+function blah(t,f,dur){try{
+  const o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*1.12,t);o.frequency.exponentialRampToValueAtTime(f,t+.06);o.frequency.exponentialRampToValueAtTime(f*.9,t+dur);
+  const a=AC.createBiquadFilter();a.type='bandpass';a.Q.value=5;a.frequency.setValueAtTime(320,t);a.frequency.linearRampToValueAtTime(780,t+.05);
+  const b=AC.createBiquadFilter();b.type='bandpass';b.Q.value=7;b.frequency.setValueAtTime(950,t);b.frequency.linearRampToValueAtTime(1230,t+.05);
+  const gb=AC.createGain();gb.gain.value=.55;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1,t+.02);g.gain.setValueAtTime(1,t+dur*.65);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(a);a.connect(g);o.connect(b);b.connect(gb);gb.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03);
+}catch(e){}}
+function speak(text){
+  const words=(text||'').match(/[\p{L}\p{N}']+|[.,!?;:]/gu)||['бла'],rate=mood==='shock'?.75:mood==='nervous'?.86:1,syl=[];let t=.05;
+  for(const w of words){if(/^[.,!?;:]$/.test(w)){t+=.17*rate;continue}const n=Math.min(3,Math.max(1,(w.match(/[aeiouyаеёиоуыэюя]/gi)||[]).length));
+    for(let k=0;k<n&&syl.length<24;k++){const d=(.11+Math.random()*.06)*rate;syl.push({a:t,b:t+d});t+=d+(.025+Math.random()*.035)*rate}t+=.04*rate;if(syl.length>=24)break}
+  const now=performance.now()/1000;speech={t0:now,syl,end:now+t+.3};
+  if(snd.getAttribute('aria-pressed')==='true'&&ac()){const base=AC.currentTime+.03,f0=mood==='shock'?178:mood==='nervous'?150:mood==='pleased'?126:116;syl.forEach((s,j)=>blah(base+s.a,f0*(1+(Math.random()-.5)*.18)*(1-.12*j/syl.length),s.b-s.a))}
+}
+function frame(now){
+  let open=0;
+  if(speech){if(now>=speech.end)speech=null;else{const t=now-speech.t0;for(const s of speech.syl)if(t>=s.a&&t<=s.b){open=Math.sin(Math.PI*Math.min(1,(t-s.a)/(s.b-s.a)*1.1));break}}}
+  let d=open*(mood==='shock'?17:12);if(!speech&&mood==='shock')d=14;
+  jaw.style.transform='translateY('+d.toFixed(1)+'px)';
+  lip.setAttribute('d',LIPS[mood]||'M160,186 L160,186');lip.style.opacity=d>2?0:1;
+  pres.classList.toggle('talk',!!speech);pres.classList.toggle('arm',!!speech);pres.classList.toggle('live',playing);
+}
+function updBtn(){pl.textContent=playing?'❚❚ Пауза':(play>=E?.last?'▶ Реплей':'▶ Дальше')}
+function tick(ts){
+  const now=ts/1000;
+  if(playing&&E){
+    const dt=lastT?Math.min(.1,now-lastT):0;lastT=now;
+    if(!speech){
+      const prev=play;play=Math.min(E.last,play+dt*(E.N-1)/12);
+      const j=E.ph.findIndex((p,k)=>!spoken.has(k)&&prev<=p.i&&play>=p.i);
+      if(j>=0){play=E.ph[j].i;spoken.add(j);focus=j;bubble(j);setMood(moodAt(play));speak(E.ph[j].text_ru||E.ph[j].text)}
+      if(play>=E.last&&!speech){playing=false;updBtn()}
+    }
+    if(hov==null)setMood(moodAt(play));
+    draw();
+  }else lastT=0;
+  frame(now);
+  requestAnimationFrame(tick);
+}
+function show(ev){
+  E=prep(ev);spoken=new Set();playing=false;hov=null;speech=null;
+  $('empty').hidden=E.last>=0;if(E.last<0)$('empty').textContent='Котировок для этого заявления пока нет';
+  play=Math.max(E.last,0);restI=restIndex();focus=0;
+  if(E.type==='speech'&&E.ph.length>1){let bz=-1;E.ph.forEach((p,j)=>{const a=E.v[p.i],b=E.v[Math.min(p.i+5,E.N-1)];if(a!=null&&b!=null&&Math.abs(pct(a,b))>bz){bz=Math.abs(pct(a,b));focus=j}});restI=Math.min(E.ph[focus].i+2,Math.max(E.last,0))}
+  bubble(focus);setMood(E.last>=0?moodAt(restI):'calm');readout();
+  $('meta').textContent='Brent, $ за баррель, время московское. Котировки: '+(SRC[E.prices.source]||E.prices.source)+'.';
+  updBtn();draw();
+}
+function label(e){const t=Date.parse(e.phrases[0].time),txt=e.title||e.phrases[0].text_ru||e.phrases[0].text||'';return dm(t)+', '+hm(t)+': '+cut(txt.replace(/\s+/g,' '),52)}
+async function load(first){
+  let data;
+  try{const emb=$('cs-data');if(emb){data=JSON.parse(emb.textContent);embedded=true}else{const r=await fetch('data/events.json?v='+Math.floor(Date.now()/6e4),{cache:'no-store'});if(!r.ok)throw new Error(r.status);data=await r.json()}}
+  catch(e){if(first){$('meta').textContent='Не удалось загрузить данные. Обновите страницу чуть позже.'}return}
+  const list=(data.events||[]).filter(e=>e.prices&&Array.isArray(e.prices.values)&&e.prices.values.some(v=>v!=null)&&e.phrases&&e.phrases.length&&!e.closed).sort((a,b)=>Date.parse(b.phrases[0].time)-Date.parse(a.phrases[0].time));
+  if(!list.length){if(first){$('meta').textContent='Данные ещё собираются: первый запуск обновления занимает несколько минут.'}return}
+  const cur=E&&E.id,changed=list.length!==EVS.length||list[0].id!==(EVS[0]&&EVS[0].id);EVS=list;
+  if(first||changed){sel.replaceChildren(...EVS.map(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=label(e);return o}))}
+  const want=first?(decodeURIComponent(location.hash.slice(1))||null):cur;
+  const pick=(want&&EVS.find(e=>e.id===want))||(!picked||!cur?EVS[0]:EVS.find(e=>e.id===cur))||EVS[0];
+  sel.value=pick.id;if(first||pick.id!==cur||!playing)show(pick);
+}
+sel.addEventListener('change',()=>{picked=true;const e=EVS.find(v=>v.id===sel.value);if(e){try{history.replaceState(null,'','#'+encodeURIComponent(e.id))}catch(_){}show(e)}});
+pl.addEventListener('click',()=>{if(!E||E.last<0)return;if(playing){playing=false;updBtn();return}if(snd.getAttribute('aria-pressed')==='true')ac();if(play>=E.last){play=0;spoken=new Set()}hov=null;playing=true;lastT=0;updBtn()});
+snd.addEventListener('click',()=>{const on=snd.getAttribute('aria-pressed')!=='true';snd.setAttribute('aria-pressed',String(on));snd.textContent=on?'Звук':'Без звука';if(on)ac()});
+$('tv').addEventListener('click',()=>{if(!E||!E.ph.length)return;if(snd.getAttribute('aria-pressed')==='true')ac();const p=E.ph[focus];speak(p.text_ru||p.text)});
+mf.addEventListener('pointermove',ev=>{if(!geo||!E)return;const r=ms.getBoundingClientRect();let i=Math.round((ev.clientX-r.left-geo.m.l)/geo.iw*(E.N-1));i=Math.max(0,Math.min(Math.floor(Math.min(play,E.last)),i));hov=E.v[i]==null?null:i;if(hov!=null&&!speech)setMood(moodAt(hov));draw()});
+mf.addEventListener('pointerleave',()=>{hov=null;if(E&&!playing)setMood(moodAt(restI));draw()});
+mf.addEventListener('keydown',ev=>{if(!E)return;if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();let i=hov==null?Math.floor(Math.min(play,E.last)):hov;do{i+=ev.key==='ArrowRight'?1:-1}while(i>0&&i<E.last&&E.v[i]==null);hov=Math.max(0,Math.min(E.last,i));if(E.v[hov]==null)hov=null;else setMood(moodAt(hov));draw()}else if(ev.key==='Escape'){hov=null;setMood(moodAt(restI));draw()}});
+const ro=new ResizeObserver(()=>draw());ro.observe(ms);
+if(document.fonts)document.fonts.ready.then(()=>draw());
+load(true).then(()=>{if(!embedded)setInterval(()=>load(false),5*60*1000)});
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

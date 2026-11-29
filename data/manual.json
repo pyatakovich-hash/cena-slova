@@ -1,0 +1,31 @@
+{
+ "events": [
+  {
+   "id": "manual-2026-04-01-address",
+   "type": "speech",
+   "title": "Обращение к нации о войне с Ираном",
+   "url": "https://www.govinfo.gov/app/details/DCPD-202600220",
+   "span": {
+    "start": "2026-04-02T01:01:00Z",
+    "end": "2026-04-02T01:20:00Z"
+   },
+   "phrases": [
+    {
+     "time": "2026-04-02T01:10:00Z",
+     "text": "[Our] core strategic objectives are nearing completion",
+     "text_ru": "Наши ключевые стратегические цели близки к выполнению"
+    },
+    {
+     "time": "2026-04-02T01:15:00Z",
+     "text": "When this conflict is done, the Strait will open up naturally",
+     "text_ru": "Когда конфликт закончится, пролив откроется сам собой"
+    },
+    {
+     "time": "2026-04-02T01:17:00Z",
+     "text": "We are going to bring them back to the Stone Age, where they belong",
+     "text_ru": "Мы вернём их в каменный век, где им и место"
+    }
+   ]
+  }
+ ]
+}
