@@ -1,6 +1,6 @@
 {
- "run": "2026-11-29T23:52:23Z",
- "seconds": 106,
+ "run": "2026-11-29T23:54:47Z",
+ "seconds": 114,
  "events": 401,
  "states": {
   "done": 270,
@@ -39,6 +39,6 @@
  "idle": 0,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-117198246813661789: URLError: <urlopen error timed out>"
+  "dukascopy-day ts-117198246813661789: HTTPError: HTTP Error 503: Service Unavailable"
  ]
 }
