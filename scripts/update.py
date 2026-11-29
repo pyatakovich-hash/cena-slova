@@ -25,6 +25,7 @@ import statistics
 import struct
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,7 +45,7 @@ PRE, POST = 30, 90                                    # минуты до и п�
 DUKA_LAG = dt.timedelta(hours=2)                      # через сколько после окна ждём файлы Dukascopy
 YAHOO_DAYS = 6.5                                      # глубина минуток у Yahoo
 MAX_TEXT = 1000
-BUDGET = float(os.environ.get('RUN_BUDGET') or 900)    # секунд на запуск, потом сохраняем что есть
+BUDGET = float(os.environ.get('RUN_BUDGET') or 600)    # секунд на запуск, потом сохраняем что есть
 T_START = time.time()
 fails = {'dukascopy': 0, 'yahoo': 0}                 # подряд идущие ошибки источника
 
@@ -148,7 +149,7 @@ def fetch_posts():
         if t < since:
             continue
         text = clean(p.get('content') or p.get('text') or '')
-        if len(text) < 15 or re.fullmatch(r'(RT\s*)?https?://\S+', text):
+        if len(text) < 15 or re.fullmatch(r'(RT\s*)?https?://\S+', text) or re.match(r'RT\s*@', text):
             continue
         if not relevant(text):
             continue
@@ -340,22 +341,67 @@ def update_prices(ev, now):
 
 # ---------- перевод ----------
 
-def translate(text):
+tfails = {}
+
+
+def chunk(text, limit=600):
+    """Начало поста целыми предложениями: в пузыре всё равно видно около 230 знаков."""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    m = max(cut.rfind('. '), cut.rfind('! '), cut.rfind('? '), cut.rfind('\n'))
+    return cut[:m + 1] if m > limit * 0.4 else cut
+
+
+def tr_llm(text):
     key = os.environ.get('LLM_API_KEY')
-    if not key:
-        return None
     base = (os.environ.get('LLM_BASE_URL') or 'https://api.proxyapi.ru/v1').rstrip('/')
     model = os.environ.get('LLM_MODEL') or 'z-ai/glm-4.7-flash'
     body = json.dumps({
         'model': model, 'temperature': 0.2,
         'messages': [
-            {'role': 'system', 'content': 'Переведи пост политика на русский язык. Сохрани смысл, тон и '
+            {'role': 'system', 'content': 'Переведи пост политика на русский язык. Сохрани смысл, тон, капслок и '
                                           'восклицания, без комментариев и кавычек. Верни только перевод.'},
-            {'role': 'user', 'content': text[:1500]}]}).encode()
+            {'role': 'user', 'content': text}]}).encode()
     raw = get(base + '/chat/completions', timeout=60, tries=2, data=body,
               headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
-    out = json.loads(raw)['choices'][0]['message']['content'].strip()
-    return out[:MAX_TEXT] or None
+    return json.loads(raw)['choices'][0]['message']['content'].strip()
+
+
+def tr_google(text):
+    url = ('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q='
+           + urllib.parse.quote(text))
+    j = json.loads(get(url, timeout=25, tries=2))
+    return ''.join(seg[0] for seg in j[0] if seg and seg[0]).strip()
+
+
+def tr_mymemory(text):
+    url = 'https://api.mymemory.translated.net/get?langpair=en%7Cru&q=' + urllib.parse.quote(text[:480])
+    j = json.loads(get(url, timeout=25, tries=2))
+    if int(j.get('responseStatus') or 0) != 200:
+        raise RuntimeError(str(j.get('responseDetails'))[:120])
+    return (j.get('responseData') or {}).get('translatedText', '').strip()
+
+
+def translators():
+    out = [('llm', tr_llm)] if os.environ.get('LLM_API_KEY') else []
+    return out + [('google', tr_google), ('mymemory', tr_mymemory)]
+
+
+def translate(text):
+    part = chunk(text)
+    for name, fn in translators():
+        if tfails.get(name, 0) >= 3:
+            continue
+        try:
+            out = fn(part)
+            if out:
+                tfails[name] = 0
+                return out[:MAX_TEXT], name
+        except Exception as e:
+            tfails[name] = tfails.get(name, 0) + 1
+            note(f'перевод {name}: {type(e).__name__}: {e}')
+    return None, None
 
 
 # ---------- главное ----------
@@ -365,7 +411,8 @@ def main():
     os.makedirs(DATA, exist_ok=True)
     path = os.path.join(DATA, 'events.json')
     state = load_json(path, {'events': []})
-    known = {e['id']: e for e in state.get('events', [])}
+    known = {e['id']: e for e in state.get('events', [])
+             if not (e.get('type') == 'post' and re.match(r'RT\s*@', e['phrases'][0].get('text', '')))}
 
     manual = load_json(os.path.join(DATA, 'manual.json'), {'events': []}).get('events', [])
     for m in manual:
@@ -394,6 +441,19 @@ def main():
                    key=lambda e: e['phrases'][0]['time'], reverse=True)[:MAX_POSTS]
     events = [known[i] for i in manual_ids] + posts
 
+    have_llm = bool(os.environ.get('LLM_API_KEY'))
+    for ev in posts:
+        if stats['translated'] >= 40 or time.time() - T_START > 240:
+            break
+        ph = ev['phrases'][0]
+        if ph.get('text_ru') and not (have_llm and ph.get('tr') in ('google', 'mymemory')):
+            continue
+        ru, how = translate(ph['text'])
+        if not ru:
+            break
+        ph['text_ru'], ph['tr'] = ru, how
+        stats['translated'] += 1
+
     todo = [e for e in events if e.get('state') not in ('done', 'closed', 'failed')
             and parse(e['phrases'][0]['time']) <= now]
     todo = [e for e in todo if e['id'] in manual_ids] + \
@@ -405,18 +465,6 @@ def main():
             break
         update_prices(ev, now)
 
-    if os.environ.get('LLM_API_KEY'):
-        for ev in posts[:60]:
-            ph = ev['phrases'][0]
-            if ph.get('text_ru') or ev.get('closed') or stats['translated'] >= 25:
-                continue
-            try:
-                ph['text_ru'] = translate(ph['text'])
-                stats['translated'] += 1
-            except Exception as e:
-                note(f'перевод {ev["id"]}: {type(e).__name__}: {e}')
-                break
-
     events.sort(key=lambda e: e['phrases'][0]['time'], reverse=True)
     out = {'updated': iso(now), 'events': events}
     with open(path, 'w', encoding='utf-8') as f:
@@ -425,7 +473,7 @@ def main():
     for e in events:
         counts[e.get('state', 'new')] = counts.get(e.get('state', 'new'), 0) + 1
     status = {'run': iso(now), 'seconds': round(time.time() - T_START), 'events': len(events), 'states': counts,
-              'source_failures': fails,
+              'source_failures': fails, 'translator_failures': tfails,
               'with_prices': sum(1 for e in events if e.get('prices')), **stats,
               'errors': errors[-30:]}
     with open(os.path.join(DATA, 'status.json'), 'w', encoding='utf-8') as f:

@@ -66,9 +66,6 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 #pres .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.4s infinite}
 #pres #hair{transform-box:fill-box;transform-origin:50% 85%;transition:transform .25s ease}
 #pres #tie{transform-box:view-box;transform-origin:160px 237px;transition:transform .3s ease}
-#pres #arm{transform-box:view-box;transform-origin:244px 262px;transform:rotate(160deg);opacity:0;transition:transform .35s cubic-bezier(.3,1.5,.5,1),opacity .2s}
-#pres.arm #arm{transform:rotate(0deg);opacity:1}
-#pres.arm.talk #arm{animation:wave .45s ease-in-out infinite alternate}
 #pres #wr,#pres #ck,#pres #sw1,#pres #sw2{opacity:0;transition:opacity .3s}
 #pres[data-mood=pleased] #brL,#pres[data-mood=pleased] #brR{transform:translateY(-4px)}
 #pres[data-mood=pleased] #ck{opacity:.45}
@@ -97,8 +94,125 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 @keyframes drip{0%{transform:translateY(0);opacity:1}75%{transform:translateY(9px);opacity:1}100%{transform:translateY(13px);opacity:0}}
 @keyframes bob{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg) translateY(-2px)}}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
-@keyframes wave{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
-@media(prefers-reduced-motion:reduce){#pres .eye,#pres #head,#pres #sw1,#pres #sw2,#pres #arm{animation:none!important}}
+#pres #aR{transform:rotate(6deg)}
+#pres #aL{transform:rotate(-6deg)}
+#pres #fR,#pres #fL{transform:rotate(0deg)}
+#pres #aR,#pres #fR,#pres #aL,#pres #fL{transition:transform .32s cubic-bezier(.3,1.3,.5,1)}
+#pres.talk #aR{transform:rotate(-108deg)}
+#pres.talk #fR{transform:rotate(-84deg)}
+#pres #hR{transform-origin:0px 52px}
+#pres.talk #hR{animation:hwob .45s ease-in-out infinite alternate}
+@keyframes hwob{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
+#pres #fig{transform-box:view-box;transform-origin:160px 340px;animation:breathe 4.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:none}50%{transform:scaleY(1.008) translateY(-1px)}}
+#pres #glassH,#pres #hanky,#pres #phoneH{opacity:0}
+#pres.act-sip #glassH,#pres.act-wipe #hanky,#pres.act-phone #phoneH{opacity:1}
+#pres.act-sip #glassP{opacity:0}
+@keyframes k-wave-aR{0%{transform:rotate(6deg)}15%{transform:rotate(-116deg)}85%{transform:rotate(-116deg)}100%{transform:rotate(6deg)}}
+#pres.act-wave #aR{animation:k-wave-aR 1.6s ease-in-out both}
+@keyframes k-wave-fR{0%{transform:rotate(0deg)}15%{transform:rotate(-60deg)}30%{transform:rotate(-98deg)}45%{transform:rotate(-60deg)}60%{transform:rotate(-98deg)}75%{transform:rotate(-60deg)}85%{transform:rotate(-60deg)}100%{transform:rotate(0deg)}}
+#pres.act-wave #fR{animation:k-wave-fR 1.6s ease-in-out both}
+@keyframes k-wave-head{0%{transform:none}20%{transform:rotate(4deg)}80%{transform:rotate(4deg)}100%{transform:none}}
+#pres.act-wave #head{animation:k-wave-head 1.6s ease-in-out both}
+@keyframes k-glance-look{0%{transform:none}20%{transform:translate(-6px,-1px)}80%{transform:translate(-6px,-1px)}100%{transform:none}}
+#pres.act-glance .look{animation:k-glance-look 1.4s ease-in-out both}
+@keyframes k-glance-head{0%{transform:none}20%{transform:rotate(-4deg)}80%{transform:rotate(-4deg)}100%{transform:none}}
+#pres.act-glance #head{animation:k-glance-head 1.4s ease-in-out both}
+@keyframes k-point-aL{0%{transform:rotate(-6deg)}22%{transform:rotate(110deg)}36%{transform:rotate(101deg)}50%{transform:rotate(110deg)}80%{transform:rotate(110deg)}100%{transform:rotate(-6deg)}}
+#pres.act-point #aL{animation:k-point-aL 1.8s ease-in-out both}
+@keyframes k-point-fL{0%{transform:rotate(0deg)}22%{transform:rotate(8deg)}80%{transform:rotate(8deg)}100%{transform:rotate(0deg)}}
+#pres.act-point #fL{animation:k-point-fL 1.8s ease-in-out both}
+@keyframes k-point-look{0%{transform:none}18%{transform:translate(-6px,-2px)}85%{transform:translate(-6px,-2px)}100%{transform:none}}
+#pres.act-point .look{animation:k-point-look 1.8s ease-in-out both}
+@keyframes k-point-head{0%{transform:none}20%{transform:rotate(-5deg)}85%{transform:rotate(-5deg)}100%{transform:none}}
+#pres.act-point #head{animation:k-point-head 1.8s ease-in-out both}
+@keyframes k-watch-aL{0%{transform:rotate(-6deg)}25%{transform:rotate(104.5deg)}80%{transform:rotate(104.5deg)}100%{transform:rotate(-6deg)}}
+#pres.act-watch #aL{animation:k-watch-aL 2.0s ease-in-out both}
+@keyframes k-watch-fL{0%{transform:rotate(0deg)}25%{transform:rotate(158deg)}80%{transform:rotate(158deg)}100%{transform:rotate(0deg)}}
+#pres.act-watch #fL{animation:k-watch-fL 2.0s ease-in-out both}
+@keyframes k-watch-look{0%{transform:none}25%{transform:translate(-4px,4px)}80%{transform:translate(-4px,4px)}100%{transform:none}}
+#pres.act-watch .look{animation:k-watch-look 2.0s ease-in-out both}
+@keyframes k-watch-head{0%{transform:none}25%{transform:rotate(-6deg) translateY(2px)}80%{transform:rotate(-6deg) translateY(2px)}100%{transform:none}}
+#pres.act-watch #head{animation:k-watch-head 2.0s ease-in-out both}
+@keyframes k-sip-aR{0%{transform:rotate(6deg)}25%{transform:rotate(90deg)}75%{transform:rotate(90deg)}100%{transform:rotate(6deg)}}
+#pres.act-sip #aR{animation:k-sip-aR 2.2s ease-in-out both}
+@keyframes k-sip-fR{0%{transform:rotate(0deg)}25%{transform:rotate(88deg)}40%{transform:rotate(96deg)}60%{transform:rotate(96deg)}75%{transform:rotate(88deg)}100%{transform:rotate(0deg)}}
+#pres.act-sip #fR{animation:k-sip-fR 2.2s ease-in-out both}
+@keyframes k-sip-head{0%{transform:none}30%{transform:rotate(5deg)}70%{transform:rotate(5deg)}100%{transform:none}}
+#pres.act-sip #head{animation:k-sip-head 2.2s ease-in-out both}
+@keyframes k-nod-head{0%{transform:none}20%{transform:translateY(6px) scaleY(.96)}40%{transform:none}60%{transform:translateY(6px) scaleY(.96)}80%{transform:none}100%{transform:none}}
+#pres.act-nod #head{animation:k-nod-head 1.2s ease-in-out both}
+@keyframes k-headshake-head{0%{transform:none}15%{transform:translateX(-7px) rotate(-3deg)}35%{transform:translateX(7px) rotate(3deg)}55%{transform:translateX(-7px) rotate(-3deg)}75%{transform:translateX(7px) rotate(3deg)}100%{transform:none}}
+#pres.act-headshake #head{animation:k-headshake-head 1.3s ease-in-out both}
+@keyframes k-fist-aR{0%{transform:rotate(6deg)}18%{transform:rotate(-126deg)}82%{transform:rotate(-126deg)}100%{transform:rotate(6deg)}}
+#pres.act-fist #aR{animation:k-fist-aR 1.4s ease-in-out both}
+@keyframes k-fist-fR{0%{transform:rotate(0deg)}18%{transform:rotate(-40deg)}34%{transform:rotate(-100deg)}50%{transform:rotate(-40deg)}66%{transform:rotate(-100deg)}82%{transform:rotate(-40deg)}100%{transform:rotate(0deg)}}
+#pres.act-fist #fR{animation:k-fist-fR 1.4s ease-in-out both}
+@keyframes k-fist-head{0%{transform:none}30%{transform:translateY(-3px) rotate(3deg)}80%{transform:translateY(-3px) rotate(3deg)}100%{transform:none}}
+#pres.act-fist #head{animation:k-fist-head 1.4s ease-in-out both}
+@keyframes k-clap-aR{0%{transform:rotate(6deg)}18%{transform:rotate(50deg)}30%{transform:rotate(40deg)}42%{transform:rotate(50deg)}54%{transform:rotate(40deg)}66%{transform:rotate(50deg)}80%{transform:rotate(40deg)}100%{transform:rotate(6deg)}}
+#pres.act-clap #aR{animation:k-clap-aR 1.6s ease-in-out both}
+@keyframes k-clap-fR{0%{transform:rotate(0deg)}18%{transform:rotate(106deg)}30%{transform:rotate(139deg)}42%{transform:rotate(106deg)}54%{transform:rotate(139deg)}66%{transform:rotate(106deg)}80%{transform:rotate(139deg)}100%{transform:rotate(0deg)}}
+#pres.act-clap #fR{animation:k-clap-fR 1.6s ease-in-out both}
+@keyframes k-clap-aL{0%{transform:rotate(-6deg)}18%{transform:rotate(-50deg)}30%{transform:rotate(-40deg)}42%{transform:rotate(-50deg)}54%{transform:rotate(-40deg)}66%{transform:rotate(-50deg)}80%{transform:rotate(-40deg)}100%{transform:rotate(-6deg)}}
+#pres.act-clap #aL{animation:k-clap-aL 1.6s ease-in-out both}
+@keyframes k-clap-fL{0%{transform:rotate(0deg)}18%{transform:rotate(-106deg)}30%{transform:rotate(-139deg)}42%{transform:rotate(-106deg)}54%{transform:rotate(-139deg)}66%{transform:rotate(-106deg)}80%{transform:rotate(-139deg)}100%{transform:rotate(0deg)}}
+#pres.act-clap #fL{animation:k-clap-fL 1.6s ease-in-out both}
+@keyframes k-wipe-aR{0%{transform:rotate(6deg)}20%{transform:rotate(-175deg)}35%{transform:rotate(-200deg)}50%{transform:rotate(-175deg)}65%{transform:rotate(-200deg)}80%{transform:rotate(-175deg)}100%{transform:rotate(6deg)}}
+#pres.act-wipe #aR{animation:k-wipe-aR 2.2s ease-in-out both}
+@keyframes k-wipe-fR{0%{transform:rotate(0deg)}20%{transform:rotate(-36deg)}35%{transform:rotate(-10deg)}50%{transform:rotate(-36deg)}65%{transform:rotate(-10deg)}80%{transform:rotate(-36deg)}100%{transform:rotate(0deg)}}
+#pres.act-wipe #fR{animation:k-wipe-fR 2.2s ease-in-out both}
+@keyframes k-wipe-head{0%{transform:none}20%{transform:rotate(4deg)}80%{transform:rotate(4deg)}100%{transform:none}}
+#pres.act-wipe #head{animation:k-wipe-head 2.2s ease-in-out both}
+@keyframes k-tie-aR{0%{transform:rotate(6deg)}25%{transform:rotate(42deg)}80%{transform:rotate(42deg)}100%{transform:rotate(6deg)}}
+#pres.act-tie #aR{animation:k-tie-aR 1.8s ease-in-out both}
+@keyframes k-tie-fR{0%{transform:rotate(0deg)}25%{transform:rotate(107deg)}40%{transform:rotate(98deg)}55%{transform:rotate(110deg)}70%{transform:rotate(98deg)}80%{transform:rotate(107deg)}100%{transform:rotate(0deg)}}
+#pres.act-tie #fR{animation:k-tie-fR 1.8s ease-in-out both}
+@keyframes k-tie-head{0%{transform:none}25%{transform:rotate(-5deg)}80%{transform:rotate(-5deg)}100%{transform:none}}
+#pres.act-tie #head{animation:k-tie-head 1.8s ease-in-out both}
+@keyframes k-tie-tie{0%{transform:none}30%{transform:rotate(8deg)}45%{transform:rotate(14deg)}60%{transform:rotate(8deg)}75%{transform:rotate(14deg)}100%{transform:none}}
+#pres.act-tie #tie{animation:k-tie-tie 1.8s ease-in-out both}
+@keyframes k-phone-aL{0%{transform:rotate(-6deg)}22%{transform:rotate(161.4deg)}85%{transform:rotate(161.4deg)}100%{transform:rotate(-6deg)}}
+#pres.act-phone #aL{animation:k-phone-aL 2.6s ease-in-out both}
+@keyframes k-phone-fL{0%{transform:rotate(0deg)}22%{transform:rotate(56.6deg)}85%{transform:rotate(56.6deg)}100%{transform:rotate(0deg)}}
+#pres.act-phone #fL{animation:k-phone-fL 2.6s ease-in-out both}
+@keyframes k-phone-head{0%{transform:none}25%{transform:rotate(-7deg)}85%{transform:rotate(-7deg)}100%{transform:none}}
+#pres.act-phone #head{animation:k-phone-head 2.6s ease-in-out both}
+@keyframes k-phone-look{0%{transform:none}25%{transform:translate(3px,-3px)}85%{transform:translate(3px,-3px)}100%{transform:none}}
+#pres.act-phone .look{animation:k-phone-look 2.6s ease-in-out both}
+@keyframes k-facepalm-aR{0%{transform:rotate(6deg)}25%{transform:rotate(131deg)}85%{transform:rotate(131deg)}100%{transform:rotate(6deg)}}
+#pres.act-facepalm #aR{animation:k-facepalm-aR 1.8s ease-in-out both}
+@keyframes k-facepalm-fR{0%{transform:rotate(0deg)}25%{transform:rotate(27deg)}85%{transform:rotate(27deg)}100%{transform:rotate(0deg)}}
+#pres.act-facepalm #fR{animation:k-facepalm-fR 1.8s ease-in-out both}
+@keyframes k-facepalm-head{0%{transform:none}30%{transform:rotate(5deg) translateY(5px)}85%{transform:rotate(5deg) translateY(5px)}100%{transform:none}}
+#pres.act-facepalm #head{animation:k-facepalm-head 1.8s ease-in-out both}
+@keyframes k-jump-fig{0%{transform:none}30%{transform:translateY(-24px)}55%{transform:translateY(-24px)}80%{transform:translateY(3px) scaleY(.97)}100%{transform:none}}
+#pres.act-jump #fig{animation:k-jump-fig 0.9s ease-in-out both}
+@keyframes k-jump-aR{0%{transform:rotate(6deg)}30%{transform:rotate(-70deg)}60%{transform:rotate(-70deg)}100%{transform:rotate(6deg)}}
+#pres.act-jump #aR{animation:k-jump-aR 0.9s ease-in-out both}
+@keyframes k-jump-fR{0%{transform:rotate(0deg)}30%{transform:rotate(-30deg)}60%{transform:rotate(-30deg)}100%{transform:rotate(0deg)}}
+#pres.act-jump #fR{animation:k-jump-fR 0.9s ease-in-out both}
+@keyframes k-jump-aL{0%{transform:rotate(-6deg)}30%{transform:rotate(70deg)}60%{transform:rotate(70deg)}100%{transform:rotate(-6deg)}}
+#pres.act-jump #aL{animation:k-jump-aL 0.9s ease-in-out both}
+@keyframes k-jump-fL{0%{transform:rotate(0deg)}30%{transform:rotate(30deg)}60%{transform:rotate(30deg)}100%{transform:rotate(0deg)}}
+#pres.act-jump #fL{animation:k-jump-fL 0.9s ease-in-out both}
+@keyframes k-shrug-aR{0%{transform:rotate(6deg)}25%{transform:rotate(-35deg)}80%{transform:rotate(-35deg)}100%{transform:rotate(6deg)}}
+#pres.act-shrug #aR{animation:k-shrug-aR 1.5s ease-in-out both}
+@keyframes k-shrug-fR{0%{transform:rotate(0deg)}25%{transform:rotate(-129deg)}80%{transform:rotate(-129deg)}100%{transform:rotate(0deg)}}
+#pres.act-shrug #fR{animation:k-shrug-fR 1.5s ease-in-out both}
+@keyframes k-shrug-aL{0%{transform:rotate(-6deg)}25%{transform:rotate(35deg)}80%{transform:rotate(35deg)}100%{transform:rotate(-6deg)}}
+#pres.act-shrug #aL{animation:k-shrug-aL 1.5s ease-in-out both}
+@keyframes k-shrug-fL{0%{transform:rotate(0deg)}25%{transform:rotate(129deg)}80%{transform:rotate(129deg)}100%{transform:rotate(0deg)}}
+#pres.act-shrug #fL{animation:k-shrug-fL 1.5s ease-in-out both}
+@keyframes k-shrug-fig{0%{transform:none}25%{transform:translateY(-4px)}80%{transform:translateY(-4px)}100%{transform:none}}
+#pres.act-shrug #fig{animation:k-shrug-fig 1.5s ease-in-out both}
+@keyframes k-shrug-head{0%{transform:none}25%{transform:translateY(4px)}80%{transform:translateY(4px)}100%{transform:none}}
+#pres.act-shrug #head{animation:k-shrug-head 1.5s ease-in-out both}
+@keyframes k-shrug-brL{0%{transform:none}25%{transform:translateY(-6px)}80%{transform:translateY(-6px)}100%{transform:none}}
+#pres.act-shrug #brL{animation:k-shrug-brL 1.5s ease-in-out both}
+@keyframes k-shrug-brR{0%{transform:none}25%{transform:translateY(-6px)}80%{transform:translateY(-6px)}100%{transform:none}}
+#pres.act-shrug #brR{animation:k-shrug-brR 1.5s ease-in-out both}
+@media(prefers-reduced-motion:reduce){#pres *{animation:none!important}}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}#mf{height:clamp(260px,50vh,420px)}.right{width:100%;max-width:440px;margin-inline:auto}.top{justify-content:flex-start}select{width:100%}}
 </style>
 </head>
@@ -126,6 +240,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 <circle cx="160" cy="150" r="150" fill="#3380ad"/>
 <g fill="#1f5a7e"><rect width="34" height="340"/><rect x="286" width="34" height="340"/></g>
 <path d="M10,0 V340 M22,0 V340 M298,0 V340 M310,0 V340" stroke="#184c6c" stroke-width="3"/>
+<g id="fig">
 <path d="M54,340 L64,266 Q76,238 124,230 L196,230 Q244,238 256,266 L266,340 Z" fill="#22365a" stroke="#162640" stroke-width="2"/>
 <path d="M136,228 L160,282 L184,228 Z" fill="#fbfbf6"/>
 <g id="tie"><path d="M150,236 L170,236 L167,251 L153,251 Z" fill="#173f69"/><path d="M153,251 L143,302 L160,320 L177,302 L167,251 Z" fill="url(#tieP)"/></g>
@@ -150,7 +265,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
   <ellipse cx="160" cy="160" rx="19" ry="15" fill="#f0a487" stroke="#c98b67" stroke-width="2"/>
   <ellipse cx="153" cy="154" rx="5.5" ry="3.5" fill="#fff" opacity=".45"/>
   <g id="ck" fill="#ff7d9a"><circle cx="116" cy="168" r="12"/><circle cx="204" cy="168" r="12"/></g>
-  <g id="eyes"><g class="eye"><ellipse class="ew" cx="136" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><circle class="pu" cx="137" cy="135" r="4.8" fill="#1d1d1d"/></g><g class="eye"><ellipse class="ew" cx="184" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><circle class="pu" cx="185" cy="135" r="4.8" fill="#1d1d1d"/></g></g>
+  <g id="eyes"><g class="eye"><ellipse class="ew" cx="136" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="137" cy="135" r="4.8" fill="#1d1d1d"/></g></g><g class="eye"><ellipse class="ew" cx="184" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="185" cy="135" r="4.8" fill="#1d1d1d"/></g></g></g>
   <g id="brL" fill="none" stroke-linecap="round"><path d="M114,112 Q132,102 150,110" stroke="#a8b2b9" stroke-width="13"/><path d="M114,112 Q132,102 150,110" stroke="#f6f8f9" stroke-width="9"/></g>
   <g id="brR" fill="none" stroke-linecap="round"><path d="M170,110 Q188,102 206,112" stroke="#a8b2b9" stroke-width="13"/><path d="M170,110 Q188,102 206,112" stroke="#f6f8f9" stroke-width="9"/></g>
   <g id="wr" stroke="#d39a76" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M134,93 Q160,87 186,93"/><path d="M140,101 Q160,96 180,101"/></g>
@@ -158,11 +273,14 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
   <path id="sw1" d="M232,82 Q240,95 232,101 Q224,95 232,82 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
   <path id="sw2" d="M88,80 Q96,93 88,99 Q80,93 88,80 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
 </g>
-<g id="arm"><path d="M232,278 L254,256 L286,198 L265,187 Z" fill="#22365a" stroke="#162640" stroke-width="2"/><path d="M265,187 L286,198 L291,188 L270,177 Z" fill="#fbfbf6"/><ellipse cx="285" cy="163" rx="16" ry="20" transform="rotate(-25 285 163)" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><ellipse cx="268" cy="171" rx="6.5" ry="10.5" transform="rotate(35 268 171)" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/></g>
+<g transform="translate(76,262)"><g id="aL"><rect x="-13" y="-10" width="26" height="74" rx="13" fill="#22365a" stroke="#162640" stroke-width="2"/><g transform="translate(0,60)"><g id="fL"><rect x="-12" y="-8" width="24" height="58" rx="12" fill="#22365a" stroke="#162640" stroke-width="2"/><rect x="-12.5" y="33" width="25" height="7" fill="#f0c75e"/><circle cx="0" cy="36.5" r="5" fill="#fff" stroke="#c9a84a" stroke-width="1.5"/><rect x="-11.5" y="46" width="23" height="9" rx="2" fill="#fbfbf6"/><g id="hL"><ellipse cx="0" cy="70" rx="13" ry="15" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><ellipse cx="11" cy="62" rx="5" ry="8.5" transform="rotate(-25 11 62)" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><g id="phoneH"><rect x="-6.5" y="50" width="13" height="40" rx="6.5" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/><ellipse cx="0" cy="52" rx="9" ry="6" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/><ellipse cx="0" cy="88" rx="9" ry="6" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/></g></g></g></g></g></g>
+<g transform="translate(244,262)"><g id="aR"><rect x="-13" y="-10" width="26" height="74" rx="13" fill="#22365a" stroke="#162640" stroke-width="2"/><g transform="translate(0,60)"><g id="fR"><rect x="-12" y="-8" width="24" height="58" rx="12" fill="#22365a" stroke="#162640" stroke-width="2"/><rect x="-11.5" y="46" width="23" height="9" rx="2" fill="#fbfbf6"/><g id="hR"><ellipse cx="0" cy="70" rx="13" ry="15" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><ellipse cx="-11" cy="62" rx="5" ry="8.5" transform="rotate(25 -11 62)" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><g id="glassH"><rect x="-10" y="54" width="20" height="28" rx="3" fill="#d8f2ff" fill-opacity=".9" stroke="#8fbcd0" stroke-width="1.5"/><rect x="-8.5" y="66" width="17" height="14" rx="2" fill="#86c9ea" opacity=".75"/></g><path id="hanky" d="M-18,58 Q-6,49 5,56 Q15,49 20,60 Q23,76 12,88 Q1,81 -9,90 Q-21,79 -18,58 Z" fill="#fff" stroke="#c9d1d6" stroke-width="1.5"/></g></g></g></g></g>
+</g>
 <path d="M146,288 L138,262 M174,288 L182,262" stroke="#2b2f36" stroke-width="4" stroke-linecap="round"/>
 <g fill="#2b2f36"><ellipse cx="137" cy="256" rx="6" ry="9"/><ellipse cx="183" cy="256" rx="6" ry="9"/></g>
 <path d="M66,288 L254,288 L266,340 L54,340 Z" fill="#8b5b37"/>
 <rect x="58" y="279" width="204" height="13" rx="3" fill="#a46e45"/>
+<g id="glassP"><rect x="232" y="254" width="17" height="26" rx="3" fill="#d8f2ff" fill-opacity=".9" stroke="#8fbcd0" stroke-width="1.5"/><rect x="233.5" y="265" width="14" height="13" rx="2" fill="#86c9ea" opacity=".75"/></g>
 <g transform="translate(160,318)"><circle r="17" fill="#2a6f98" stroke="#f0c75e" stroke-width="3"/><path d="M0,-9 L2.6,-2.8 L9,-2.8 L3.9,1.2 L5.8,7.6 L0,3.8 L-5.8,7.6 L-3.9,1.2 L-9,-2.8 L-2.6,-2.8 Z" fill="#f0c75e"/></g>
 </svg>
     </button>
@@ -238,6 +356,7 @@ function draw(){
   if(pv!=null){if(playing||play<E.last)h+='<line class="xh" x1="'+x(ph)+'" x2="'+x(ph)+'" y1="'+m.t+'" y2="'+(m.t+ih)+'"/>';const r=x(ph)>W-m.r-80;h+='<circle class="hd" cx="'+x(ph)+'" cy="'+y(pv)+'" r="4"/><text class="lab" x="'+(r?x(ph)-9:x(ph)+9)+'" y="'+(y(pv)-11)+'" text-anchor="'+(r?'end':'start')+'">'+nf(pv)+'</text>'}
   if(hov!=null&&E.v[hov]!=null)h+='<line class="xh" x1="'+x(hov)+'" x2="'+x(hov)+'" y1="'+m.t+'" y2="'+(m.t+ih)+'"/><circle class="hd" cx="'+x(hov)+'" cy="'+y(E.v[hov])+'" r="5"/>';
   ms.innerHTML=h;showTip();
+  const li=hov!=null?hov:ph,lv=hov!=null?E.v[hov]:pv;if(lv!=null)lookAt((lv-lo)/(hi-lo),(playing||hov!=null)?-4:-2);
 }
 function showTip(){
   if(hov==null||!geo||E.v[hov]==null){tip.hidden=true;return}
@@ -253,7 +372,7 @@ function bubble(j){
   const ru=p.text_ru&&p.text_ru.trim(),en=(p.text||'').trim();
   $('bt').textContent=ru?'«'+cut(ru,230)+'»':'“'+cut(en,230)+'”';
   $('be').textContent=ru&&en?'“'+cut(en,160)+'”':'';$('be').hidden=!(ru&&en);
-  const bm=$('bm');bm.replaceChildren(document.createTextNode((E.type==='speech'?'Выступление':'Truth Social')+', '+dm(p.ms)+', '+hm(p.ms)+' МСК'));
+  const bm=$('bm');bm.replaceChildren(document.createTextNode((E.type==='speech'?'Выступление':'Truth Social')+', '+dm(p.ms)+', '+hm(p.ms)+' МСК'+(ru&&p.tr&&p.tr!=='llm'?', машинный перевод':'')));
   const url=p.url||E.url;if(url&&/^https:\/\//.test(url)){const a=document.createElement('a');a.href=url;a.textContent='источник';a.target='_blank';a.rel='noopener';bm.append('. ',a)}
 }
 function readout(){
@@ -264,6 +383,35 @@ function readout(){
 }
 function setMood(md){if(md!==mood){mood=md;pres.dataset.mood=md}}
 let VOICE=null,BUF={},decoding=null,cur=null;
+const ACT={wave:1600,glance:1400,point:1800,watch:2000,sip:2200,nod:1200,headshake:1300,fist:1400,clap:1600,wipe:2200,tie:1800,phone:2600,facepalm:1800,jump:900,shrug:1500};
+const HEADONLY=new Set(['glance','nod','headshake']),RMQ=matchMedia('(prefers-reduced-motion: reduce)');
+const IDLE={calm:['glance','watch','sip','point'],pleased:['nod','fist','glance','clap'],uneasy:['tie','sip','glance','watch'],nervous:['wipe','tie','headshake','point'],shock:['facepalm','phone','wipe','headshake']};
+let act=null,actEnd=0,lastA={},nextIdle=performance.now()+2500,shockSeen=false,lastMin=-1;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function stopAct(){if(act){pres.classList.remove('act-'+act);act=null}}
+function doAct(n,force){
+  const t=performance.now();if(RMQ.matches||!ACT[n])return false;
+  if(!force&&act&&t<actEnd)return false;
+  if(!force&&lastA[n]&&t-lastA[n]<3200)return false;
+  if(speech&&!HEADONLY.has(n))return false;
+  stopAct();void pres.getBoundingClientRect();
+  act=n;actEnd=t+ACT[n];lastA[n]=t;pres.classList.add('act-'+n);nextIdle=t+ACT[n]+3500+Math.random()*3500;return true;
+}
+function zAt(k){const v=E.v;if(k<2||v[k]==null||v[k-2]==null)return 0;return pct(v[k-2],v[k])/(E.sd*Math.SQRT2)}
+function react(k){
+  const z=zAt(k),ph=E.ph.filter(p=>p.i<=k).pop(),since=ph?k-ph.i:99;
+  if(z>6){if(!shockSeen){shockSeen=true;doAct('jump',true)}else doAct(since<=6?pick(['facepalm','phone']):pick(['phone','wipe','headshake']))}
+  else if(z>2.5)doAct(pick(['headshake','wipe','tie','point']));
+  else if(z<-5)doAct(pick(['clap','fist']));
+  else if(z<-2.5)doAct(pick(['nod','fist','point']));
+  else if(since>=3&&since<=5&&Math.abs(z)<1)doAct('shrug');
+  else if(Math.random()<.12)doAct(pick(['glance','point']));
+}
+function actTick(t){
+  if(act&&t>=actEnd)stopAct();
+  if(E&&!playing&&!speech&&hov==null&&t>nextIdle){doAct(pick(IDLE[mood]||IDLE.calm));nextIdle=t+5000+Math.random()*4000}
+}
+function lookAt(frac,dx){const ty=Math.max(-3.5,Math.min(3.5,(0.5-frac)*7));for(const g of pres.querySelectorAll('.look'))g.style.transform='translate('+dx+'px,'+ty.toFixed(1)+'px)'}
 fetch('audio/voice.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.clips))VOICE=j}).catch(()=>{});
 const soundOn=()=>snd.getAttribute('aria-pressed')==='true';
 function ac(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}if(AC.state!=='running')AC.resume()}catch(e){AC=null}if(AC)decodeAll();return AC}
@@ -286,6 +434,7 @@ function plan(text){
 }
 function speak(text){
   if(cur){try{cur.stop()}catch(e){}cur=null}
+  if(act&&!HEADONLY.has(act))stopAct();
   const clip=pickClip(text)||plan(text),now=performance.now()/1000;
   const sp={t0:now,syl:clip.syl,end:now+clip.dur+.1,clip};speech=sp;
   if(!clip.file||!soundOn()||!ac())return;
@@ -312,9 +461,10 @@ function tick(ts){
       if(play>=E.last&&!speech){playing=false;updBtn()}
     }
     if(hov==null)setMood(moodAt(play));
+    const mn=Math.floor(play);if(mn!==lastMin){lastMin=mn;if(!speech)react(mn)}
     draw();
   }else lastT=0;
-  frame(now);
+  frame(now);actTick(ts);
   requestAnimationFrame(tick);
 }
 function show(ev){
@@ -340,10 +490,11 @@ async function load(first){
   sel.value=pick.id;if(first||pick.id!==cur||!playing)show(pick);
 }
 sel.addEventListener('change',()=>{picked=true;const e=EVS.find(v=>v.id===sel.value);if(e){try{history.replaceState(null,'','#'+encodeURIComponent(e.id))}catch(_){}show(e)}});
-pl.addEventListener('click',()=>{if(!E||E.last<0)return;if(playing){playing=false;updBtn();return}if(soundOn())ac();if(play>=E.last){play=0;spoken=new Set()}hov=null;playing=true;lastT=0;updBtn()});
+pl.addEventListener('click',()=>{if(!E||E.last<0)return;if(playing){playing=false;updBtn();return}if(soundOn())ac();if(play>=E.last){play=0;spoken=new Set()}hov=null;playing=true;lastT=0;shockSeen=false;lastMin=Math.floor(play);doAct('wave',true);updBtn()});
 snd.addEventListener('click',()=>{const on=!soundOn();snd.setAttribute('aria-pressed',String(on));snd.textContent=on?'Звук':'Без звука';if(on)ac();else if(cur){try{cur.stop()}catch(e){}cur=null}});
 $('tv').addEventListener('click',()=>{if(!E||!E.ph.length)return;if(soundOn())ac();const p=E.ph[focus];speak(p.text_ru||p.text)});
-mf.addEventListener('pointermove',ev=>{if(!geo||!E)return;const r=ms.getBoundingClientRect();let i=Math.round((ev.clientX-r.left-geo.m.l)/geo.iw*(E.N-1));i=Math.max(0,Math.min(Math.floor(Math.min(play,E.last)),i));hov=E.v[i]==null?null:i;if(hov!=null&&!speech)setMood(moodAt(hov));draw()});
+mf.addEventListener('pointermove',ev=>{if(!geo||!E)return;const r=ms.getBoundingClientRect();let i=Math.round((ev.clientX-r.left-geo.m.l)/geo.iw*(E.N-1));i=Math.max(0,Math.min(Math.floor(Math.min(play,E.last)),i));const was=hov;hov=E.v[i]==null?null:i;if(hov!=null&&!speech){const m0=mood;setMood(moodAt(hov));if(mood!==m0&&hov!==was&&Math.random()<.6)react(hov)}draw()});
+mf.addEventListener('pointerenter',()=>{if(!playing)doAct('glance')});
 mf.addEventListener('pointerleave',()=>{hov=null;if(E&&!playing)setMood(moodAt(restI));draw()});
 mf.addEventListener('keydown',ev=>{if(!E)return;if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();let i=hov==null?Math.floor(Math.min(play,E.last)):hov;do{i+=ev.key==='ArrowRight'?1:-1}while(i>0&&i<E.last&&E.v[i]==null);hov=Math.max(0,Math.min(E.last,i));if(E.v[hov]==null)hov=null;else setMood(moodAt(hov));draw()}else if(ev.key==='Escape'){hov=null;setMood(moodAt(restI));draw()}});
 const ro=new ResizeObserver(()=>draw());ro.observe(ms);

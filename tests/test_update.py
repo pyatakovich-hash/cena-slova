@@ -22,12 +22,15 @@ posts = [
     {'id': 1004, 'created_at': '2026-01-10T12:00:00Z', 'content': 'Oil, oil, oil'},
     {'id': 1005, 'created_at': '2026-11-26T22:40:00Z', 'content': 'We will hit their oil terminals very hard &amp; fast'},
     {'id': 1006, 'created_at': '2026-11-21T14:00:00Z', 'content': 'OPEC must lower prices immediately!'},
+    {'id': 1007, 'created_at': '2026-11-26T12:00:00Z', 'content': 'RT @someone Great energy at the rally!'},
 ]
 calls = []
 def fake_get(url, timeout=40, tries=3, data=None, headers=None, backoff=1.5):
     calls.append(url)
     if 'cnn.io' in url:
         return json.dumps(posts).encode()
+    if 'translate.googleapis.com' in url:
+        return json.dumps([[['ПЕРЕВОД: ', 'x'], ['готово', 'y']]]).encode()
     if 'dukascopy' in url:
         parts = url.split('/')
         y, m0, d, hh = int(parts[-4]), int(parts[-3]), int(parts[-2]), int(parts[-1][:2])
@@ -80,4 +83,6 @@ assert len(m['prices']['values']) == 30 + 19 + 91
 calls.clear(); U.stats['updated'] = []; U.main()
 assert not any('2026/10/25' in c for c in calls), 'ts-1003 скачан повторно'
 assert any('yahoo' in c for c in calls)
+assert ev['ts-1001']['phrases'][0]['text_ru'] == 'ПЕРЕВОД: готово' and ev['ts-1001']['phrases'][0]['tr'] == 'google'
+assert 'text_ru' in ev['manual-2026-04-01-address']['phrases'][0]
 print('ok: все проверки пройдены')

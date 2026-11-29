@@ -1,6 +1,6 @@
 import asyncio, sys
 from playwright.async_api import async_playwright
-URL='file:///home/claude/cena-slova/tests/preview.html'
+URL='http://localhost:8766/_preview.html'
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
