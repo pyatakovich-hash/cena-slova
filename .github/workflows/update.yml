@@ -21,6 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Библиотека для Yahoo
+        run: pip install --quiet yfinance || true
+
       - name: Посты и котировки
         continue-on-error: true
         run: python3 scripts/update.py
@@ -45,6 +48,7 @@ jobs:
   deploy:
     needs: data
     runs-on: ubuntu-latest
+    continue-on-error: true
     permissions:
       contents: read
       pages: write

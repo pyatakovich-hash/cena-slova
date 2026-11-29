@@ -8,6 +8,7 @@ json.dump(json.load(open(os.path.join(ROOT, 'data', 'manual.json'))), open(os.pa
 spec = importlib.util.spec_from_file_location('update', os.path.join(ROOT, 'scripts', 'update.py'))
 U = importlib.util.module_from_spec(spec); spec.loader.exec_module(U)
 U.time.sleep = lambda s: None
+sys.modules['yfinance'] = None  # проверяем запасной путь через HTTP
 
 UTC = dt.timezone.utc
 NOW = dt.datetime(2026, 11, 26, 23, tzinfo=UTC)
@@ -23,7 +24,7 @@ posts = [
     {'id': 1006, 'created_at': '2026-11-21T14:00:00Z', 'content': 'OPEC must lower prices immediately!'},
 ]
 calls = []
-def fake_get(url, timeout=40, tries=3, data=None, headers=None):
+def fake_get(url, timeout=40, tries=3, data=None, headers=None, backoff=1.5):
     calls.append(url)
     if 'cnn.io' in url:
         return json.dumps(posts).encode()

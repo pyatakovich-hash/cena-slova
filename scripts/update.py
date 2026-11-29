@@ -38,7 +38,7 @@ UA = ('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
 
 SINCE = os.environ.get('SINCE') or '2026-02-28'      # начало войны с Ираном
 MAX_POSTS = int(os.environ.get('MAX_POSTS') or 150)   # сколько последних постов держать
-PER_RUN = int(os.environ.get('PER_RUN') or 30)        # сколько событий обновлять за запуск
+PER_RUN = int(os.environ.get('PER_RUN') or 12)        # сколько событий обновлять за запуск
 MAX_TRIES = 40                                        # потом событие считаем безнадёжным
 PRE, POST = 30, 90                                    # минуты до и после
 DUKA_LAG = dt.timedelta(hours=2)                      # через сколько после окна ждём файлы Dukascopy
@@ -84,7 +84,7 @@ def note(msg):
     errors.append(msg[:300])
 
 
-def get(url, timeout=40, tries=3, data=None, headers=None):
+def get(url, timeout=40, tries=3, data=None, headers=None, backoff=1.5):
     """GET/POST; None при 404, исключение при прочих ошибках после повторов."""
     last = None
     for k in range(tries):
@@ -99,13 +99,13 @@ def get(url, timeout=40, tries=3, data=None, headers=None):
                 return None
             last = e
             if e.code in (429, 500, 502, 503, 504) and k < tries - 1:
-                time.sleep(1.5 * (k + 1))
+                time.sleep(backoff * (2 ** k))
                 continue
             raise
         except Exception as e:  # сеть, таймаут
             last = e
             if k < tries - 1:
-                time.sleep(1.5 * (k + 1))
+                time.sleep(backoff * (2 ** k))
     raise last
 
 
@@ -181,7 +181,8 @@ def scale_factor(raw_mids):
 
 
 def duka_hour(h):
-    raw = get(DUKA_URL.format(y=h.year, m=h.month - 1, d=h.day, h=h.hour), timeout=25, tries=2)
+    time.sleep(0.8)  # Dukascopy отвечает 503, если спрашивать слишком часто
+    raw = get(DUKA_URL.format(y=h.year, m=h.month - 1, d=h.day, h=h.hour), timeout=25, tries=4, backoff=3)
     if raw is None:
         stats['dukascopy_missing'] += 1
         return None
@@ -242,6 +243,27 @@ def duka_window(start, n, now):
 
 
 def yahoo_window(start, n):
+    try:
+        import yfinance as yf  # сам добывает cookie/crumb и обходит 429 у Yahoo
+    except Exception:
+        yf = None
+    if yf is not None:
+        age = dt.datetime.now(dt.timezone.utc) - start
+        interval = '1m' if age < dt.timedelta(days=6.5) else '2m'
+        stats['yahoo_calls'] += 1
+        df = yf.Ticker('BZ=F').history(start=start - 3 * MIN, end=start + (n + 1) * MIN,
+                                       interval=interval, prepost=True, auto_adjust=False)
+        if df is not None and len(df):
+            step = 60 if interval == '1m' else 120
+            ticks = [(ts.to_pydatetime().astimezone(dt.timezone.utc) + dt.timedelta(seconds=step), float(c))
+                     for ts, c in zip(df.index, df['Close']) if c == c]
+            vals = fill_small_gaps(to_minutes(ticks, start, n))
+            return [None if v is None else round(v, 3) for v in vals]
+        return None
+    return yahoo_http(start, n)
+
+
+def yahoo_http(start, n):
     a = int(start.timestamp()) - 180
     b = int((start + n * MIN).timestamp()) + 60
     last_err = None
@@ -282,7 +304,7 @@ def update_prices(ev, now):
     recent = now - start < dt.timedelta(days=YAHOO_DAYS)
     final = now - end >= DUKA_LAG
     vals, src, pending = None, None, True
-    if (final or not recent) and fails['dukascopy'] < 3:
+    if (final or not recent) and fails['dukascopy'] < 5:
         try:
             vals, pending = duka_window(start, n, now)
             src = 'dukascopy'
@@ -290,7 +312,7 @@ def update_prices(ev, now):
         except Exception as e:
             fails['dukascopy'] += 1
             note(f'dukascopy {ev["id"]}: {type(e).__name__}: {e}')
-    if recent and (vals is None or coverage(vals) < 0.3) and fails['yahoo'] < 3:
+    if recent and (vals is None or coverage(vals) < 0.3) and fails['yahoo'] < 4:
         try:
             y = yahoo_window(start, n)
             fails['yahoo'] = 0
