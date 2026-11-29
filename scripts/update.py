@@ -32,6 +32,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.environ.get('DATA_DIR') or os.path.join(ROOT, 'data')
 CNN_URL = os.environ.get('CNN_URL') or 'https://ix.cnn.io/data/truth-social/truth_archive.json'
 DUKA_URL = 'https://datafeed.dukascopy.com/datafeed/BRENTCMDUSD/{y}/{m:02d}/{d:02d}/{h:02d}h_ticks.bi5'
+DUKA_DAY = 'https://datafeed.dukascopy.com/datafeed/BRENTCMDUSD/{y}/{m:02d}/{d:02d}/BID_candles_min_1.bi5'
 YAHOO_URL = ('https://query{host}.finance.yahoo.com/v8/finance/chart/BZ%3DF'
              '?interval=1m&period1={a}&period2={b}&includePrePost=true')
 UA = ('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
@@ -45,7 +46,7 @@ PRE, POST = 30, 90                                    # минуты до и п�
 DUKA_LAG = dt.timedelta(hours=2)                      # через сколько после окна ждём файлы Dukascopy
 YAHOO_DAYS = 29                                       # минутки Yahoo есть примерно за 30 дней
 MAX_TEXT = 1000
-BUDGET = float(os.environ.get('RUN_BUDGET') or 600)    # секунд на запуск, потом сохраняем что есть
+BUDGET = float(os.environ.get('RUN_BUDGET') or 840)    # секунд на запуск, потом сохраняем что есть
 T_START = time.time()
 fails = {'dukascopy': 0, 'yahoo': 0}                 # подряд идущие ошибки источника
 
@@ -216,6 +217,54 @@ def _duka_hour(h):
     return out
 
 
+DAY_CACHE = {}
+
+
+def duka_day(day):
+    """Минутные свечи Dukascopy за сутки (один файл на день): [(конец минуты, close)], только минуты со сделками."""
+    if day in DAY_CACHE:
+        return DAY_CACHE[day]
+    time.sleep(1.0)
+    raw = get(DUKA_DAY.format(y=day.year, m=day.month - 1, d=day.day), timeout=15, tries=3, backoff=3)
+    if raw is None:
+        stats['dukascopy_missing'] += 1
+        return None
+    stats['dukascopy_days'] = stats.get('dukascopy_days', 0) + 1
+    data = lzma.decompress(raw) if raw else b''
+    recs = [struct.unpack('>5if', data[i:i + 24]) for i in range(0, len(data) - len(data) % 24, 24)]
+    out = []
+    if recs:
+        # порядок полей у Dukascopy: время, open, close, low, high, объём; на всякий случай проверяем
+        ok = sum(1 for r in recs if r[3] <= min(r[1], r[2]) and r[4] >= max(r[1], r[2]))
+        alt = sum(1 for r in recs if r[3] <= min(r[1], r[4]) and r[2] >= max(r[1], r[4]))
+        ci = 2 if ok >= alt else 4
+        base = dt.datetime(day.year, day.month, day.day, tzinfo=dt.timezone.utc)
+        for r in recs:
+            if r[5] > 0:  # минуты без сделок Dukascopy заполняет прошлой ценой — их пропускаем
+                out.append((base + dt.timedelta(seconds=r[0] + 60) - dt.timedelta(microseconds=1), r[ci]))
+    DAY_CACHE[day] = out
+    return out
+
+
+def duka_days(start, n, now):
+    """Окно из дневных файлов свечей; только для прошедших суток (UTC)."""
+    end = start + n * MIN
+    if end.date() >= now.date():
+        return None
+    ticks, d = [], start.date()
+    while d <= end.date():
+        got = duka_day(d)
+        if got is None:
+            return None
+        ticks.extend(got)
+        d += dt.timedelta(days=1)
+    if not ticks:
+        return []
+    f = scale_factor([p for _, p in ticks])
+    vals = to_minutes([(t, p / f) for t, p in ticks], start, n)
+    return [None if v is None else round(v, 3) for v in fill_small_gaps(vals)]
+
+
 def to_minutes(ticks, start, n):
     """Цена на начало каждой минуты: последняя котировка не позже этого момента."""
     vals = [None] * n
@@ -331,9 +380,20 @@ def update_prices(ev, now):
 
     def try_duka():
         nonlocal vals, src, errored
-        if fails['dukascopy'] >= 5:
+        if fails['dukascopy'] >= 6:
             errored = True
             return
+        try:
+            d = duka_days(start, n, now)
+            if d is not None:
+                fails['dukascopy'] = 0
+                if d and coverage(d) > (coverage(vals) if vals else 0):
+                    vals, src = d, 'dukascopy'
+                if d is not None and (d == [] or coverage(d) > 0):
+                    return
+        except Exception as e:
+            fails['dukascopy'] += 1
+            note(f'dukascopy-day {ev["id"]}: {type(e).__name__}: {e}')
         try:
             d, pending = duka_window(start, n, now)
             fails['dukascopy'] = 0

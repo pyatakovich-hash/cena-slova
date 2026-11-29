@@ -28,7 +28,7 @@ jobs:
 
       - name: Посты и котировки
         continue-on-error: true
-        timeout-minutes: 16
+        timeout-minutes: 19
         run: python3 scripts/update.py
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}

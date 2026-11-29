@@ -33,6 +33,19 @@ def fake_get(url, timeout=40, tries=3, data=None, headers=None, backoff=1.5):
         return json.dumps(posts).encode()
     if 'translate.googleapis.com' in url:
         return json.dumps([[['ПЕРЕВОД: ', 'x'], ['готово', 'y']]]).encode()
+    if 'dukascopy' in url and 'candles' in url:
+        parts = url.split('/')
+        y, m0, d = int(parts[-4]), int(parts[-3]), int(parts[-2])
+        day = dt.datetime(y, m0 + 1, d, tzinfo=UTC)
+        if day.date() >= NOW.date():
+            return None
+        buf = b''
+        for mi in range(1440):
+            t0 = day + dt.timedelta(minutes=mi)
+            o, c = round(price(t0) * 1000), round(price(t0 + dt.timedelta(seconds=59.9)) * 1000)
+            vol = 0.0 if day.weekday() >= 5 else 1.0
+            buf += struct.pack('>5if', mi * 60, o, c, min(o, c) - 1, max(o, c) + 1, vol)
+        return lzma.compress(buf, format=lzma.FORMAT_ALONE)
     if 'dukascopy' in url:
         parts = url.split('/')
         y, m0, d, hh = int(parts[-4]), int(parts[-3]), int(parts[-2]), int(parts[-1][:2])
