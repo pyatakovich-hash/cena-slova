@@ -218,14 +218,21 @@ def _duka_hour(h):
 
 
 DAY_CACHE = {}
+DUKA_DELAY = [1.0]   # пауза между запросами к Dukascopy; растёт после 503 и тает после удачных ответов
 
 
 def duka_day(day):
     """Минутные свечи Dukascopy за сутки (один файл на день): [(конец минуты, close)], только минуты со сделками."""
     if day in DAY_CACHE:
         return DAY_CACHE[day]
-    time.sleep(1.0)
-    raw = get(DUKA_DAY.format(y=day.year, m=day.month - 1, d=day.day), timeout=15, tries=3, backoff=3)
+    time.sleep(DUKA_DELAY[0])
+    try:
+        raw = get(DUKA_DAY.format(y=day.year, m=day.month - 1, d=day.day), timeout=15, tries=2, backoff=4)
+    except urllib.error.HTTPError as e:
+        if e.code in (429, 503):
+            DUKA_DELAY[0] = min(25.0, DUKA_DELAY[0] * 2.5)
+        raise
+    DUKA_DELAY[0] = max(1.0, DUKA_DELAY[0] / 1.5)
     if raw is None:
         stats['dukascopy_missing'] += 1
         return None
@@ -626,11 +633,19 @@ def main():
     todo = [e for e in todo if e['id'] in manual_ids] + \
            sorted((e for e in todo if e['id'] not in manual_ids),
                   key=lambda e: e['phrases'][0]['time'], reverse=True)
+    stats['finished'] = 0
     for ev in todo[:PER_RUN]:
         if time.time() - T_START > BUDGET:
             note('время запуска вышло, остальное в следующий раз')
             break
+        before = ev.get('state')
         update_prices(ev, now)
+        if ev.get('state') in ('done', 'closed') and before not in ('done', 'closed'):
+            stats['finished'] += 1
+    # сколько завершённых по времени окон ещё ждут котировок или перевода
+    stats['backlog'] = sum(1 for e in events if e.get('state') not in ('done', 'closed', 'failed')
+                           and now - window_of(e)[2] >= DUKA_LAG)
+    stats['untranslated'] = sum(1 for e in posts if not e['phrases'][0].get('text_ru'))
 
     events.sort(key=lambda e: e['phrases'][0]['time'], reverse=True)
     try:

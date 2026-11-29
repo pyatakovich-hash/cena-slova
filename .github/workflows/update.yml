@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,6 +48,24 @@ jobs:
             sleep 5
           done
           exit 1
+
+      - name: Продолжить, если остались необработанные посты
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          next=$(python3 -c "
+          import json
+          s = json.load(open('data/status.json'))
+          left = s.get('backlog', 0) + s.get('untranslated', 0)
+          moved = s.get('finished', 0) + s.get('translated', 0)
+          print('yes' if left > 0 and moved > 0 else 'no')
+          " 2>/dev/null || echo no)
+          if [ "$next" = yes ]; then
+            gh workflow run update.yml --ref main -R "$GITHUB_REPOSITORY" && echo "Запущено продолжение"
+          else
+            echo "Продолжение не нужно"
+          fi
 
   deploy:
     needs: data
