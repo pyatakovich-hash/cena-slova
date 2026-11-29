@@ -1,6 +1,6 @@
 {
- "run": "2026-11-29T23:49:31Z",
- "seconds": 20,
+ "run": "2026-11-29T23:50:36Z",
+ "seconds": 69,
  "events": 401,
  "states": {
   "done": 269,
@@ -32,6 +32,7 @@
   "ts-116971555718513784"
  ],
  "finished": 3,
+ "dukascopy_days": 1,
  "histdata_months": 8,
  "backlog": 116,
  "untranslated": 0,
