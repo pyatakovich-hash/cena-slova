@@ -275,7 +275,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 @keyframes k-relief-puff{0%{transform:translate(0,0) scale(.4)}25%{transform:translate(4px,-2px) scale(1)}70%{transform:translate(16px,-8px) scale(1.15)}100%{transform:translate(22px,-12px) scale(1.2)}}
 #pres.act-relief #puff{animation:k-relief-puff 1.9s ease-in-out both}
 @media(prefers-reduced-motion:reduce){#pres *{animation:none!important}}
-@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}#mf{height:clamp(260px,50vh,420px)}.right{width:100%;max-width:440px;margin-inline:auto}.top{justify-content:flex-start}select{width:100%}}
+@media(max-width:860px){.right .tv{order:1}.right .bubble{order:2}.right .about{order:3}.bubble::after{top:-15px;bottom:auto;border:15px solid transparent;border-bottom-color:#fff;border-top:0}.stage{grid-template-columns:minmax(0,1fr)}#mf{height:clamp(260px,50vh,420px)}.right{width:100%;max-width:440px;margin-inline:auto}.top{justify-content:flex-start}select{width:100%}}
 </style>
 </head>
 <body>
@@ -311,33 +311,33 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 <path d="M184,229 L210,248 L192,258 L202,268 L162,306 L160,286 Z" fill="#314d78"/>
 <circle cx="222" cy="258" r="5" fill="#ff2e7e" stroke="#fff" stroke-width="1.6"/>
 <g id="head">
-  <rect x="140" y="200" width="40" height="34" fill="#e3ab84"/>
-  <g fill="#f3c7a2" stroke="#c98b67" stroke-width="2"><ellipse cx="98" cy="150" rx="13" ry="19"/><ellipse cx="222" cy="150" rx="13" ry="19"/></g>
-  <path d="M96,142 Q92,152 99,160 M224,142 Q228,152 221,160" stroke="#c98b67" stroke-width="2" fill="none"/>
-  <path d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178 Z" fill="#f3c7a2"/>
-  <path d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178" fill="none" stroke="#c98b67" stroke-width="2"/>
+  <rect x="140" y="200" width="40" height="34" fill="#e06900"/>
+  <g fill="#ff7800" stroke="#b35400" stroke-width="2"><ellipse cx="98" cy="150" rx="13" ry="19"/><ellipse cx="222" cy="150" rx="13" ry="19"/></g>
+  <path d="M96,142 Q92,152 99,160 M224,142 Q228,152 221,160" stroke="#b35400" stroke-width="2" fill="none"/>
+  <path d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178 Z" fill="#ff7800"/>
+  <path d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178" fill="none" stroke="#b35400" stroke-width="2"/>
   <path d="M106,178 L214,178 L212,206 Q160,232 108,206 Z" fill="#4b1818"/>
   <ellipse cx="160" cy="204" rx="26" ry="9" fill="#d0546a"/>
   <rect x="118" y="178" width="84" height="9" rx="2" fill="#fff"/>
   <g id="jaw">
-    <path d="M100,176.5 L220,176.5 L220,178 Q224,212 196,224 Q160,238 124,224 Q96,212 100,178 Z" fill="#f3c7a2"/>
-    <path d="M100,178 Q96,212 124,224 Q160,238 196,224 Q224,212 220,178" fill="none" stroke="#c98b67" stroke-width="2"/>
+    <path d="M100,176.5 L220,176.5 L220,178 Q224,212 196,224 Q160,238 124,224 Q96,212 100,178 Z" fill="#ff7800"/>
+    <path d="M100,178 Q96,212 124,224 Q160,238 196,224 Q224,212 220,178" fill="none" stroke="#b35400" stroke-width="2"/>
     <path id="lip" d="M128,184 Q160,194 192,184" fill="none" stroke="#7a2e2e" stroke-width="4" stroke-linecap="round"/>
   </g>
   <g id="puff"><ellipse cx="198" cy="192" rx="11" ry="7" fill="#fff" opacity=".9"/><ellipse cx="216" cy="185" rx="8" ry="5.5" fill="#fff" opacity=".75"/><ellipse cx="230" cy="180" rx="5" ry="3.5" fill="#fff" opacity=".6"/></g>
-  <ellipse cx="160" cy="160" rx="19" ry="15" fill="#f0a487" stroke="#c98b67" stroke-width="2"/>
+  <ellipse cx="160" cy="160" rx="19" ry="15" fill="#ff9a3d" stroke="#b35400" stroke-width="2"/>
   <ellipse cx="153" cy="154" rx="5.5" ry="3.5" fill="#fff" opacity=".45"/>
-  <g id="ck" fill="#ff7d9a"><circle cx="116" cy="168" r="12"/><circle cx="204" cy="168" r="12"/></g>
-  <g id="eyes"><g class="eye eL"><ellipse class="ew" cx="136" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="137" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M123,134 A13,12 0 0 1 149,134 Z" fill="#f3c7a2" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M124,138 Q136,124 148,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g><g class="eye eR"><ellipse class="ew" cx="184" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="185" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M171,134 A13,12 0 0 1 197,134 Z" fill="#f3c7a2" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M172,138 Q184,124 196,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g></g>
+  <g id="ck" fill="#ff3d3d"><circle cx="116" cy="168" r="12"/><circle cx="204" cy="168" r="12"/></g>
+  <g id="bags" fill="#e57c00"><path d="M123,146 Q136,160 149,146 Q136,153 123,146 Z"/><path d="M171,146 Q184,160 197,146 Q184,153 171,146 Z"/></g><g id="eyes"><g class="eye eL"><ellipse class="ew" cx="136" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="137" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M123,134 A13,12 0 0 1 149,134 Z" fill="#ff7800" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M124,138 Q136,124 148,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g><g class="eye eR"><ellipse class="ew" cx="184" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="185" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M171,134 A13,12 0 0 1 197,134 Z" fill="#ff7800" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M172,138 Q184,124 196,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g></g>
   <g id="brL" fill="none" stroke-linecap="round"><path d="M114,112 Q132,102 150,110" stroke="#a8b2b9" stroke-width="13"/><path d="M114,112 Q132,102 150,110" stroke="#f6f8f9" stroke-width="9"/></g>
   <g id="brR" fill="none" stroke-linecap="round"><path d="M170,110 Q188,102 206,112" stroke="#a8b2b9" stroke-width="13"/><path d="M170,110 Q188,102 206,112" stroke="#f6f8f9" stroke-width="9"/></g>
-  <g id="wr" stroke="#d39a76" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M134,93 Q160,87 186,93"/><path d="M140,101 Q160,96 180,101"/></g>
+  <g id="wr" stroke="#b35400" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M134,93 Q160,87 186,93"/><path d="M140,101 Q160,96 180,101"/></g>
   <g id="hair"><g fill="#c9d1d6"><circle cx="100" cy="112" r="19"/><circle cx="88" cy="129" r="16"/><circle cx="112" cy="96" r="15"/><circle cx="96" cy="98" r="12"/><circle cx="220" cy="112" r="19"/><circle cx="232" cy="129" r="16"/><circle cx="208" cy="96" r="15"/><circle cx="224" cy="98" r="12"/><circle cx="148" cy="78" r="11"/><circle cx="160" cy="72" r="13"/><circle cx="173" cy="77" r="11"/></g><g fill="#fafbfc"><circle cx="100" cy="112" r="16"/><circle cx="88" cy="129" r="13"/><circle cx="112" cy="96" r="12"/><circle cx="96" cy="98" r="9"/><circle cx="220" cy="112" r="16"/><circle cx="232" cy="129" r="13"/><circle cx="208" cy="96" r="12"/><circle cx="224" cy="98" r="9"/><circle cx="148" cy="78" r="8"/><circle cx="160" cy="72" r="10"/><circle cx="173" cy="77" r="8"/></g></g>
   <path id="sw1" d="M232,82 Q240,95 232,101 Q224,95 232,82 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
   <path id="sw2" d="M88,80 Q96,93 88,99 Q80,93 88,80 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
 </g>
-<g transform="translate(76,262)"><g id="aL"><rect x="-13" y="-10" width="26" height="74" rx="13" fill="#22365a" stroke="#162640" stroke-width="2"/><g transform="translate(0,60)"><g id="fL"><rect x="-12" y="-8" width="24" height="58" rx="12" fill="#22365a" stroke="#162640" stroke-width="2"/><rect x="-12.5" y="33" width="25" height="7" fill="#f0c75e"/><circle cx="0" cy="36.5" r="5" fill="#fff" stroke="#c9a84a" stroke-width="1.5"/><rect x="-11.5" y="46" width="23" height="9" rx="2" fill="#fbfbf6"/><g id="hL"><ellipse cx="0" cy="70" rx="13" ry="15" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><ellipse cx="11" cy="62" rx="5" ry="8.5" transform="rotate(-25 11 62)" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><g id="phoneH"><rect x="-6.5" y="50" width="13" height="40" rx="6.5" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/><ellipse cx="0" cy="52" rx="9" ry="6" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/><ellipse cx="0" cy="88" rx="9" ry="6" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/></g></g></g></g></g></g>
-<g transform="translate(244,262)"><g id="aR"><rect x="-13" y="-10" width="26" height="74" rx="13" fill="#22365a" stroke="#162640" stroke-width="2"/><g transform="translate(0,60)"><g id="fR"><rect x="-12" y="-8" width="24" height="58" rx="12" fill="#22365a" stroke="#162640" stroke-width="2"/><rect x="-11.5" y="46" width="23" height="9" rx="2" fill="#fbfbf6"/><g id="hR"><g id="mitR"><ellipse cx="0" cy="70" rx="13" ry="15" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><ellipse cx="-11" cy="62" rx="5" ry="8.5" transform="rotate(25 -11 62)" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/></g><g id="thumbH"><rect x="-5" y="-12" width="10" height="24" rx="5" transform="translate(4,84) rotate(-14)" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><circle cx="0" cy="68" r="14" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><path d="M-9,64 H7 M-9,70 H7 M-8,76 H6" stroke="#c98b67" stroke-width="1.4" stroke-linecap="round"/></g><g id="glassH"><rect x="-10" y="54" width="20" height="28" rx="3" fill="#d8f2ff" fill-opacity=".9" stroke="#8fbcd0" stroke-width="1.5"/><rect x="-8.5" y="66" width="17" height="14" rx="2" fill="#86c9ea" opacity=".75"/></g><path id="hanky" d="M-18,58 Q-6,49 5,56 Q15,49 20,60 Q23,76 12,88 Q1,81 -9,90 Q-21,79 -18,58 Z" fill="#fff" stroke="#c9d1d6" stroke-width="1.5"/></g></g></g></g></g>
+<g transform="translate(76,262)"><g id="aL"><rect x="-13" y="-10" width="26" height="74" rx="13" fill="#22365a" stroke="#162640" stroke-width="2"/><g transform="translate(0,60)"><g id="fL"><rect x="-12" y="-8" width="24" height="58" rx="12" fill="#22365a" stroke="#162640" stroke-width="2"/><rect x="-12.5" y="33" width="25" height="7" fill="#f0c75e"/><circle cx="0" cy="36.5" r="5" fill="#fff" stroke="#c9a84a" stroke-width="1.5"/><rect x="-11.5" y="46" width="23" height="9" rx="2" fill="#fbfbf6"/><g id="hL"><ellipse cx="0" cy="70" rx="13" ry="15" fill="#ff7800" stroke="#b35400" stroke-width="2"/><ellipse cx="11" cy="62" rx="5" ry="8.5" transform="rotate(-25 11 62)" fill="#ff7800" stroke="#b35400" stroke-width="2"/><g id="phoneH"><rect x="-6.5" y="50" width="13" height="40" rx="6.5" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/><ellipse cx="0" cy="52" rx="9" ry="6" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/><ellipse cx="0" cy="88" rx="9" ry="6" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/></g></g></g></g></g></g>
+<g transform="translate(244,262)"><g id="aR"><rect x="-13" y="-10" width="26" height="74" rx="13" fill="#22365a" stroke="#162640" stroke-width="2"/><g transform="translate(0,60)"><g id="fR"><rect x="-12" y="-8" width="24" height="58" rx="12" fill="#22365a" stroke="#162640" stroke-width="2"/><rect x="-11.5" y="46" width="23" height="9" rx="2" fill="#fbfbf6"/><g id="hR"><g id="mitR"><ellipse cx="0" cy="70" rx="13" ry="15" fill="#ff7800" stroke="#b35400" stroke-width="2"/><ellipse cx="-11" cy="62" rx="5" ry="8.5" transform="rotate(25 -11 62)" fill="#ff7800" stroke="#b35400" stroke-width="2"/></g><g id="thumbH"><rect x="-5" y="-12" width="10" height="24" rx="5" transform="translate(4,84) rotate(-14)" fill="#ff7800" stroke="#b35400" stroke-width="2"/><circle cx="0" cy="68" r="14" fill="#ff7800" stroke="#b35400" stroke-width="2"/><path d="M-9,64 H7 M-9,70 H7 M-8,76 H6" stroke="#b35400" stroke-width="1.4" stroke-linecap="round"/></g><g id="glassH"><rect x="-10" y="54" width="20" height="28" rx="3" fill="#d8f2ff" fill-opacity=".9" stroke="#8fbcd0" stroke-width="1.5"/><rect x="-8.5" y="66" width="17" height="14" rx="2" fill="#86c9ea" opacity=".75"/></g><path id="hanky" d="M-18,58 Q-6,49 5,56 Q15,49 20,60 Q23,76 12,88 Q1,81 -9,90 Q-21,79 -18,58 Z" fill="#fff" stroke="#c9d1d6" stroke-width="1.5"/></g></g></g></g></g>
 </g>
 <path d="M146,288 L138,262 M174,288 L182,262" stroke="#2b2f36" stroke-width="4" stroke-linecap="round"/>
 <g fill="#2b2f36"><ellipse cx="137" cy="256" rx="6" ry="9"/><ellipse cx="183" cy="256" rx="6" ry="9"/></g>
@@ -347,7 +347,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 <g transform="translate(160,318)"><circle r="17" fill="#2a6f98" stroke="#f0c75e" stroke-width="3"/><path d="M0,-9 L2.6,-2.8 L9,-2.8 L3.9,1.2 L5.8,7.6 L0,3.8 L-5.8,7.6 L-3.9,1.2 L-9,-2.8 L-2.6,-2.8 Z" fill="#f0c75e"/></g>
 </svg>
     </button>
-    <p class="about">Слева минутная цена нефти Brent. Справа собирательный президент: он произносит реальные слова Трампа (посты в Truth Social и выступления) и реагирует на то, как меняется цена. Президенту выгодна дешёвая нефть: дешевле бензин, ниже инфляция, довольнее избиратели. Поэтому падение цены его радует, а рост пугает. Но ниже 70 $ за баррель американским нефтяникам становится невыгодно бурить, и тут он уже нервничает. Данные обновляются каждые 15 минут.</p>
+    <p class="about">Слева минутная цена нефти Brent. Справа собирательный президент: он произносит реальные слова Трампа (посты в Truth Social и выступления) и реагирует на то, как меняется цена. Президенту выгодна дешёвая нефть: дешевле бензин, ниже инфляция, довольнее избиратели. Поэтому падение цены его радует, а рост пугает. Но ниже 70 $ за баррель американским нефтяникам становится невыгодно бурить, поэтому при низкой цене он переживает, а дальнейшее падение его пугает. Данные обновляются каждые 15 минут.</p>
   </section>
 </main>
 <!--EMBED-->
@@ -386,9 +386,10 @@ function moodAt(i){
   const k=Math.round(i),v=E.v;if(k<2||v[k]==null||v[k-2]==null)return 'calm';
   const z=pct(v[k-2],v[k])/(E.sd*Math.SQRT2);
   const a=v[E.a0],lvl=a!=null&&k>E.a0?pct(a,v[k]):0,low=v[k]<FLOOR;
-  if(z>6)return 'shock';if(z>2.5)return 'nervous';
-  if(z<-6)return low?'uneasy':'joy';if(z<-2.5)return low?'uneasy':'pleased';
-  if(lvl>1)return 'uneasy';if(lvl<-1)return low?'calm':'smug';
+  if(low){if(z<-6)return 'shock';if(z<-3.5||v[k]<FLOOR-5)return 'nervous';if(z>3.5)return 'pleased';return 'uneasy'}
+  if(z>6)return 'shock';if(z>3.5)return 'nervous';
+  if(z<-6)return 'joy';if(z<-3.5)return 'pleased';
+  if(lvl>1.5)return 'uneasy';if(lvl<-1.5)return 'smug';
   return 'calm';
 }
 function restIndex(){
@@ -469,13 +470,14 @@ function zAt(k){const v=E.v;if(k<2||v[k]==null||v[k-2]==null)return 0;return pct
 function react(k){
   const z=zAt(k),ph=E.ph.filter(p=>p.i<=k).pop(),since=ph?k-ph.i:99;
   const low=E.v[k]!=null&&E.v[k]<FLOOR;
-  if(z>2.5)stressAt=k;
+  if(z>3.5||(low&&z<-3.5))stressAt=k;
   if(z>6){if(!shockSeen){shockSeen=true;doAct('jump',true)}else doAct(since<=6?pick(['facepalm','phone']):pick(['phone','wipe','headshake']))}
-  else if(z>2.5)doAct(pick(['headshake','wipe','tie','point']));
-  else if(z<-2.5&&low)doAct(pick(['tie','glance','headshake']));
-  else if(z<-2.5&&k-stressAt<=6&&doAct('relief'))stressAt=-99;
+  else if(low&&z<-3.5)doAct(pick(['wipe','tie','phone','headshake','facepalm']));
+  else if(z>3.5&&!low)doAct(pick(['headshake','wipe','tie','point']));
+  else if(((z<-3.5&&!low)||(z>3.5&&low))&&k-stressAt<=6&&doAct('relief'))stressAt=-99;
   else if(z<-6){if(!joySeen){joySeen=true;doAct('cheer',true)}else doAct(pick(['dance','laugh','clap','cheer']))}
-  else if(z<-2.5)doAct(pick(['nod','thumbs','fist','wink','brag']));
+  else if(z<-3.5)doAct(pick(['nod','thumbs','fist','wink','brag']));
+  else if(low&&Math.random()<.3)doAct(pick(['wipe','tie','watch','glance']));
   else if(since>=3&&since<=5&&Math.abs(z)<1)doAct('shrug');
   else if(mood==='smug'&&Math.random()<.25)doAct(pick(['wink','brag','sip']));
   else if(Math.random()<.12)doAct(pick(['glance','point']));
@@ -533,7 +535,7 @@ function tick(ts){
   if(playing&&E){
     const dt=lastT?Math.min(.1,now-lastT):0;lastT=now;
     if(!speech||!speech.phrase){
-      const near=E.ph.some(p=>play>=p.i-2&&play<=p.i+20),prev=play;play=Math.min(E.last,play+dt*(near?1.5:4));
+      const near=E.ph.some(p=>play>=p.i-2&&play<=p.i+20),prev=play;play=Math.min(E.last,play+dt*(near?2.2:5.5));
       const j=E.ph.findIndex((p,k)=>!spoken.has(k)&&prev<=p.i&&play>=p.i);
       if(j>=0){play=E.ph[j].i;spoken.add(j);focus=j;bubble(j);setMood(moodAt(play));speak(E.ph[j].text_ru||E.ph[j].text)}
       if(play>=E.last&&!(speech&&speech.phrase)){playing=false;updBtn()}
