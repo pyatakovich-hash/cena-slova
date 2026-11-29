@@ -58,8 +58,7 @@ jobs:
           import json
           s = json.load(open('data/status.json'))
           left = s.get('backlog', 0) + s.get('untranslated', 0)
-          moved = s.get('finished', 0) + s.get('translated', 0)
-          print('yes' if left > 0 and moved > 0 else 'no')
+          print('yes' if left > 0 and s.get('idle', 0) < 4 else 'no')
           " 2>/dev/null || echo no)
           if [ "$next" = yes ]; then
             gh workflow run update.yml --ref main -R "$GITHUB_REPOSITORY" && echo "Запущено продолжение"

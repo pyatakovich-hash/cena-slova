@@ -649,6 +649,9 @@ def main():
     stats['backlog'] = sum(1 for e in events if e.get('state') not in ('done', 'closed', 'failed')
                            and now - window_of(e)[2] >= DUKA_LAG)
     stats['untranslated'] = sum(1 for e in posts if not e['phrases'][0].get('text_ru'))
+    prev = load_json(os.path.join(DATA, 'status.json'), {})
+    moved = stats['finished'] + stats['translated']
+    stats['idle'] = 0 if moved else prev.get('idle', 0) + 1   # подряд запусков без продвижения
 
     events.sort(key=lambda e: e['phrases'][0]['time'], reverse=True)
     try:
