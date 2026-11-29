@@ -1,36 +1,40 @@
 {
- "run": "2026-11-29T22:26:15Z",
- "seconds": 268,
+ "run": "2026-11-29T22:32:46Z",
+ "seconds": 350,
  "events": 401,
  "states": {
-  "done": 13,
-  "closed": 7,
-  "pending": 108,
-  "new": 273
+  "done": 17,
+  "closed": 8,
+  "pending": 105,
+  "new": 271
  },
  "source_failures": {
-  "dukascopy": 5,
+  "dukascopy": 6,
   "yahoo": 0
  },
  "translator_failures": {
   "google": 0
  },
- "with_prices": 16,
+ "with_prices": 20,
  "cnn": "ok: 38231 постов в архиве, 449 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
- "yahoo_calls": 2,
+ "yahoo_calls": 0,
  "translated": 120,
  "updated": [
-  "ts-117588608183719347",
-  "ts-117548803071800973"
+  "ts-117513954929880389",
+  "ts-117504850047003375",
+  "ts-117485317207546802",
+  "ts-117485314798987090"
  ],
- "words": 8,
+ "dukascopy_days": 4,
+ "words": 14,
  "errors": [
-  "dukascopy ts-117588608183719347: TimeoutError: The read operation timed out",
-  "dukascopy ts-117548803071800973: TimeoutError: The read operation timed out",
-  "dukascopy ts-117513954929880389: HTTPError: HTTP Error 503: Service Unavailable",
-  "dukascopy ts-117504850047003375: HTTPError: HTTP Error 503: Service Unavailable",
-  "dukascopy ts-117499714815544938: HTTPError: HTTP Error 503: Service Unavailable"
+  "dukascopy-day ts-117478842004893362: HTTPError: HTTP Error 503: Service Unavailable",
+  "dukascopy ts-117478842004893362: HTTPError: HTTP Error 503: Service Unavailable",
+  "dukascopy-day ts-117478508731391744: HTTPError: HTTP Error 503: Service Unavailable",
+  "dukascopy ts-117478508731391744: HTTPError: HTTP Error 503: Service Unavailable",
+  "dukascopy-day ts-117470597708924695: HTTPError: HTTP Error 503: Service Unavailable",
+  "dukascopy ts-117470597708924695: HTTPError: HTTP Error 503: Service Unavailable"
  ]
 }
