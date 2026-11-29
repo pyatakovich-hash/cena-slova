@@ -39,7 +39,7 @@ UA = ('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
 
 SINCE = os.environ.get('SINCE') or '2026-02-28'      # начало войны с Ираном
 MAX_POSTS = int(os.environ.get('MAX_POSTS') or 150)   # сколько последних постов держать
-PER_RUN = int(os.environ.get('PER_RUN') or 40)        # сколько событий обновлять за запуск
+PER_RUN = int(os.environ.get('PER_RUN') or 110)       # сколько событий обновлять за запуск
 MAX_TRIES = 40                                        # потом событие считаем безнадёжным
 PRE, POST = 30, 90                                    # минуты до и после
 DUKA_LAG = dt.timedelta(hours=2)                      # через сколько после окна ждём файлы Dukascopy
@@ -450,7 +450,7 @@ def main():
 
     have_llm = bool(os.environ.get('LLM_API_KEY'))
     for ev in posts:
-        if stats['translated'] >= 40 or time.time() - T_START > 240:
+        if stats['translated'] >= 120 or time.time() - T_START > 240:
             break
         ph = ev['phrases'][0]
         if ph.get('text_ru') and not (have_llm and ph.get('tr') in ('google', 'mymemory')):
