@@ -274,6 +274,46 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 #pres.act-relief #head{animation:k-relief-head 1.9s ease-in-out both}
 @keyframes k-relief-puff{0%{transform:translate(0,0) scale(.4)}25%{transform:translate(4px,-2px) scale(1)}70%{transform:translate(16px,-8px) scale(1.15)}100%{transform:translate(22px,-12px) scale(1.2)}}
 #pres.act-relief #puff{animation:k-relief-puff 1.9s ease-in-out both}
+
+#pres text{stroke:none;font:700 11px Inter,system-ui,sans-serif;fill:#fff}
+#pres #monC{font-size:10px;fill:#9fd3ef}
+#pres #tint{transition:opacity .6s,fill .6s}
+#pres[data-mood=nervous] #tint,#pres[data-mood=uneasy] #tint{fill:#ff6a00;opacity:.12}
+#pres[data-mood=shock] #tint,#pres[data-mood=angry] #tint{fill:#ff2a1a;opacity:.26}
+#pres[data-mood=pleased] #tint,#pres[data-mood=smug] #tint{fill:#38d39f;opacity:.14}
+#pres[data-mood=joy] #tint{fill:#38d39f;opacity:.26}
+#pres #siren{opacity:0;transition:opacity .3s}
+#pres[data-mood=shock] #siren,#pres[data-mood=angry] #siren,#pres[data-mood=nervous] #siren{opacity:1}
+#pres #siren .glow{opacity:0;transform-box:fill-box;transform-origin:center}
+#pres[data-mood=shock] #siren .glow,#pres[data-mood=angry] #siren .glow,#pres[data-mood=nervous] #siren .glow{animation:glow .7s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.05;transform:scale(.6)}to{opacity:.45;transform:scale(1.15)}}
+#pres #beam{transform-box:view-box;transform-origin:20px 21px;animation:pump var(--pump,2.2s) ease-in-out infinite alternate}
+@keyframes pump{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+#pres #confetti{opacity:0}
+#pres[data-mood=joy] #confetti,#pres.act-cheer #confetti,#pres.act-dance #confetti{opacity:1}
+#pres #confetti rect{transform-box:fill-box;transform-origin:center}
+#pres[data-mood=joy] #confetti rect,#pres.act-cheer #confetti rect,#pres.act-dance #confetti rect{animation:fall var(--t,2.4s) linear infinite}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(370px) rotate(540deg)}}
+#pres #flashes path{opacity:0;transform-box:fill-box;transform-origin:center}
+#pres.flash #flashes path{animation:flash .45s ease-out both}
+#pres.flash #flashes path:nth-child(2){animation-delay:.12s}#pres.flash #flashes path:nth-child(3){animation-delay:.22s}#pres.flash #flashes path:nth-child(4){animation-delay:.3s}
+@keyframes flash{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(.8)}}
+#pres .rage{opacity:0;transition:opacity .4s}
+#pres[data-mood=angry] .rage{opacity:.42}
+#pres #steam{opacity:0}
+#pres[data-mood=angry] #steam{opacity:1}
+#pres[data-mood=angry] #steam circle{transform-box:fill-box;transform-origin:center;animation:steam 1.2s ease-out infinite}
+@keyframes steam{from{transform:translateY(0) scale(.5);opacity:.95}to{transform:translateY(-34px) scale(1.6);opacity:0}}
+#pres[data-mood=angry] #brL{transform:translateY(3px) rotate(16deg)}
+#pres[data-mood=angry] #brR{transform:translateY(3px) rotate(-16deg)}
+#pres[data-mood=angry] #ck{opacity:.6}
+.tv .crawl{position:absolute;left:0;right:0;bottom:0;height:28px;display:flex;align-items:center;background:rgba(6,20,32,.9);color:#fff;font:600 13px/1 Inter,system-ui,sans-serif;overflow:hidden;pointer-events:none}
+.tv .ctag{flex:none;height:100%;display:flex;align-items:center;padding:0 9px;background:#ff2e7e;letter-spacing:.02em}
+.tv .cwrap{position:relative;flex:1;height:100%;overflow:hidden}
+.tv .ctx{position:absolute;left:0;top:8px;white-space:nowrap;padding-left:100%;animation:crawl 22s linear infinite}
+@keyframes crawl{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.tv .ctx{animation:none;padding-left:10px}}
+@keyframes k-pound-aR{0%{transform:rotate(6deg)}18%{transform:rotate(162deg)}86%{transform:rotate(162deg)}100%{transform:rotate(6deg)}}@keyframes k-pound-fR{0%{transform:rotate(0deg)}18%{transform:rotate(-125deg)}30%{transform:rotate(-146deg)}44%{transform:rotate(-125deg)}56%{transform:rotate(-146deg)}70%{transform:rotate(-125deg)}82%{transform:rotate(-146deg)}100%{transform:rotate(0deg)}}@keyframes k-pound-fig{0%,28%,42%,54%,68%,80%,100%{transform:none}31%,57%,83%{transform:translateY(2px)}}@keyframes k-pound-head{0%{transform:none}20%{transform:rotate(-3deg) translateY(2px)}86%{transform:rotate(-3deg) translateY(2px)}100%{transform:none}}#pres.act-pound #aR{animation:k-pound-aR 1.7s ease-in-out both}#pres.act-pound #fR{animation:k-pound-fR 1.7s ease-in-out both}#pres.act-pound #fig{animation:k-pound-fig 1.7s linear both}#pres.act-pound #head{animation:k-pound-head 1.7s ease-in-out both}
 @media(prefers-reduced-motion:reduce){#pres *{animation:none!important}}
 @media(max-width:860px){.right .tv{order:1}.right .bubble{order:2}.right .about{order:3}.bubble::after{top:-15px;bottom:auto;border:15px solid transparent;border-bottom-color:#fff;border-top:0}.stage{grid-template-columns:minmax(0,1fr)}#mf{height:clamp(260px,50vh,420px)}.right{width:100%;max-width:440px;margin-inline:auto}.top{justify-content:flex-start}select{width:100%}}
 </style>
@@ -302,6 +342,11 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 <circle cx="160" cy="150" r="150" fill="#3380ad"/>
 <g fill="#1f5a7e"><rect width="34" height="340"/><rect x="286" width="34" height="340"/></g>
 <path d="M10,0 V340 M22,0 V340 M298,0 V340 M310,0 V340" stroke="#184c6c" stroke-width="3"/>
+<rect id="tint" width="320" height="340" fill="#000" opacity="0"/>
+<g id="siren"><circle cx="160" cy="16" r="30" fill="#ff3b30" class="glow"/><path d="M150,22 Q150,6 160,6 Q170,6 170,22 Z" fill="#ff3b30" stroke="#8e1f1f" stroke-width="1.5"/><rect x="147" y="21" width="26" height="5" rx="2" fill="#2b2f36"/></g>
+<g id="mon" transform="translate(38,36)"><rect x="18" y="38" width="8" height="10" fill="#184c6c"/><rect width="44" height="40" rx="4" fill="#0b1e2b" stroke="#184c6c" stroke-width="3"/><text id="monP" x="22" y="17" text-anchor="middle">—</text><text id="monC" x="22" y="31" text-anchor="middle">—</text></g>
+<g id="win" transform="translate(238,36)"><rect width="44" height="52" rx="4" fill="#a8dcf5" stroke="#184c6c" stroke-width="3"/><circle cx="34" cy="12" r="5" fill="#ffe08a"/><rect x="1.5" y="36" width="41" height="14.5" fill="#e3b86e"/><path d="M14,37 L20,21 L26,37" fill="none" stroke="#2b2f36" stroke-width="2.2"/><circle cx="31" cy="33" r="3.2" fill="#2b2f36"/><g id="beam"><rect x="6" y="19" width="28" height="4" rx="2" fill="#2b2f36"/><path d="M6,18 Q1,21 5,28 L8,27 Q6,22 8,19 Z" fill="#2b2f36"/><path d="M6,27 V40" stroke="#2b2f36" stroke-width="1.3"/></g></g>
+<g id="flashes" fill="#fff"><path d="M48,262 l4,-12 l4,12 l12,4 l-12,4 l-4,12 l-4,-12 l-12,-4 Z"/><path d="M270,248 l3,-10 l3,10 l10,3 l-10,3 l-3,10 l-3,-10 l-10,-3 Z"/><path d="M26,196 l3,-9 l3,9 l9,3 l-9,3 l-3,9 l-3,-9 l-9,-3 Z"/><path d="M292,186 l3,-9 l3,9 l9,3 l-9,3 l-3,9 l-3,-9 l-9,-3 Z"/></g>
 <g id="fig">
 <path d="M54,340 L64,266 Q76,238 124,230 L196,230 Q244,238 256,266 L266,340 Z" fill="#22365a" stroke="#162640" stroke-width="2"/>
 <path d="M136,228 L160,282 L184,228 Z" fill="#fbfbf6"/>
@@ -315,16 +360,16 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
   <g fill="#ff7800" stroke="#b35400" stroke-width="2"><ellipse cx="98" cy="150" rx="13" ry="19"/><ellipse cx="222" cy="150" rx="13" ry="19"/></g>
   <path d="M96,142 Q92,152 99,160 M224,142 Q228,152 221,160" stroke="#b35400" stroke-width="2" fill="none"/>
   <path d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178 Z" fill="#ff7800"/>
-  <path d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178" fill="none" stroke="#b35400" stroke-width="2"/>
+  <path d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178" fill="none" stroke="#b35400" stroke-width="2"/><path class="rage" d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178 Z" fill="#ff1a00"/>
   <path d="M106,178 L214,178 L212,206 Q160,232 108,206 Z" fill="#4b1818"/>
   <ellipse cx="160" cy="204" rx="26" ry="9" fill="#d0546a"/>
   <rect x="118" y="178" width="84" height="9" rx="2" fill="#fff"/>
   <g id="jaw">
     <path d="M100,176.5 L220,176.5 L220,178 Q224,212 196,224 Q160,238 124,224 Q96,212 100,178 Z" fill="#ff7800"/>
-    <path d="M100,178 Q96,212 124,224 Q160,238 196,224 Q224,212 220,178" fill="none" stroke="#b35400" stroke-width="2"/>
+    <path d="M100,178 Q96,212 124,224 Q160,238 196,224 Q224,212 220,178" fill="none" stroke="#b35400" stroke-width="2"/><path class="rage" d="M100,176.5 L220,176.5 L220,178 Q224,212 196,224 Q160,238 124,224 Q96,212 100,178 Z" fill="#ff1a00"/>
     <path id="lip" d="M128,184 Q160,194 192,184" fill="none" stroke="#7a2e2e" stroke-width="4" stroke-linecap="round"/>
   </g>
-  <g id="puff"><ellipse cx="198" cy="192" rx="11" ry="7" fill="#fff" opacity=".9"/><ellipse cx="216" cy="185" rx="8" ry="5.5" fill="#fff" opacity=".75"/><ellipse cx="230" cy="180" rx="5" ry="3.5" fill="#fff" opacity=".6"/></g>
+  <g id="steam" fill="#fff"><circle cx="88" cy="138" r="6" style="animation-delay:-0s"/><circle cx="84" cy="130" r="5" style="animation-delay:-0.4s"/><circle cx="90" cy="124" r="4" style="animation-delay:-0.8s"/><circle cx="232" cy="138" r="6" style="animation-delay:-0.2s"/><circle cx="236" cy="130" r="5" style="animation-delay:-0.6s"/><circle cx="230" cy="124" r="4" style="animation-delay:-1.0s"/></g><g id="puff"><ellipse cx="198" cy="192" rx="11" ry="7" fill="#fff" opacity=".9"/><ellipse cx="216" cy="185" rx="8" ry="5.5" fill="#fff" opacity=".75"/><ellipse cx="230" cy="180" rx="5" ry="3.5" fill="#fff" opacity=".6"/></g>
   <ellipse cx="160" cy="160" rx="12.5" ry="10" fill="#ff9a3d" stroke="#b35400" stroke-width="2"/>
   <ellipse cx="156" cy="156" rx="3.6" ry="2.4" fill="#fff" opacity=".45"/>
   <g id="ck" fill="#ff3d3d"><circle cx="116" cy="168" r="12"/><circle cx="204" cy="168" r="12"/></g>
@@ -344,10 +389,12 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 <path d="M66,288 L254,288 L266,340 L54,340 Z" fill="#8b5b37"/>
 <rect x="58" y="279" width="204" height="13" rx="3" fill="#a46e45"/>
 <g id="glassP"><rect x="232" y="254" width="17" height="26" rx="3" fill="#d8f2ff" fill-opacity=".9" stroke="#8fbcd0" stroke-width="1.5"/><rect x="233.5" y="265" width="14" height="13" rx="2" fill="#86c9ea" opacity=".75"/></g>
+<g id="confetti"><rect x="155" y="-14" width="7" height="10" rx="1.5" fill="#fff" style="--t:2.51s;animation-delay:-1.76s"/><rect x="87" y="-14" width="7" height="10" rx="1.5" fill="#5ab8ff" style="--t:2.91s;animation-delay:-0.28s"/><rect x="117" y="-14" width="5" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.93s;animation-delay:-2.08s"/><rect x="50" y="-14" width="7" height="10" rx="1.5" fill="#fff" style="--t:2.72s;animation-delay:-1.85s"/><rect x="80" y="-14" width="7" height="9" rx="1.5" fill="#5ab8ff" style="--t:1.89s;animation-delay:-0.11s"/><rect x="265" y="-14" width="5" height="12" rx="1.5" fill="#ff2e7e" style="--t:2.89s;animation-delay:-0.98s"/><rect x="191" y="-14" width="5" height="12" rx="1.5" fill="#f0c75e" style="--t:2.70s;animation-delay:-1.50s"/><rect x="209" y="-14" width="5" height="10" rx="1.5" fill="#5ee0a0" style="--t:2.37s;animation-delay:-1.65s"/><rect x="278" y="-14" width="5" height="12" rx="1.5" fill="#5ee0a0" style="--t:2.24s;animation-delay:-0.69s"/><rect x="113" y="-14" width="5" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.87s;animation-delay:-1.20s"/><rect x="256" y="-14" width="6" height="10" rx="1.5" fill="#ff2e7e" style="--t:3.14s;animation-delay:-2.54s"/><rect x="40" y="-14" width="5" height="9" rx="1.5" fill="#ff2e7e" style="--t:2.46s;animation-delay:-2.94s"/><rect x="141" y="-14" width="6" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.68s;animation-delay:-2.34s"/><rect x="109" y="-14" width="6" height="9" rx="1.5" fill="#5ee0a0" style="--t:2.27s;animation-delay:-2.89s"/><rect x="234" y="-14" width="5" height="9" rx="1.5" fill="#f0c75e" style="--t:2.79s;animation-delay:-0.03s"/><rect x="159" y="-14" width="6" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.06s;animation-delay:-1.53s"/><rect x="227" y="-14" width="5" height="10" rx="1.5" fill="#fff" style="--t:1.96s;animation-delay:-1.26s"/><rect x="94" y="-14" width="5" height="10" rx="1.5" fill="#5ab8ff" style="--t:2.23s;animation-delay:-2.65s"/><rect x="93" y="-14" width="5" height="10" rx="1.5" fill="#5ab8ff" style="--t:2.70s;animation-delay:-0.30s"/><rect x="77" y="-14" width="5" height="10" rx="1.5" fill="#5ee0a0" style="--t:1.81s;animation-delay:-1.83s"/><rect x="252" y="-14" width="6" height="10" rx="1.5" fill="#ff2e7e" style="--t:1.90s;animation-delay:-0.63s"/><rect x="202" y="-14" width="5" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.32s;animation-delay:-1.87s"/><rect x="72" y="-14" width="7" height="10" rx="1.5" fill="#5ab8ff" style="--t:1.99s;animation-delay:-1.16s"/><rect x="200" y="-14" width="5" height="10" rx="1.5" fill="#f0c75e" style="--t:2.94s;animation-delay:-0.75s"/><rect x="88" y="-14" width="5" height="12" rx="1.5" fill="#5ab8ff" style="--t:2.08s;animation-delay:-2.85s"/><rect x="265" y="-14" width="6" height="12" rx="1.5" fill="#ff2e7e" style="--t:2.39s;animation-delay:-0.31s"/></g>
 <g transform="translate(160,318)"><circle r="17" fill="#2a6f98" stroke="#f0c75e" stroke-width="3"/><path d="M0,-9 L2.6,-2.8 L9,-2.8 L3.9,1.2 L5.8,7.6 L0,3.8 L-5.8,7.6 L-3.9,1.2 L-9,-2.8 L-2.6,-2.8 Z" fill="#f0c75e"/></g>
 </svg>
+<span class="crawl" aria-hidden="true"><span class="ctag" id="ctag">РЕПЛЕЙ</span><span class="cwrap"><span class="ctx" id="ctx"></span></span></span>
     </button>
-    <p class="about">Слева минутная цена нефти Brent. Справа собирательный президент: он произносит реальные слова Трампа (посты в Truth Social и выступления) и реагирует на то, как меняется цена. Президенту выгодна дешёвая нефть: дешевле бензин, ниже инфляция, довольнее избиратели. Поэтому падение цены его радует, а рост пугает. Но ниже 70 $ за баррель американским нефтяникам становится невыгодно бурить, поэтому при низкой цене он переживает, а дальнейшее падение его пугает. Данные обновляются каждые 15 минут.</p>
+    <p class="about">Слева минутная цена нефти Brent. Справа собирательный президент: он произносит реальные слова Трампа (посты в Truth Social и выступления) и реагирует на то, как меняется цена. Президенту выгодна дешёвая нефть: дешевле бензин, ниже инфляция, довольнее избиратели. Поэтому падение цены его радует, а рост пугает. Но ниже 70 $ за баррель американским нефтяникам становится невыгодно бурить, поэтому при низкой цене он переживает, а дальнейшее падение его пугает. «Цена фразы» показывает, насколько изменились бы расходы мира на нефть за сутки, если бы цена через 15 минут после фразы удержалась: разница в цене, умноженная на мировой спрос около 102,5 млн баррелей в сутки (прогноз МЭА на 2026 год). Данные обновляются каждые 15 минут.</p>
   </section>
 </main>
 <!--EMBED-->
@@ -364,7 +411,9 @@ const sg=(v,d=2)=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),d);
 const pct=(a,b)=>(b/a-1)*100;
 const cut=(s,n)=>s.length>n?s.slice(0,n).replace(/\s+\S*$/,'')+'…':s;
 const SRC={dukascopy:'Dukascopy, CFD на Brent',yahoo:'Yahoo Finance, фьючерс BZ=F',digitized:'оцифровано со скриншота Trading Economics'};
-const LIPS={calm:'M128,184 Q160,194 192,184',pleased:'M122,182 Q160,206 198,182',uneasy:'M130,191 Q160,181 190,191',nervous:'M126,188 Q143,180 160,188 Q177,196 194,186',shock:'',joy:'',smug:'M130,187 Q152,193 168,186 Q180,180 194,177'};
+const DEMAND=102.45e6; // мировой спрос на нефть, баррелей в сутки: прогноз МЭА на 2026 год
+const HEAD={calm:'РЫНОК ЖДЁТ',pleased:'НЕФТЬ ДЕШЕВЕЕТ, ПРЕЗИДЕНТ ДОВОЛЕН',joy:'ОБВАЛ ЦЕН! ПРЕЗИДЕНТ ТАНЦУЕТ',smug:'ПРЕЗИДЕНТ ПРИПИСЫВАЕТ УСПЕХ СЕБЕ',uneasy:'В СТУДИИ НАПРЯЖЕНИЕ',nervous:'НЕФТЬ ДОРОЖАЕТ, ПРЕЗИДЕНТ НЕРВНИЧАЕТ',shock:'СРОЧНО: СКАЧОК ЦЕН',angry:'РЫНОК НЕ ПОВЕРИЛ ПРЕЗИДЕНТУ'};
+const LIPS={angry:'M128,188 L192,188',calm:'M128,184 Q160,194 192,184',pleased:'M122,182 Q160,206 198,182',uneasy:'M130,191 Q160,181 190,191',nervous:'M126,188 Q143,180 160,188 Q177,196 194,186',shock:'',joy:'',smug:'M130,187 Q152,193 168,186 Q180,180 194,177'};
 const FLOOR=70; // ниже этой цены Brent американским сланцевым компаниям невыгодно бурить
 const sel=$('ev'),ms=$('ms'),mf=$('mf'),tip=$('tip'),pres=$('pres'),jaw=$('jaw'),lip=$('lip'),pl=$('pl'),snd=$('snd');
 let EVS=[],E=null,picked=false,play=0,playing=false,lastT=0,hov=null,speech=null,spoken=new Set(),focus=0,restI=0,geo=null,mood='calm',AC=null,master=null,embedded=false;
@@ -387,7 +436,8 @@ function moodAt(i){
   const z=pct(v[k-2],v[k])/(E.sd*Math.SQRT2);
   const a=v[E.a0],lvl=a!=null&&k>E.a0?pct(a,v[k]):0,low=v[k]<FLOOR;
   if(low){if(z<-6)return 'shock';if(z<-3.5||v[k]<FLOOR-5)return 'nervous';if(z>3.5)return 'pleased';return 'uneasy'}
-  if(z>6)return 'shock';if(z>3.5)return 'nervous';
+  const ph=E.ph.filter(p=>p.i<=k).pop(),since=ph?k-ph.i:99;
+  if(z>6)return 'shock';if(z>3.5)return since<=6?'angry':'nervous';
   if(z<-6)return 'joy';if(z<-3.5)return 'pleased';
   if(lvl>1.5)return 'uneasy';if(lvl<-1.5)return 'smug';
   return 'calm';
@@ -423,7 +473,8 @@ function draw(){
   if(pv!=null){if(playing||play<E.last)h+='<line class="xh" x1="'+x(ph)+'" x2="'+x(ph)+'" y1="'+m.t+'" y2="'+(m.t+ih)+'"/>';const r=x(ph)>W-m.r-80;h+='<circle class="hd" cx="'+x(ph)+'" cy="'+y(pv)+'" r="4"/><text class="lab" x="'+(r?x(ph)-9:x(ph)+9)+'" y="'+(y(pv)-11)+'" text-anchor="'+(r?'end':'start')+'">'+nf(pv)+'</text>'}
   if(hov!=null&&E.v[hov]!=null)h+='<line class="xh" x1="'+x(hov)+'" x2="'+x(hov)+'" y1="'+m.t+'" y2="'+(m.t+ih)+'"/><circle class="hd" cx="'+x(hov)+'" cy="'+y(E.v[hov])+'" r="5"/>';
   ms.innerHTML=h;showTip();
-  const li=hov!=null?hov:ph,lv=hov!=null?E.v[hov]:pv;if(lv!=null)lookAt((lv-lo)/(hi-lo),(playing||hov!=null)?-4:-2);
+  const li=hov!=null?hov:ph,lv=hov!=null?E.v[hov]:pv;if(lv!=null){lookAt((lv-lo)/(hi-lo),(playing||hov!=null)?-4:-2);scene((lv-lo)/(hi-lo),lv,li>=E.a0?E.v[E.a0]:null)}
+  if(Math.round(li)!==crawl.k){crawl.k=Math.round(li);crawl()}
 }
 function showTip(){
   if(hov==null||!geo||E.v[hov]==null){tip.hidden=true;return}
@@ -446,13 +497,33 @@ function readout(){
   const ro=$('ro');if(!E.ph.length){ro.textContent='';return}
   const i0=E.a0,a=E.v[i0],parts=[];
   for(const [k,l] of [[5,'5 мин'],[15,'15 мин'],[60,'час']]){const b=E.v[i0+k];if(a!=null&&b!=null)parts.push(sg(pct(a,b))+'% за '+l)}
-  ro.textContent=parts.length?(E.sp?'С начала речи: ':'После фразы: ')+parts.join(', '):a==null?'В момент фразы рынок был закрыт':'Данные после фразы ещё собираются';
+  const w=worth();
+  ro.textContent=(parts.length?(E.sp?'С начала речи: ':'После фразы: ')+parts.join(', '):a==null?'В момент фразы рынок был закрыт':'Данные после фразы ещё собираются')+(w!=null?'. Цена фразы: '+money(w)+' в сутки для мира':'');
 }
-function setMood(md){if(md!==mood){mood=md;pres.dataset.mood=md}}
+function setMood(md){if(md!==mood){mood=md;pres.dataset.mood=md;crawl()}}
+function worth(){const i0=E.a0,a=E.v[i0];if(a==null)return null;let k=Math.min(i0+15,E.last);while(k>i0&&E.v[k]==null)k--;return k>i0?(E.v[k]-a)*DEMAND:null}
+function money(x){const m=Math.abs(x)/1e6;return (x>0?'+':'−')+(m>=1000?nf(m/1000,1)+' млрд':nf(Math.round(m),0)+' млн')+' $'}
+let crawlKey='';
+function crawl(){
+  if(!E||E.last<0)return;
+  const k=Math.round(Math.min(hov!=null?hov:play,E.last)),v=E.v[k]??near(k),a=E.v[E.a0],w=worth();
+  const low=v!=null&&v<FLOOR,parts=[];
+  if(v!=null)parts.push('BRENT '+nf(v)+' $');
+  if(v!=null&&a!=null&&k>=E.a0)parts.push((E.sp?'С НАЧАЛА РЕЧИ ':'ПОСЛЕ ФРАЗЫ ')+sg(pct(a,v))+'%');
+  parts.push(low?'НЕФТЯНИКИ ТЕРПЯТ УБЫТКИ':HEAD[mood]||HEAD.calm);
+  if(w!=null)parts.push('ЦЕНА ФРАЗЫ '+money(w)+' В СУТКИ ДЛЯ МИРА');
+  const txt=parts.join('   •   ')+'   •   ';if(txt===crawlKey)return;crawlKey=txt;$('ctx').textContent=txt+txt;
+  $('ctag').textContent=playing?'РЕПЛЕЙ':(E.state==='pending'?'ЭФИР':'АРХИВ');
+}
+function scene(frac,v,a){
+  pres.style.setProperty('--pump',(2.8-1.9*Math.max(0,Math.min(1,frac))).toFixed(2)+'s');
+  if(v!=null){$('monP').textContent=nf(v);$('monC').textContent=a!=null?sg(pct(a,v),1)+'%':''}
+}
+function flash(){pres.classList.remove('flash');void pres.getBoundingClientRect();pres.classList.add('flash');setTimeout(()=>pres.classList.remove('flash'),900)}
 let VOICE=null,BUF={},decoding=null,cur=null;
-const ACT={thumbs:1500,cheer:1600,dance:2400,laugh:1800,brag:1800,wink:1100,relief:1900,wave:1600,glance:1400,point:1800,watch:2000,sip:2200,nod:1200,headshake:1300,fist:1400,clap:1600,wipe:2200,tie:1800,phone:2600,facepalm:1800,jump:900,shrug:1500};
+const ACT={pound:1700,thumbs:1500,cheer:1600,dance:2400,laugh:1800,brag:1800,wink:1100,relief:1900,wave:1600,glance:1400,point:1800,watch:2000,sip:2200,nod:1200,headshake:1300,fist:1400,clap:1600,wipe:2200,tie:1800,phone:2600,facepalm:1800,jump:900,shrug:1500};
 const HEADONLY=new Set(['glance','nod','headshake','wink']),RMQ=matchMedia('(prefers-reduced-motion: reduce)');
-const IDLE={calm:['glance','watch','sip','point'],pleased:['nod','thumbs','wink','glance','fist'],joy:['dance','laugh','cheer','clap'],smug:['wink','brag','sip','watch'],uneasy:['tie','sip','glance','watch'],nervous:['wipe','tie','headshake','point'],shock:['facepalm','phone','wipe','headshake']};
+const IDLE={angry:['pound','headshake','phone'],calm:['glance','watch','sip','point'],pleased:['nod','thumbs','wink','glance','fist'],joy:['dance','laugh','cheer','clap'],smug:['wink','brag','sip','watch'],uneasy:['tie','sip','glance','watch'],nervous:['wipe','tie','headshake','point'],shock:['facepalm','phone','wipe','headshake']};
 let act=null,actEnd=0,lastA={},nextIdle=performance.now()+2500,shockSeen=false,joySeen=false,lastMin=-1,stressAt=-99;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function stopAct(){if(act){pres.classList.remove('act-'+act);act=null}}
@@ -473,7 +544,7 @@ function react(k){
   if(z>3.5||(low&&z<-3.5))stressAt=k;
   if(z>6){if(!shockSeen){shockSeen=true;doAct('jump',true)}else doAct(since<=6?pick(['facepalm','phone']):pick(['phone','wipe','headshake']))}
   else if(low&&z<-3.5)doAct(pick(['wipe','tie','phone','headshake','facepalm']));
-  else if(z>3.5&&!low)doAct(pick(['headshake','wipe','tie','point']));
+  else if(z>3.5&&!low)doAct(since<=6?pick(['pound','headshake','phone']):pick(['headshake','wipe','tie','point']));
   else if(((z<-3.5&&!low)||(z>3.5&&low))&&k-stressAt<=6&&doAct('relief'))stressAt=-99;
   else if(z<-6){if(!joySeen){joySeen=true;doAct('cheer',true)}else doAct(pick(['dance','laugh','clap','cheer']))}
   else if(z<-3.5)doAct(pick(['nod','thumbs','fist','wink','brag']));
@@ -482,8 +553,10 @@ function react(k){
   else if(mood==='smug'&&Math.random()<.25)doAct(pick(['wink','brag','sip']));
   else if(Math.random()<.12)doAct(pick(['glance','point']));
 }
+let nextDart=0;
 function actTick(t){
   if(act&&t>=actEnd)stopAct();
+  if(E&&!playing&&hov==null&&t>nextDart){lookAt(.5+(Math.random()-.5)*.8,-2+(Math.random()-.5)*6);nextDart=t+1200+Math.random()*2600}
   if(E&&!playing&&!speech&&hov==null&&t>nextIdle){doAct(pick(IDLE[mood]||IDLE.calm));nextIdle=t+5000+Math.random()*4000}
 }
 function lookAt(frac,dx){const ty=Math.max(-3.5,Math.min(3.5,(0.5-frac)*7));for(const g of pres.querySelectorAll('.look'))g.style.transform='translate('+dx+'px,'+ty.toFixed(1)+'px)'}
@@ -524,7 +597,7 @@ function voice(clip,phrase){
 function frame(now){
   let open=0;
   if(speech){if(now>=speech.end)speech=null;else{const t=now-speech.t0;for(const s of speech.syl)if(t>=s[0]&&t<=s[1]){open=Math.sin(Math.PI*Math.min(1,(t-s[0])/(s[1]-s[0])*1.1));break}}}
-  let d=open*(mood==='shock'?17:12);if(!speech&&mood==='shock')d=14;if(!speech&&mood==='joy')d=8;
+  let d=open*(mood==='shock'?17:12);if(!speech&&mood==='shock')d=14;if(!speech&&mood==='joy')d=8;if(!speech&&mood==='angry')d=4;
   jaw.style.transform='translateY('+d.toFixed(1)+'px)';
   lip.setAttribute('d',LIPS[mood]||'M160,186 L160,186');lip.style.opacity=d>2?0:1;
   pres.classList.toggle('talk',!!(speech&&speech.phrase));pres.classList.toggle('arm',!!(speech&&speech.phrase));pres.classList.toggle('live',playing);
@@ -537,7 +610,7 @@ function tick(ts){
     if(!speech||!speech.phrase){
       const near=E.ph.some(p=>play>=p.i-2&&play<=p.i+20),prev=play;play=Math.min(E.last,play+dt*(near?2.2:5.5));
       const j=E.ph.findIndex((p,k)=>!spoken.has(k)&&prev<=p.i&&play>=p.i);
-      if(j>=0){play=E.ph[j].i;spoken.add(j);focus=j;bubble(j);setMood(moodAt(play));speak(E.ph[j].text_ru||E.ph[j].text)}
+      if(j>=0){play=E.ph[j].i;spoken.add(j);focus=j;bubble(j);flash();setMood(moodAt(play));speak(E.ph[j].text_ru||E.ph[j].text)}
       if(play>=E.last&&!(speech&&speech.phrase)){playing=false;updBtn()}
     }
     if(hov==null)setMood(moodAt(play));
