@@ -1,6 +1,6 @@
 import asyncio
 from playwright.async_api import async_playwright
-ACTS=['wave','glance','point','watch','sip','nod','headshake','fist','clap','wipe','tie','phone','facepalm','jump','shrug']
+ACTS=['thumbs','cheer','dance','laugh','brag','wink','relief']
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])

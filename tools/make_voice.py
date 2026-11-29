@@ -27,6 +27,7 @@ MOODS = {
     'uneasy':  dict(f0=114, rng=.16, syl=(150, 180), contour='wobble'),
     'nervous': dict(f0=132, rng=.24, syl=(118, 140), contour='rise'),
     'shock':   dict(f0=158, rng=.34, syl=(98, 122), contour='peaks'),
+    'joy':     dict(f0=126, rng=.40, syl=(125, 150), contour='bouncy'),
 }
 LENGTHS = [4, 6, 8, 11, 14]
 
@@ -115,9 +116,35 @@ def render(pho, path):
         return float(out.stdout)
 
 
+def laugh(n, seed):
+    rng = random.Random(seed)
+    lines, syl, t = ['_ 40'], [], 40
+    for k in range(n):
+        f = 190 - 70 * k / max(1, n - 1) + rng.uniform(-8, 8)
+        h = rng.randint(45, 60)
+        lines.append(f'h {h}')
+        t += h
+        v = rng.randint(95, 125) if k < n - 1 else 190
+        lines.append(f'A {v} 0 {f * 1.08:.0f} 100 {f * 0.9:.0f}')
+        syl.append([t / 1000, (t + v) / 1000])
+        t += v
+        if k % 3 == 2:
+            lines.append('_ 60')
+            t += 60
+    lines.append('_ 140')
+    return '\n'.join(lines) + '\n', syl
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     clips = []
+    for i, n in enumerate((4, 6, 8)):
+        pho, syl = laugh(n, 100 + i)
+        name = f'laugh-{n}.mp3'
+        dur = render(pho, os.path.join(OUT, name))
+        clips.append({'mood': 'laugh', 'n': n, 'file': 'audio/' + name, 'dur': round(dur, 3),
+                      'syl': [[round(a / SPEED, 3), round(b / SPEED, 3)] for a, b in syl]})
+        print(name, round(dur, 2), 's')
     seed = 7
     for mood in MOODS:
         for n in LENGTHS:

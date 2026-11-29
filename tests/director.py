@@ -13,7 +13,7 @@ async def main():
                 if not seen or seen[-1][1]!=c: seen.append((label,c))
                 await pg.wait_for_timeout(150)
         await sample(60,'idle')            # 9 c простоя
-        await pg.click('#pl'); await sample(170,'replay')   # ~25 c реплея
+        await pg.click('#pl'); await sample(330,'replay')   # ~50 c реплея
         await pg.mouse.move(400,400); await sample(8,'hover')
         await pg.mouse.move(700,300); await sample(8,'hover')
         for s in seen: print(s)

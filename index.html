@@ -212,6 +212,68 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 #pres.act-shrug #brL{animation:k-shrug-brL 1.5s ease-in-out both}
 @keyframes k-shrug-brR{0%{transform:none}25%{transform:translateY(-6px)}80%{transform:translateY(-6px)}100%{transform:none}}
 #pres.act-shrug #brR{animation:k-shrug-brR 1.5s ease-in-out both}
+#pres .hap,#pres .lid,#pres #thumbH,#pres #puff{opacity:0}
+#pres #puff{transform-box:fill-box;transform-origin:0 50%}
+#pres.act-relief #puff{opacity:1}
+#pres.act-thumbs #thumbH{opacity:1}
+#pres.act-thumbs #mitR{opacity:0}
+#pres[data-mood=joy] .hap,#pres.act-laugh .hap,#pres.act-wink .eL .hap{opacity:1}
+#pres[data-mood=joy] .ew,#pres[data-mood=joy] .pu,#pres.act-laugh .ew,#pres.act-laugh .pu,#pres.act-wink .eL .ew,#pres.act-wink .eL .pu{opacity:0}
+#pres[data-mood=smug] .lid,#pres.act-brag .lid{opacity:1}
+#pres[data-mood=joy] #brL,#pres[data-mood=joy] #brR{transform:translateY(-9px)}
+#pres[data-mood=joy] #ck{opacity:.8}
+#pres[data-mood=smug] #ck{opacity:.3}
+#pres[data-mood=joy] #hair{transform:translateY(-2px) scale(1.04)}
+#pres[data-mood=smug] #brR{transform:translateY(-6px) rotate(-8deg)}
+#pres[data-mood=smug] #brL{transform:translateY(1px)}
+@keyframes k-thumbs-aR{0%{transform:rotate(6deg)}20%{transform:rotate(-126deg)}85%{transform:rotate(-126deg)}100%{transform:rotate(6deg)}}
+#pres.act-thumbs #aR{animation:k-thumbs-aR 1.5s ease-in-out both}
+@keyframes k-thumbs-fR{0%{transform:rotate(0deg)}20%{transform:rotate(-40deg)}40%{transform:rotate(-54deg)}60%{transform:rotate(-40deg)}85%{transform:rotate(-48deg)}100%{transform:rotate(0deg)}}
+#pres.act-thumbs #fR{animation:k-thumbs-fR 1.5s ease-in-out both}
+@keyframes k-thumbs-head{0%{transform:none}25%{transform:rotate(3deg) translateY(-2px)}85%{transform:rotate(3deg) translateY(-2px)}100%{transform:none}}
+#pres.act-thumbs #head{animation:k-thumbs-head 1.5s ease-in-out both}
+@keyframes k-cheer-aR{0%{transform:rotate(6deg)}20%{transform:rotate(-150deg)}85%{transform:rotate(-150deg)}100%{transform:rotate(6deg)}}
+#pres.act-cheer #aR{animation:k-cheer-aR 1.6s ease-in-out both}
+@keyframes k-cheer-fR{0%{transform:rotate(0deg)}20%{transform:rotate(-20deg)}85%{transform:rotate(-20deg)}100%{transform:rotate(0deg)}}
+#pres.act-cheer #fR{animation:k-cheer-fR 1.6s ease-in-out both}
+@keyframes k-cheer-aL{0%{transform:rotate(-6deg)}20%{transform:rotate(150deg)}85%{transform:rotate(150deg)}100%{transform:rotate(-6deg)}}
+#pres.act-cheer #aL{animation:k-cheer-aL 1.6s ease-in-out both}
+@keyframes k-cheer-fL{0%{transform:rotate(0deg)}20%{transform:rotate(20deg)}85%{transform:rotate(20deg)}100%{transform:rotate(0deg)}}
+#pres.act-cheer #fL{animation:k-cheer-fL 1.6s ease-in-out both}
+@keyframes k-cheer-fig{0%{transform:none}25%{transform:translateY(-8px)}40%{transform:none}55%{transform:translateY(-8px)}70%{transform:none}100%{transform:none}}
+#pres.act-cheer #fig{animation:k-cheer-fig 1.6s ease-in-out both}
+@keyframes k-cheer-head{0%{transform:none}25%{transform:translateY(-3px)}85%{transform:translateY(-3px)}100%{transform:none}}
+#pres.act-cheer #head{animation:k-cheer-head 1.6s ease-in-out both}
+@keyframes k-dance-fig{0%{transform:none}12%{transform:rotate(-5deg)}37%{transform:rotate(5deg)}62%{transform:rotate(-5deg)}87%{transform:rotate(5deg)}100%{transform:none}}
+#pres.act-dance #fig{animation:k-dance-fig 2.4s ease-in-out both}
+@keyframes k-dance-head{0%{transform:none}12%{transform:rotate(6deg)}37%{transform:rotate(-6deg)}62%{transform:rotate(6deg)}87%{transform:rotate(-6deg)}100%{transform:none}}
+#pres.act-dance #head{animation:k-dance-head 2.4s ease-in-out both}
+@keyframes k-dance-aR{0%{transform:rotate(6deg)}12%{transform:rotate(-130deg)}37%{transform:rotate(-40deg)}62%{transform:rotate(-130deg)}87%{transform:rotate(-40deg)}100%{transform:rotate(6deg)}}
+#pres.act-dance #aR{animation:k-dance-aR 2.4s ease-in-out both}
+@keyframes k-dance-fR{0%{transform:rotate(0deg)}12%{transform:rotate(-40deg)}37%{transform:rotate(-60deg)}62%{transform:rotate(-40deg)}87%{transform:rotate(-60deg)}100%{transform:rotate(0deg)}}
+#pres.act-dance #fR{animation:k-dance-fR 2.4s ease-in-out both}
+@keyframes k-dance-aL{0%{transform:rotate(-6deg)}12%{transform:rotate(40deg)}37%{transform:rotate(130deg)}62%{transform:rotate(40deg)}87%{transform:rotate(130deg)}100%{transform:rotate(-6deg)}}
+#pres.act-dance #aL{animation:k-dance-aL 2.4s ease-in-out both}
+@keyframes k-dance-fL{0%{transform:rotate(0deg)}12%{transform:rotate(60deg)}37%{transform:rotate(40deg)}62%{transform:rotate(60deg)}87%{transform:rotate(40deg)}100%{transform:rotate(0deg)}}
+#pres.act-dance #fL{animation:k-dance-fL 2.4s ease-in-out both}
+@keyframes k-laugh-head{0%{transform:none}12%{transform:rotate(-6deg) translateY(-3px)}24%{transform:rotate(-4deg) translateY(1px)}36%{transform:rotate(-6deg) translateY(-3px)}48%{transform:rotate(-4deg) translateY(1px)}60%{transform:rotate(-6deg) translateY(-3px)}75%{transform:rotate(-4deg)}100%{transform:none}}
+#pres.act-laugh #head{animation:k-laugh-head 1.8s ease-in-out both}
+@keyframes k-laugh-fig{0%{transform:none}20%{transform:translateY(-2px)}40%{transform:none}60%{transform:translateY(-2px)}100%{transform:none}}
+#pres.act-laugh #fig{animation:k-laugh-fig 1.8s ease-in-out both}
+@keyframes k-brag-aR{0%{transform:rotate(6deg)}22%{transform:rotate(-163deg)}85%{transform:rotate(-163deg)}100%{transform:rotate(6deg)}}
+#pres.act-brag #aR{animation:k-brag-aR 1.8s ease-in-out both}
+@keyframes k-brag-fR{0%{transform:rotate(0deg)}22%{transform:rotate(-132deg)}38%{transform:rotate(-120deg)}52%{transform:rotate(-132deg)}66%{transform:rotate(-120deg)}85%{transform:rotate(-132deg)}100%{transform:rotate(0deg)}}
+#pres.act-brag #fR{animation:k-brag-fR 1.8s ease-in-out both}
+@keyframes k-brag-head{0%{transform:none}25%{transform:rotate(-4deg) translateY(-3px)}85%{transform:rotate(-4deg) translateY(-3px)}100%{transform:none}}
+#pres.act-brag #head{animation:k-brag-head 1.8s ease-in-out both}
+@keyframes k-wink-head{0%{transform:none}25%{transform:rotate(5deg)}80%{transform:rotate(5deg)}100%{transform:none}}
+#pres.act-wink #head{animation:k-wink-head 1.1s ease-in-out both}
+@keyframes k-relief-fig{0%{transform:none}30%{transform:translateY(4px)}70%{transform:translateY(4px)}100%{transform:none}}
+#pres.act-relief #fig{animation:k-relief-fig 1.9s ease-in-out both}
+@keyframes k-relief-head{0%{transform:none}30%{transform:translateY(4px) rotate(2deg)}70%{transform:translateY(4px) rotate(2deg)}100%{transform:none}}
+#pres.act-relief #head{animation:k-relief-head 1.9s ease-in-out both}
+@keyframes k-relief-puff{0%{transform:translate(0,0) scale(.4)}25%{transform:translate(4px,-2px) scale(1)}70%{transform:translate(16px,-8px) scale(1.15)}100%{transform:translate(22px,-12px) scale(1.2)}}
+#pres.act-relief #puff{animation:k-relief-puff 1.9s ease-in-out both}
 @media(prefers-reduced-motion:reduce){#pres *{animation:none!important}}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}#mf{height:clamp(260px,50vh,420px)}.right{width:100%;max-width:440px;margin-inline:auto}.top{justify-content:flex-start}select{width:100%}}
 </style>
@@ -262,10 +324,11 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
     <path d="M100,178 Q96,212 124,224 Q160,238 196,224 Q224,212 220,178" fill="none" stroke="#c98b67" stroke-width="2"/>
     <path id="lip" d="M128,184 Q160,194 192,184" fill="none" stroke="#7a2e2e" stroke-width="4" stroke-linecap="round"/>
   </g>
+  <g id="puff"><ellipse cx="198" cy="192" rx="11" ry="7" fill="#fff" opacity=".9"/><ellipse cx="216" cy="185" rx="8" ry="5.5" fill="#fff" opacity=".75"/><ellipse cx="230" cy="180" rx="5" ry="3.5" fill="#fff" opacity=".6"/></g>
   <ellipse cx="160" cy="160" rx="19" ry="15" fill="#f0a487" stroke="#c98b67" stroke-width="2"/>
   <ellipse cx="153" cy="154" rx="5.5" ry="3.5" fill="#fff" opacity=".45"/>
   <g id="ck" fill="#ff7d9a"><circle cx="116" cy="168" r="12"/><circle cx="204" cy="168" r="12"/></g>
-  <g id="eyes"><g class="eye"><ellipse class="ew" cx="136" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="137" cy="135" r="4.8" fill="#1d1d1d"/></g></g><g class="eye"><ellipse class="ew" cx="184" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="185" cy="135" r="4.8" fill="#1d1d1d"/></g></g></g>
+  <g id="eyes"><g class="eye eL"><ellipse class="ew" cx="136" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="137" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M123,134 A13,12 0 0 1 149,134 Z" fill="#f3c7a2" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M124,138 Q136,124 148,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g><g class="eye eR"><ellipse class="ew" cx="184" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="185" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M171,134 A13,12 0 0 1 197,134 Z" fill="#f3c7a2" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M172,138 Q184,124 196,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g></g>
   <g id="brL" fill="none" stroke-linecap="round"><path d="M114,112 Q132,102 150,110" stroke="#a8b2b9" stroke-width="13"/><path d="M114,112 Q132,102 150,110" stroke="#f6f8f9" stroke-width="9"/></g>
   <g id="brR" fill="none" stroke-linecap="round"><path d="M170,110 Q188,102 206,112" stroke="#a8b2b9" stroke-width="13"/><path d="M170,110 Q188,102 206,112" stroke="#f6f8f9" stroke-width="9"/></g>
   <g id="wr" stroke="#d39a76" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M134,93 Q160,87 186,93"/><path d="M140,101 Q160,96 180,101"/></g>
@@ -274,7 +337,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
   <path id="sw2" d="M88,80 Q96,93 88,99 Q80,93 88,80 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
 </g>
 <g transform="translate(76,262)"><g id="aL"><rect x="-13" y="-10" width="26" height="74" rx="13" fill="#22365a" stroke="#162640" stroke-width="2"/><g transform="translate(0,60)"><g id="fL"><rect x="-12" y="-8" width="24" height="58" rx="12" fill="#22365a" stroke="#162640" stroke-width="2"/><rect x="-12.5" y="33" width="25" height="7" fill="#f0c75e"/><circle cx="0" cy="36.5" r="5" fill="#fff" stroke="#c9a84a" stroke-width="1.5"/><rect x="-11.5" y="46" width="23" height="9" rx="2" fill="#fbfbf6"/><g id="hL"><ellipse cx="0" cy="70" rx="13" ry="15" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><ellipse cx="11" cy="62" rx="5" ry="8.5" transform="rotate(-25 11 62)" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><g id="phoneH"><rect x="-6.5" y="50" width="13" height="40" rx="6.5" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/><ellipse cx="0" cy="52" rx="9" ry="6" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/><ellipse cx="0" cy="88" rx="9" ry="6" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/></g></g></g></g></g></g>
-<g transform="translate(244,262)"><g id="aR"><rect x="-13" y="-10" width="26" height="74" rx="13" fill="#22365a" stroke="#162640" stroke-width="2"/><g transform="translate(0,60)"><g id="fR"><rect x="-12" y="-8" width="24" height="58" rx="12" fill="#22365a" stroke="#162640" stroke-width="2"/><rect x="-11.5" y="46" width="23" height="9" rx="2" fill="#fbfbf6"/><g id="hR"><ellipse cx="0" cy="70" rx="13" ry="15" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><ellipse cx="-11" cy="62" rx="5" ry="8.5" transform="rotate(25 -11 62)" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><g id="glassH"><rect x="-10" y="54" width="20" height="28" rx="3" fill="#d8f2ff" fill-opacity=".9" stroke="#8fbcd0" stroke-width="1.5"/><rect x="-8.5" y="66" width="17" height="14" rx="2" fill="#86c9ea" opacity=".75"/></g><path id="hanky" d="M-18,58 Q-6,49 5,56 Q15,49 20,60 Q23,76 12,88 Q1,81 -9,90 Q-21,79 -18,58 Z" fill="#fff" stroke="#c9d1d6" stroke-width="1.5"/></g></g></g></g></g>
+<g transform="translate(244,262)"><g id="aR"><rect x="-13" y="-10" width="26" height="74" rx="13" fill="#22365a" stroke="#162640" stroke-width="2"/><g transform="translate(0,60)"><g id="fR"><rect x="-12" y="-8" width="24" height="58" rx="12" fill="#22365a" stroke="#162640" stroke-width="2"/><rect x="-11.5" y="46" width="23" height="9" rx="2" fill="#fbfbf6"/><g id="hR"><g id="mitR"><ellipse cx="0" cy="70" rx="13" ry="15" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><ellipse cx="-11" cy="62" rx="5" ry="8.5" transform="rotate(25 -11 62)" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/></g><g id="thumbH"><rect x="-5" y="-12" width="10" height="24" rx="5" transform="translate(4,84) rotate(-14)" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><circle cx="0" cy="68" r="14" fill="#f3c7a2" stroke="#c98b67" stroke-width="2"/><path d="M-9,64 H7 M-9,70 H7 M-8,76 H6" stroke="#c98b67" stroke-width="1.4" stroke-linecap="round"/></g><g id="glassH"><rect x="-10" y="54" width="20" height="28" rx="3" fill="#d8f2ff" fill-opacity=".9" stroke="#8fbcd0" stroke-width="1.5"/><rect x="-8.5" y="66" width="17" height="14" rx="2" fill="#86c9ea" opacity=".75"/></g><path id="hanky" d="M-18,58 Q-6,49 5,56 Q15,49 20,60 Q23,76 12,88 Q1,81 -9,90 Q-21,79 -18,58 Z" fill="#fff" stroke="#c9d1d6" stroke-width="1.5"/></g></g></g></g></g>
 </g>
 <path d="M146,288 L138,262 M174,288 L182,262" stroke="#2b2f36" stroke-width="4" stroke-linecap="round"/>
 <g fill="#2b2f36"><ellipse cx="137" cy="256" rx="6" ry="9"/><ellipse cx="183" cy="256" rx="6" ry="9"/></g>
@@ -284,7 +347,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 <g transform="translate(160,318)"><circle r="17" fill="#2a6f98" stroke="#f0c75e" stroke-width="3"/><path d="M0,-9 L2.6,-2.8 L9,-2.8 L3.9,1.2 L5.8,7.6 L0,3.8 L-5.8,7.6 L-3.9,1.2 L-9,-2.8 L-2.6,-2.8 Z" fill="#f0c75e"/></g>
 </svg>
     </button>
-    <p class="about">Слева минутная цена нефти Brent. Справа собирательный президент: он произносит реальные слова Трампа (посты в Truth Social и выступления) и реагирует на то, как цена меняется в следующие минуты. Данные обновляются каждые 15 минут.</p>
+    <p class="about">Слева минутная цена нефти Brent. Справа собирательный президент: он произносит реальные слова Трампа (посты в Truth Social и выступления) и реагирует на то, как меняется цена. Президенту выгодна дешёвая нефть: дешевле бензин, ниже инфляция, довольнее избиратели. Поэтому падение цены его радует, а рост пугает. Но ниже 70 $ за баррель американским нефтяникам становится невыгодно бурить, и тут он уже нервничает. Данные обновляются каждые 15 минут.</p>
   </section>
 </main>
 <!--EMBED-->
@@ -301,7 +364,8 @@ const sg=(v,d=2)=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),d);
 const pct=(a,b)=>(b/a-1)*100;
 const cut=(s,n)=>s.length>n?s.slice(0,n).replace(/\s+\S*$/,'')+'…':s;
 const SRC={dukascopy:'Dukascopy, CFD на Brent',yahoo:'Yahoo Finance, фьючерс BZ=F',digitized:'оцифровано со скриншота Trading Economics'};
-const LIPS={calm:'M128,184 Q160,194 192,184',pleased:'M122,182 Q160,206 198,182',uneasy:'M130,191 Q160,181 190,191',nervous:'M126,188 Q143,180 160,188 Q177,196 194,186',shock:''};
+const LIPS={calm:'M128,184 Q160,194 192,184',pleased:'M122,182 Q160,206 198,182',uneasy:'M130,191 Q160,181 190,191',nervous:'M126,188 Q143,180 160,188 Q177,196 194,186',shock:'',joy:'',smug:'M130,187 Q152,193 168,186 Q180,180 194,177'};
+const FLOOR=70; // ниже этой цены Brent американским сланцевым компаниям невыгодно бурить
 const sel=$('ev'),ms=$('ms'),mf=$('mf'),tip=$('tip'),pres=$('pres'),jaw=$('jaw'),lip=$('lip'),pl=$('pl'),snd=$('snd');
 let EVS=[],E=null,picked=false,play=0,playing=false,lastT=0,hov=null,speech=null,spoken=new Set(),focus=0,restI=0,geo=null,mood='calm',AC=null,master=null,embedded=false;
 
@@ -321,9 +385,11 @@ const near=i=>{if(!E)return null;for(let k=Math.min(Math.floor(i),E.N-1);k>=0;k-
 function moodAt(i){
   const k=Math.round(i),v=E.v;if(k<2||v[k]==null||v[k-2]==null)return 'calm';
   const z=pct(v[k-2],v[k])/(E.sd*Math.SQRT2);
-  if(z>6)return 'shock';if(z>2.5)return 'nervous';if(z<-2.5)return 'pleased';
-  const a=v[E.a0];
-  return a!=null&&k>E.a0&&pct(a,v[k])>1?'uneasy':'calm';
+  const a=v[E.a0],lvl=a!=null&&k>E.a0?pct(a,v[k]):0,low=v[k]<FLOOR;
+  if(z>6)return 'shock';if(z>2.5)return 'nervous';
+  if(z<-6)return low?'uneasy':'joy';if(z<-2.5)return low?'uneasy':'pleased';
+  if(lvl>1)return 'uneasy';if(lvl<-1)return low?'calm':'smug';
+  return 'calm';
 }
 function restIndex(){
   if(!E.ph.length)return Math.max(E.last,0);
@@ -383,10 +449,10 @@ function readout(){
 }
 function setMood(md){if(md!==mood){mood=md;pres.dataset.mood=md}}
 let VOICE=null,BUF={},decoding=null,cur=null;
-const ACT={wave:1600,glance:1400,point:1800,watch:2000,sip:2200,nod:1200,headshake:1300,fist:1400,clap:1600,wipe:2200,tie:1800,phone:2600,facepalm:1800,jump:900,shrug:1500};
-const HEADONLY=new Set(['glance','nod','headshake']),RMQ=matchMedia('(prefers-reduced-motion: reduce)');
-const IDLE={calm:['glance','watch','sip','point'],pleased:['nod','fist','glance','clap'],uneasy:['tie','sip','glance','watch'],nervous:['wipe','tie','headshake','point'],shock:['facepalm','phone','wipe','headshake']};
-let act=null,actEnd=0,lastA={},nextIdle=performance.now()+2500,shockSeen=false,lastMin=-1;
+const ACT={thumbs:1500,cheer:1600,dance:2400,laugh:1800,brag:1800,wink:1100,relief:1900,wave:1600,glance:1400,point:1800,watch:2000,sip:2200,nod:1200,headshake:1300,fist:1400,clap:1600,wipe:2200,tie:1800,phone:2600,facepalm:1800,jump:900,shrug:1500};
+const HEADONLY=new Set(['glance','nod','headshake','wink']),RMQ=matchMedia('(prefers-reduced-motion: reduce)');
+const IDLE={calm:['glance','watch','sip','point'],pleased:['nod','thumbs','wink','glance','fist'],joy:['dance','laugh','cheer','clap'],smug:['wink','brag','sip','watch'],uneasy:['tie','sip','glance','watch'],nervous:['wipe','tie','headshake','point'],shock:['facepalm','phone','wipe','headshake']};
+let act=null,actEnd=0,lastA={},nextIdle=performance.now()+2500,shockSeen=false,joySeen=false,lastMin=-1,stressAt=-99;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function stopAct(){if(act){pres.classList.remove('act-'+act);act=null}}
 function doAct(n,force){
@@ -395,16 +461,23 @@ function doAct(n,force){
   if(!force&&lastA[n]&&t-lastA[n]<3200)return false;
   if(speech&&!HEADONLY.has(n))return false;
   stopAct();void pres.getBoundingClientRect();
-  act=n;actEnd=t+ACT[n];lastA[n]=t;pres.classList.add('act-'+n);nextIdle=t+ACT[n]+3500+Math.random()*3500;return true;
+  act=n;actEnd=t+ACT[n];lastA[n]=t;pres.classList.add('act-'+n);nextIdle=t+ACT[n]+3500+Math.random()*3500;
+  if(n==='laugh'&&!speech){const c=laughClip();if(c)voice(c,false)}
+  return true;
 }
 function zAt(k){const v=E.v;if(k<2||v[k]==null||v[k-2]==null)return 0;return pct(v[k-2],v[k])/(E.sd*Math.SQRT2)}
 function react(k){
   const z=zAt(k),ph=E.ph.filter(p=>p.i<=k).pop(),since=ph?k-ph.i:99;
+  const low=E.v[k]!=null&&E.v[k]<FLOOR;
+  if(z>2.5)stressAt=k;
   if(z>6){if(!shockSeen){shockSeen=true;doAct('jump',true)}else doAct(since<=6?pick(['facepalm','phone']):pick(['phone','wipe','headshake']))}
   else if(z>2.5)doAct(pick(['headshake','wipe','tie','point']));
-  else if(z<-5)doAct(pick(['clap','fist']));
-  else if(z<-2.5)doAct(pick(['nod','fist','point']));
+  else if(z<-2.5&&low)doAct(pick(['tie','glance','headshake']));
+  else if(z<-2.5&&k-stressAt<=6&&doAct('relief'))stressAt=-99;
+  else if(z<-6){if(!joySeen){joySeen=true;doAct('cheer',true)}else doAct(pick(['dance','laugh','clap','cheer']))}
+  else if(z<-2.5)doAct(pick(['nod','thumbs','fist','wink','brag']));
   else if(since>=3&&since<=5&&Math.abs(z)<1)doAct('shrug');
+  else if(mood==='smug'&&Math.random()<.25)doAct(pick(['wink','brag','sip']));
   else if(Math.random()<.12)doAct(pick(['glance','point']));
 }
 function actTick(t){
@@ -423,7 +496,7 @@ function decodeAll(){
 function pickClip(text){
   if(!VOICE)return null;
   const words=(text||'').trim().split(/\s+/).filter(Boolean).length,want=Math.max(4,Math.min(14,Math.round(words*.9)));
-  let pool=VOICE.clips.filter(c=>c.mood===mood);if(!pool.length)pool=VOICE.clips.slice();
+  const vm=mood==='smug'?'calm':mood;let pool=VOICE.clips.filter(c=>c.mood===vm);if(!pool.length)pool=VOICE.clips.filter(c=>c.mood==='calm');
   pool.sort((a,b)=>Math.abs(a.n-want)-Math.abs(b.n-want));
   return pool[Math.random()<.7||pool.length<2?0:1];
 }
@@ -433,10 +506,15 @@ function plan(text){
   return {syl,dur:t+.1};
 }
 function speak(text){
-  if(cur){try{cur.stop()}catch(e){}cur=null}
   if(act&&!HEADONLY.has(act))stopAct();
-  const clip=pickClip(text)||plan(text),now=performance.now()/1000;
-  const sp={t0:now,syl:clip.syl,end:now+clip.dur+.1,clip};speech=sp;
+  voice(pickClip(text)||plan(text),true);
+}
+function laughClip(){if(!VOICE)return null;const l=VOICE.clips.filter(c=>c.mood==='laugh');return l.length?pick(l):null}
+function voice(clip,phrase){
+  if(!clip)return;
+  if(cur){try{cur.stop()}catch(e){}cur=null}
+  const now=performance.now()/1000;
+  const sp={t0:now,syl:clip.syl,end:now+clip.dur+.1,clip,phrase};speech=sp;
   if(!clip.file||!soundOn()||!ac())return;
   const start=()=>{const b=BUF[clip.file];if(!b||speech!==sp)return false;const s=AC.createBufferSource();s.buffer=b;s.connect(master);s.start();cur=s;sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1;return true};
   if(!start()){sp.t0=now+30;sp.end=now+30.5;const fallback=setTimeout(()=>{if(speech===sp&&sp.t0>now+1){sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1}},700);(decodeAll()||Promise.resolve()).then(()=>{if(start())clearTimeout(fallback)})}
@@ -444,24 +522,24 @@ function speak(text){
 function frame(now){
   let open=0;
   if(speech){if(now>=speech.end)speech=null;else{const t=now-speech.t0;for(const s of speech.syl)if(t>=s[0]&&t<=s[1]){open=Math.sin(Math.PI*Math.min(1,(t-s[0])/(s[1]-s[0])*1.1));break}}}
-  let d=open*(mood==='shock'?17:12);if(!speech&&mood==='shock')d=14;
+  let d=open*(mood==='shock'?17:12);if(!speech&&mood==='shock')d=14;if(!speech&&mood==='joy')d=8;
   jaw.style.transform='translateY('+d.toFixed(1)+'px)';
   lip.setAttribute('d',LIPS[mood]||'M160,186 L160,186');lip.style.opacity=d>2?0:1;
-  pres.classList.toggle('talk',!!speech);pres.classList.toggle('arm',!!speech);pres.classList.toggle('live',playing);
+  pres.classList.toggle('talk',!!(speech&&speech.phrase));pres.classList.toggle('arm',!!(speech&&speech.phrase));pres.classList.toggle('live',playing);
 }
 function updBtn(){pl.textContent=playing?'❚❚ Пауза':(play>=E?.last?'▶ Реплей':'▶ Дальше')}
 function tick(ts){
   const now=ts/1000;
   if(playing&&E){
     const dt=lastT?Math.min(.1,now-lastT):0;lastT=now;
-    if(!speech){
-      const prev=play;play=Math.min(E.last,play+dt*(E.N-1)/12);
+    if(!speech||!speech.phrase){
+      const near=E.ph.some(p=>play>=p.i-2&&play<=p.i+20),prev=play;play=Math.min(E.last,play+dt*(near?1.5:4));
       const j=E.ph.findIndex((p,k)=>!spoken.has(k)&&prev<=p.i&&play>=p.i);
       if(j>=0){play=E.ph[j].i;spoken.add(j);focus=j;bubble(j);setMood(moodAt(play));speak(E.ph[j].text_ru||E.ph[j].text)}
-      if(play>=E.last&&!speech){playing=false;updBtn()}
+      if(play>=E.last&&!(speech&&speech.phrase)){playing=false;updBtn()}
     }
     if(hov==null)setMood(moodAt(play));
-    const mn=Math.floor(play);if(mn!==lastMin){lastMin=mn;if(!speech)react(mn)}
+    const mn=Math.floor(play);if(mn!==lastMin){lastMin=mn;if(!(speech&&speech.phrase))react(mn)}
     draw();
   }else lastT=0;
   frame(now);actTick(ts);
@@ -490,7 +568,7 @@ async function load(first){
   sel.value=pick.id;if(first||pick.id!==cur||!playing)show(pick);
 }
 sel.addEventListener('change',()=>{picked=true;const e=EVS.find(v=>v.id===sel.value);if(e){try{history.replaceState(null,'','#'+encodeURIComponent(e.id))}catch(_){}show(e)}});
-pl.addEventListener('click',()=>{if(!E||E.last<0)return;if(playing){playing=false;updBtn();return}if(soundOn())ac();if(play>=E.last){play=0;spoken=new Set()}hov=null;playing=true;lastT=0;shockSeen=false;lastMin=Math.floor(play);doAct('wave',true);updBtn()});
+pl.addEventListener('click',()=>{if(!E||E.last<0)return;if(playing){playing=false;updBtn();return}if(soundOn())ac();if(play>=E.last){play=0;spoken=new Set()}hov=null;playing=true;lastT=0;shockSeen=false;joySeen=false;stressAt=-99;lastMin=Math.floor(play);doAct('wave',true);updBtn()});
 snd.addEventListener('click',()=>{const on=!soundOn();snd.setAttribute('aria-pressed',String(on));snd.textContent=on?'Звук':'Без звука';if(on)ac();else if(cur){try{cur.stop()}catch(e){}cur=null}});
 $('tv').addEventListener('click',()=>{if(!E||!E.ph.length)return;if(soundOn())ac();const p=E.ph[focus];speak(p.text_ru||p.text)});
 mf.addEventListener('pointermove',ev=>{if(!geo||!E)return;const r=ms.getBoundingClientRect();let i=Math.round((ev.clientX-r.left-geo.m.l)/geo.iw*(E.N-1));i=Math.max(0,Math.min(Math.floor(Math.min(play,E.last)),i));const was=hov;hov=E.v[i]==null?null:i;if(hov!=null&&!speech){const m0=mood;setMood(moodAt(hov));if(mood!==m0&&hov!==was&&Math.random()<.6)react(hov)}draw()});
