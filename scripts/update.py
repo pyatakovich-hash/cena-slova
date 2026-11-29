@@ -24,7 +24,9 @@ import re
 import statistics
 import struct
 import time
+import io
 import urllib.error
+import zipfile
 import urllib.parse
 import urllib.request
 
@@ -48,7 +50,7 @@ YAHOO_DAYS = 59                                       # у Yahoo 1-минутк�
 MAX_TEXT = 1000
 BUDGET = float(os.environ.get('RUN_BUDGET') or 840)    # секунд на запуск, потом сохраняем что есть
 T_START = time.time()
-fails = {'dukascopy': 0, 'yahoo': 0}                 # подряд идущие ошибки источника
+fails = {'dukascopy': 0, 'yahoo': 0, 'histdata': 0}                 # подряд идущие ошибки источника
 
 STRONG = re.compile(r"\b(oil|crude|brent|wti|opec\+?|gasoline|gas prices?|petroleum|barrels?|"
                     r"drill(?:ing)?|refiner(?:y|ies)|pipelines?|lng|natural gas|hormuz|tankers?)\b", re.I)
@@ -272,6 +274,65 @@ def duka_days(start, n, now):
     return [None if v is None else round(v, 3) for v in fill_small_gaps(vals)]
 
 
+DUKA_PAUSE = [0.0]   # после ошибки Dukascopy отдыхаем, а не бросаем его до конца запуска
+
+HD_PAGE = 'https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/bcousd/{y}/{m}'
+HD_GET = 'https://www.histdata.com/get.php'
+HD_EST = dt.timezone(dt.timedelta(hours=-5))   # HistData пишет время по EST без перехода на летнее
+HD_CACHE = {}
+
+
+def histdata_month(y, m):
+    """Месячный архив минуток BCO/USD (Brent CFD) с HistData: {конец минуты UTC: close}."""
+    if (y, m) in HD_CACHE:
+        return HD_CACHE[(y, m)]
+    page_url = HD_PAGE.format(y=y, m=m)
+    page = (get(page_url, timeout=30, tries=2) or b'').decode('utf-8', 'replace')
+    tk = re.search(r'id="tk"[^>]*value="([^"]+)"', page) or re.search(r'name="tk"[^>]*value="([^"]+)"', page)
+    if not tk:
+        HD_CACHE[(y, m)] = None
+        raise RuntimeError('histdata: на странице нет токена')
+    body = urllib.parse.urlencode({'tk': tk.group(1), 'date': str(y), 'datemonth': f'{y}{m:02d}', 'platform': 'ASCII',
+                                   'timeframe': 'M1', 'fxpair': 'BCOUSD'}).encode()
+    raw = get(HD_GET, timeout=90, tries=2, data=body,
+              headers={'Referer': page_url, 'Origin': 'https://www.histdata.com',
+                       'Content-Type': 'application/x-www-form-urlencoded'})
+    out = {}
+    with zipfile.ZipFile(io.BytesIO(raw or b'')) as z:
+        name = next(n for n in z.namelist() if n.lower().endswith('.csv'))
+        for line in z.read(name).decode('ascii', 'replace').splitlines():
+            parts = line.strip().split(';')
+            if len(parts) < 5:
+                continue
+            try:
+                t = dt.datetime.strptime(parts[0], '%Y%m%d %H%M%S').replace(tzinfo=HD_EST).astimezone(dt.timezone.utc)
+                out[t + MIN] = float(parts[4])
+            except ValueError:
+                continue
+    stats['histdata_months'] = stats.get('histdata_months', 0) + 1
+    HD_CACHE[(y, m)] = out
+    return out
+
+
+def histdata_window(start, n, now):
+    """Только для завершённых месяцев: текущий месяц HistData выкладывает с задержкой."""
+    end = start + n * MIN
+    if (end.year, end.month) >= (now.year, now.month):
+        return None
+    ticks = []
+    for y, m in sorted({(start.year, start.month), (end.year, end.month)}):
+        got = histdata_month(y, m)
+        if got is None:
+            return None
+        k = start
+        while k <= end:
+            if k in got:
+                ticks.append((k, got[k]))
+            k += MIN
+    vals = to_minutes(ticks, start, n)
+    return [None if v is None else round(v, 3) for v in fill_small_gaps(vals)]
+
+
 def to_minutes(ticks, start, n):
     """Цена на начало каждой минуты: последняя котировка не позже этого момента."""
     vals = [None] * n
@@ -385,9 +446,14 @@ def update_prices(ev, now):
     final = now - end >= DUKA_LAG
     vals, src, errored, duka_ok = None, None, False, False
 
+    def duka_fail(e, what):
+        fails['dukascopy'] += 1
+        DUKA_PAUSE[0] = time.time() + min(240, 15 * 2 ** min(fails['dukascopy'], 4))
+        note(f'{what} {ev["id"]}: {type(e).__name__}: {e}')
+
     def try_duka():
         nonlocal vals, src, errored, duka_ok
-        if fails['dukascopy'] >= 6:
+        if time.time() < DUKA_PAUSE[0]:
             errored = True
             return
         try:
@@ -397,12 +463,14 @@ def update_prices(ev, now):
                 duka_ok = True
                 if d and coverage(d) > (coverage(vals) if vals else 0):
                     vals, src = d, 'dukascopy'
-                if d is not None and (d == [] or coverage(d) > 0):
-                    return
+                return
         except Exception as e:
-            fails['dukascopy'] += 1
-            note(f'dukascopy-day {ev["id"]}: {type(e).__name__}: {e}')
-        try:
+            duka_fail(e, 'dukascopy-day')
+            errored = True
+            return
+        if now - end > 2 * dt.timedelta(days=1):
+            return
+        try:  # окно в текущих сутках: файлы тиков по часам
             d, pending = duka_window(start, n, now)
             fails['dukascopy'] = 0
             duka_ok = True
@@ -410,9 +478,25 @@ def update_prices(ev, now):
             if d and coverage(d) > (coverage(vals) if vals else 0):
                 vals, src = d, 'dukascopy'
         except Exception as e:
-            fails['dukascopy'] += 1
+            duka_fail(e, 'dukascopy')
             errored = True
-            note(f'dukascopy {ev["id"]}: {type(e).__name__}: {e}')
+
+    def try_hist():
+        nonlocal vals, src, errored, duka_ok
+        if fails['histdata'] >= 3:
+            return
+        try:
+            d = histdata_window(start, n, now)
+            if d is None:
+                return
+            fails['histdata'] = 0
+            duka_ok = True   # окно закрыто надёжным источником, перезапрашивать не нужно
+            if d and coverage(d) > (coverage(vals) if vals else 0):
+                vals, src = d, 'histdata'
+        except Exception as e:
+            fails['histdata'] += 1
+            errored = True
+            note(f'histdata {ev["id"]}: {type(e).__name__}: {e}')
 
     def try_yahoo():
         nonlocal vals, src, errored
@@ -431,6 +515,8 @@ def update_prices(ev, now):
 
     if final:
         try_duka()
+        if vals is None or coverage(vals) < 0.6:
+            try_hist()
         if (vals is None or coverage(vals) < 0.6) and recent:
             try_yahoo()
     elif recent:

@@ -529,7 +529,7 @@ const nf=(v,d=2)=>v.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFract
 const sg=(v,d=2)=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),d);
 const pct=(a,b)=>(b/a-1)*100;
 const cut=(s,n)=>s.length>n?s.slice(0,n).replace(/\s+\S*$/,'')+'…':s;
-const SRC={dukascopy:'Dukascopy, CFD на Brent',yahoo:'Yahoo Finance, фьючерс BZ=F',digitized:'оцифровано со скриншота Trading Economics'};
+const SRC={histdata:'HistData, CFD на Brent (BCO/USD)',dukascopy:'Dukascopy, CFD на Brent',yahoo:'Yahoo Finance, фьючерс BZ=F',digitized:'оцифровано со скриншота Trading Economics'};
 const DEMAND=102.45e6; // мировой спрос на нефть, баррелей в сутки: прогноз МЭА на 2026 год
 const HEAD={bored:'РЫНОК СПИТ: ЦЕНА НЕ МЕНЯЕТСЯ',calm:'РЫНОК ЖДЁТ',pleased:'НЕФТЬ ДЕШЕВЕЕТ, ПРЕЗИДЕНТ ДОВОЛЕН',joy:'ОБВАЛ ЦЕН! ПРЕЗИДЕНТ ТАНЦУЕТ',smug:'ПРЕЗИДЕНТ ПРИПИСЫВАЕТ УСПЕХ СЕБЕ',uneasy:'В СТУДИИ НАПРЯЖЕНИЕ',nervous:'НЕФТЬ ДОРОЖАЕТ, ПРЕЗИДЕНТ НЕРВНИЧАЕТ',shock:'СРОЧНО: СКАЧОК ЦЕН',angry:'РЫНОК НЕ ПОВЕРИЛ ПРЕЗИДЕНТУ'};
 const LIPS={bored:'M140,189 Q160,186 180,189',angry:'M128,188 L192,188',calm:'M128,184 Q160,194 192,184',pleased:'M122,182 Q160,206 198,182',uneasy:'M130,191 Q160,181 190,191',nervous:'M126,188 Q143,180 160,188 Q177,196 194,186',shock:'',joy:'',smug:'M130,187 Q152,193 168,186 Q180,180 194,177'};
