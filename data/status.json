@@ -1,0 +1,28 @@
+{
+ "run": "2026-11-29T14:22:51Z",
+ "seconds": 56,
+ "events": 151,
+ "states": {
+  "pending": 30,
+  "new": 121
+ },
+ "source_failures": {
+  "dukascopy": 3,
+  "yahoo": 3
+ },
+ "with_prices": 0,
+ "cnn": "ok: 38229 постов в архиве, 1240 по теме с 2026-02-28",
+ "dukascopy_files": 2,
+ "dukascopy_missing": 0,
+ "yahoo_calls": 6,
+ "translated": 0,
+ "updated": [],
+ "errors": [
+  "dukascopy manual-2026-04-01-address: HTTPError: HTTP Error 503: Service Unavailable",
+  "dukascopy ts-117687912933180934: HTTPError: HTTP Error 503: Service Unavailable",
+  "yahoo ts-117687912933180934: HTTPError: HTTP Error 429: Too Many Requests",
+  "dukascopy ts-117683175541431490: HTTPError: HTTP Error 503: Service Unavailable",
+  "yahoo ts-117683175541431490: HTTPError: HTTP Error 429: Too Many Requests",
+  "yahoo ts-117681161738909385: HTTPError: HTTP Error 429: Too Many Requests"
+ ]
+}
