@@ -44,7 +44,7 @@ PER_RUN = int(os.environ.get('PER_RUN') or 110)       # сколько собы�
 MAX_TRIES = 40                                        # потом событие считаем безнадёжным
 PRE, POST = 30, 90                                    # минуты до и после
 DUKA_LAG = dt.timedelta(hours=2)                      # через сколько после окна ждём файлы Dukascopy
-YAHOO_DAYS = 29                                       # минутки Yahoo есть примерно за 30 дней
+YAHOO_DAYS = 59                                       # у Yahoo 1-минутки за 30 дней, 2-минутки за 60
 MAX_TEXT = 1000
 BUDGET = float(os.environ.get('RUN_BUDGET') or 840)    # секунд на запуск, потом сохраняем что есть
 T_START = time.time()
@@ -383,10 +383,10 @@ def update_prices(ev, now):
     ia = int((anchor.replace(second=0, microsecond=0) - start) / MIN)
     recent = now - start < dt.timedelta(days=YAHOO_DAYS)
     final = now - end >= DUKA_LAG
-    vals, src, errored = None, None, False
+    vals, src, errored, duka_ok = None, None, False, False
 
     def try_duka():
-        nonlocal vals, src, errored
+        nonlocal vals, src, errored, duka_ok
         if fails['dukascopy'] >= 6:
             errored = True
             return
@@ -394,6 +394,7 @@ def update_prices(ev, now):
             d = duka_days(start, n, now)
             if d is not None:
                 fails['dukascopy'] = 0
+                duka_ok = True
                 if d and coverage(d) > (coverage(vals) if vals else 0):
                     vals, src = d, 'dukascopy'
                 if d is not None and (d == [] or coverage(d) > 0):
@@ -404,6 +405,7 @@ def update_prices(ev, now):
         try:
             d, pending = duka_window(start, n, now)
             fails['dukascopy'] = 0
+            duka_ok = True
             errored = errored or pending
             if d and coverage(d) > (coverage(vals) if vals else 0):
                 vals, src = d, 'dukascopy'
@@ -440,7 +442,7 @@ def update_prices(ev, now):
         stats['updated'].append(ev['id'])
     have = (ev.get('prices') or {}).get('values')
     near_anchor = bool(have) and coverage(have, ia, ia + 16) > 0
-    if final:
+    if final and duka_ok:
         ev['regap'] = 1
     if not final:
         ev['state'] = 'pending'
@@ -630,9 +632,10 @@ def main():
             e['state'] = 'pending'
     todo = [e for e in events if e.get('state') not in ('done', 'closed', 'failed')
             and parse(e['phrases'][0]['time']) <= now]
+    # сначала ручные выступления, потом посты без котировок (свежие первыми), в конце — перезапрос окон с дырами
     todo = [e for e in todo if e['id'] in manual_ids] + \
            sorted((e for e in todo if e['id'] not in manual_ids),
-                  key=lambda e: e['phrases'][0]['time'], reverse=True)
+                  key=lambda e: (bool(e.get('prices')), -parse(e['phrases'][0]['time']).timestamp()))
     stats['finished'] = 0
     for ev in todo[:PER_RUN]:
         if time.time() - T_START > BUDGET:
