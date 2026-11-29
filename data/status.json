@@ -1,6 +1,6 @@
 {
- "run": "2026-11-29T23:37:08Z",
- "seconds": 68,
+ "run": "2026-11-29T23:38:55Z",
+ "seconds": 35,
  "events": 401,
  "states": {
   "done": 269,
@@ -37,6 +37,6 @@
  "idle": 0,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-117470376164503349: URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  "dukascopy-day ts-117470376164503349: HTTPError: HTTP Error 503: Service Unavailable"
  ]
 }
