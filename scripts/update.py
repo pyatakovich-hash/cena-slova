@@ -183,7 +183,7 @@ def scale_factor(raw_mids):
 
 def duka_hour(h):
     time.sleep(0.8)  # Dukascopy отвечает 503, если спрашивать слишком часто
-    raw = get(DUKA_URL.format(y=h.year, m=h.month - 1, d=h.day, h=h.hour), timeout=25, tries=4, backoff=3)
+    raw = get(DUKA_URL.format(y=h.year, m=h.month - 1, d=h.day, h=h.hour), timeout=12, tries=3, backoff=2)
     if raw is None:
         stats['dukascopy_missing'] += 1
         return None
@@ -226,6 +226,8 @@ def duka_window(start, n, now):
     h = start.replace(minute=0, second=0, microsecond=0)
     ticks, pending = [], False
     while h < end:
+        if time.time() - T_START > BUDGET + 60:
+            raise TimeoutError('время запуска вышло')
         if h + HOUR > now:
             pending = True
             break
@@ -363,7 +365,7 @@ def tr_llm(text):
             {'role': 'system', 'content': 'Переведи пост политика на русский язык. Сохрани смысл, тон, капслок и '
                                           'восклицания, без комментариев и кавычек. Верни только перевод.'},
             {'role': 'user', 'content': text}]}).encode()
-    raw = get(base + '/chat/completions', timeout=60, tries=2, data=body,
+    raw = get(base + '/chat/completions', timeout=40, tries=2, data=body,
               headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
     return json.loads(raw)['choices'][0]['message']['content'].strip()
 
@@ -371,13 +373,13 @@ def tr_llm(text):
 def tr_google(text):
     url = ('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ru&dt=t&q='
            + urllib.parse.quote(text))
-    j = json.loads(get(url, timeout=25, tries=2))
+    j = json.loads(get(url, timeout=12, tries=2))
     return ''.join(seg[0] for seg in j[0] if seg and seg[0]).strip()
 
 
 def tr_mymemory(text):
     url = 'https://api.mymemory.translated.net/get?langpair=en%7Cru&q=' + urllib.parse.quote(text[:480])
-    j = json.loads(get(url, timeout=25, tries=2))
+    j = json.loads(get(url, timeout=12, tries=2))
     if int(j.get('responseStatus') or 0) != 200:
         raise RuntimeError(str(j.get('responseDetails'))[:120])
     return (j.get('responseData') or {}).get('translatedText', '').strip()

@@ -20,12 +20,15 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Библиотека для Yahoo
         run: pip install --quiet yfinance || true
 
       - name: Посты и котировки
         continue-on-error: true
+        timeout-minutes: 16
         run: python3 scripts/update.py
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
@@ -40,7 +43,7 @@ jobs:
           if git diff --cached --quiet; then echo "Данные не изменились"; exit 0; fi
           git commit -q -m "Данные: $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do
-            git pull --rebase -q origin main && git push origin HEAD:main && exit 0
+            git pull --rebase -X theirs -q origin main && git push origin HEAD:main && exit 0
             sleep 5
           done
           exit 1
