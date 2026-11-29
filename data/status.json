@@ -1,12 +1,12 @@
 {
- "run": "2026-11-29T23:18:19Z",
- "seconds": 27,
+ "run": "2026-11-29T23:19:31Z",
+ "seconds": 113,
  "events": 401,
  "states": {
-  "done": 242,
-  "closed": 13,
-  "pending": 109,
-  "new": 37
+  "done": 249,
+  "closed": 14,
+  "pending": 111,
+  "new": 27
  },
  "source_failures": {
   "dukascopy": 1,
@@ -14,37 +14,37 @@
   "histdata": 0
  },
  "translator_failures": {
-  "google": 0
+  "google": 1,
+  "mymemory": 1
  },
- "with_prices": 258,
- "cnn": "ok: 38232 постов в архиве, 449 по теме с 2026-02-28",
+ "with_prices": 264,
+ "cnn": "ok: 38234 постов в архиве, 449 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
- "yahoo_calls": 1,
- "translated": 8,
+ "yahoo_calls": 0,
+ "translated": 0,
  "updated": [
   "ts-117470376164503349",
   "ts-117369363664701946",
+  "ts-117363254598194638",
+  "ts-117362870737690439",
   "ts-117039604712486897",
   "ts-116404390855989138",
-  "ts-116376634773749603",
-  "ts-116372694697146221",
-  "ts-116372497116210545",
-  "ts-116369934305888462",
-  "ts-116368854361048135",
-  "ts-116368825638596650",
-  "ts-116367088879643074",
-  "ts-116367005523554168",
-  "ts-116366146721038653",
-  "ts-116363336033995961"
+  "ts-116336091138489301",
+  "ts-116332855637584819",
+  "ts-116329512466946656",
+  "ts-116323516183718262"
  ],
- "finished": 11,
+ "finished": 10,
+ "dukascopy_days": 5,
  "histdata_months": 7,
- "backlog": 146,
- "untranslated": 0,
+ "backlog": 138,
+ "untranslated": 8,
  "idle": 0,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-117470376164503349: HTTPError: HTTP Error 503: Service Unavailable"
+  "перевод google: HTTPError: HTTP Error 429: Too Many Requests",
+  "перевод mymemory: HTTPError: HTTP Error 429: Too Many Requests",
+  "dukascopy-day ts-117266146923128186: URLError: <urlopen error timed out>"
  ]
 }
