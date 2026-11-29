@@ -1,12 +1,12 @@
 {
- "run": "2026-11-29T22:39:10Z",
- "seconds": 599,
+ "run": "2026-11-29T22:49:48Z",
+ "seconds": 253,
  "events": 401,
  "states": {
   "done": 26,
   "closed": 8,
-  "pending": 101,
-  "new": 266
+  "pending": 110,
+  "new": 257
  },
  "source_failures": {
   "dukascopy": 6,
@@ -17,33 +17,22 @@
  },
  "with_prices": 29,
  "cnn": "ok: 38231 постов в архиве, 449 по теме с 2026-02-28",
- "dukascopy_files": 0,
+ "dukascopy_files": 2,
  "dukascopy_missing": 0,
  "yahoo_calls": 0,
- "translated": 120,
- "updated": [
-  "ts-117478842004893362",
-  "ts-117478508731391744",
-  "ts-117470597708924695",
-  "ts-117470443395506989",
-  "ts-117466809182909023",
-  "ts-117440248541514637",
-  "ts-117440207836405365",
-  "ts-117439109117320192",
-  "ts-117437330273528673"
- ],
- "dukascopy_days": 4,
+ "translated": 38,
+ "updated": [],
+ "finished": 0,
+ "dukascopy_days": 1,
+ "backlog": 367,
+ "untranslated": 0,
  "words": 26,
  "errors": [
   "dukascopy-day ts-117470376164503349: TimeoutError: The read operation timed out",
   "dukascopy ts-117470376164503349: TimeoutError: The read operation timed out",
-  "dukascopy-day ts-117463828588421761: HTTPError: HTTP Error 503: Service Unavailable",
+  "dukascopy-day ts-117463828588421761: TimeoutError: The read operation timed out",
   "dukascopy ts-117463828588421761: HTTPError: HTTP Error 503: Service Unavailable",
-  "dukascopy-day ts-117434446535757477: TimeoutError: The read operation timed out",
-  "dukascopy ts-117434446535757477: TimeoutError: The read operation timed out",
-  "dukascopy-day ts-117434416172660722: HTTPError: HTTP Error 503: Service Unavailable",
-  "dukascopy ts-117434416172660722: TimeoutError: The read operation timed out",
-  "dukascopy-day ts-117431307261297275: URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>",
-  "dukascopy ts-117431307261297275: URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  "dukascopy-day ts-117434446535757477: HTTPError: HTTP Error 503: Service Unavailable",
+  "dukascopy ts-117434446535757477: HTTPError: HTTP Error 503: Service Unavailable"
  ]
 }
