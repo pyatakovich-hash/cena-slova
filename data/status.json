@@ -1,6 +1,6 @@
 {
- "run": "2026-11-29T23:35:23Z",
- "seconds": 70,
+ "run": "2026-11-29T23:37:08Z",
+ "seconds": 68,
  "events": 401,
  "states": {
   "done": 269,
@@ -27,17 +27,16 @@
   "ts-117039604712486897",
   "ts-116404390855989138",
   "ts-116290846597255331",
-  "ts-116253388303392718",
-  "ts-116250236426568567"
+  "ts-117215105900362553",
+  "ts-117169795722157998"
  ],
- "finished": 5,
- "dukascopy_days": 1,
+ "finished": 3,
  "histdata_months": 8,
  "backlog": 117,
  "untranslated": 0,
  "idle": 0,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-117470376164503349: HTTPError: HTTP Error 503: Service Unavailable"
+  "dukascopy-day ts-117470376164503349: URLError: <urlopen error [Errno 104] Connection reset by peer>"
  ]
 }
