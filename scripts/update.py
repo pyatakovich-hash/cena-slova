@@ -44,6 +44,9 @@ PRE, POST = 30, 90                                    # минуты до и п�
 DUKA_LAG = dt.timedelta(hours=2)                      # через сколько после окна ждём файлы Dukascopy
 YAHOO_DAYS = 6.5                                      # глубина минуток у Yahoo
 MAX_TEXT = 1000
+BUDGET = float(os.environ.get('RUN_BUDGET') or 420)    # секунд на запуск, потом сохраняем что есть
+T_START = time.time()
+fails = {'dukascopy': 0, 'yahoo': 0}                 # подряд идущие ошибки источника
 
 STRONG = re.compile(r"\b(oil|crude|brent|wti|opec\+?|gasoline|gas prices?|petroleum|barrels?|"
                     r"drill(?:ing)?|refiner(?:y|ies)|pipelines?|lng|natural gas|hormuz|tankers?)\b", re.I)
@@ -95,13 +98,14 @@ def get(url, timeout=40, tries=3, data=None, headers=None):
             if e.code == 404:
                 return None
             last = e
-            if e.code in (403, 429, 500, 502, 503, 504):
-                time.sleep(2 * (k + 1))
+            if e.code in (429, 500, 502, 503, 504) and k < tries - 1:
+                time.sleep(1.5 * (k + 1))
                 continue
             raise
         except Exception as e:  # сеть, таймаут
             last = e
-            time.sleep(2 * (k + 1))
+            if k < tries - 1:
+                time.sleep(1.5 * (k + 1))
     raise last
 
 
@@ -177,7 +181,7 @@ def scale_factor(raw_mids):
 
 
 def duka_hour(h):
-    raw = get(DUKA_URL.format(y=h.year, m=h.month - 1, d=h.day, h=h.hour))
+    raw = get(DUKA_URL.format(y=h.year, m=h.month - 1, d=h.day, h=h.hour), timeout=25, tries=2)
     if raw is None:
         stats['dukascopy_missing'] += 1
         return None
@@ -278,18 +282,22 @@ def update_prices(ev, now):
     recent = now - start < dt.timedelta(days=YAHOO_DAYS)
     final = now - end >= DUKA_LAG
     vals, src, pending = None, None, True
-    if final or not recent:
+    if (final or not recent) and fails['dukascopy'] < 3:
         try:
             vals, pending = duka_window(start, n, now)
             src = 'dukascopy'
+            fails['dukascopy'] = 0
         except Exception as e:
+            fails['dukascopy'] += 1
             note(f'dukascopy {ev["id"]}: {type(e).__name__}: {e}')
-    if recent and (vals is None or coverage(vals) < 0.3):
+    if recent and (vals is None or coverage(vals) < 0.3) and fails['yahoo'] < 3:
         try:
             y = yahoo_window(start, n)
+            fails['yahoo'] = 0
             if y and coverage(y) > (coverage(vals) if vals else 0):
                 vals, src = y, 'yahoo'
         except Exception as e:
+            fails['yahoo'] += 1
             note(f'yahoo {ev["id"]}: {type(e).__name__}: {e}')
     ev['tries'] = ev.get('tries', 0) + 1
     if vals:
@@ -370,6 +378,9 @@ def main():
            sorted((e for e in todo if e['id'] not in manual_ids),
                   key=lambda e: e['phrases'][0]['time'], reverse=True)
     for ev in todo[:PER_RUN]:
+        if time.time() - T_START > BUDGET:
+            note('время запуска вышло, остальное в следующий раз')
+            break
         update_prices(ev, now)
 
     if os.environ.get('LLM_API_KEY'):
@@ -391,7 +402,8 @@ def main():
     counts = {}
     for e in events:
         counts[e.get('state', 'new')] = counts.get(e.get('state', 'new'), 0) + 1
-    status = {'run': iso(now), 'events': len(events), 'states': counts,
+    status = {'run': iso(now), 'seconds': round(time.time() - T_START), 'events': len(events), 'states': counts,
+              'source_failures': fails,
               'with_prices': sum(1 for e in events if e.get('prices')), **stats,
               'errors': errors[-30:]}
     with open(os.path.join(DATA, 'status.json'), 'w', encoding='utf-8') as f:
