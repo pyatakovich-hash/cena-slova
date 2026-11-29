@@ -38,7 +38,7 @@ UA = ('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/124.0 Safari/537.36')
 
 SINCE = os.environ.get('SINCE') or '2026-02-28'      # начало войны с Ираном
-MAX_POSTS = int(os.environ.get('MAX_POSTS') or 150)   # сколько последних постов держать
+MAX_POSTS = int(os.environ.get('MAX_POSTS') or 400)   # сколько последних постов держать
 PER_RUN = int(os.environ.get('PER_RUN') or 110)       # сколько событий обновлять за запуск
 MAX_TRIES = 40                                        # потом событие считаем безнадёжным
 PRE, POST = 30, 90                                    # минуты до и после
@@ -52,6 +52,10 @@ fails = {'dukascopy': 0, 'yahoo': 0}                 # подряд идущие
 STRONG = re.compile(r"\b(oil|crude|brent|wti|opec\+?|gasoline|gas prices?|petroleum|barrels?|"
                     r"drill(?:ing)?|refiner(?:y|ies)|pipelines?|lng|natural gas|hormuz|tankers?)\b", re.I)
 GEO = re.compile(r"\b(iran(?:ian)?s?|tehran|khamenei|saudi|venezuela|strait|sanctions?|ceasefire|energy)\b", re.I)
+# предвыборные «Complete and Total Endorsement»: шаблон упоминает energy и drill, но к нефти отношения не имеет
+NOISE = re.compile(r"\b(endors(?:e|es|ed|ing|ement|ements)|vote early|early voting|absentee ballot|get out and vote|"
+                   r"congressional district|complete and total (?:endorsement|support)|reckless, radical|mutilization|"
+                   r"is running for|under siege second amendment)\b", re.I)
 TAG = re.compile(r'<[^>]+>')
 
 MIN = dt.timedelta(minutes=1)
@@ -127,6 +131,8 @@ def clean(s):
 
 
 def relevant(text):
+    if NOISE.search(text):
+        return False
     return bool(STRONG.search(text)) or (len(text) >= 40 and bool(GEO.search(text)))
 
 
@@ -181,7 +187,19 @@ def scale_factor(raw_mids):
     return 1000
 
 
+DUKA_CACHE = {}
+
+
 def duka_hour(h):
+    if h in DUKA_CACHE:
+        return DUKA_CACHE[h]
+    out = _duka_hour(h)
+    if out is not None:
+        DUKA_CACHE[h] = out
+    return out
+
+
+def _duka_hour(h):
     time.sleep(0.8)  # Dukascopy отвечает 503, если спрашивать слишком часто
     raw = get(DUKA_URL.format(y=h.year, m=h.month - 1, d=h.day, h=h.hour), timeout=12, tries=3, backoff=2)
     if raw is None:
@@ -303,23 +321,19 @@ def coverage(vals, a=0, b=None):
 
 
 def update_prices(ev, now):
-    """Свежие и недавние события (до 29 дней) берём у Yahoo, старые и запасной вариант — Dukascopy."""
+    """Завершённые окна берём у Dukascopy (котировки идут каждую секунду, без дыр),
+    свежие и запасной вариант — Yahoo (фьючерс BZ=F торгуется реже, в тихие минуты сделок нет)."""
     start, n, end, anchor = window_of(ev)
     ia = int((anchor.replace(second=0, microsecond=0) - start) / MIN)
     recent = now - start < dt.timedelta(days=YAHOO_DAYS)
     final = now - end >= DUKA_LAG
     vals, src, errored = None, None, False
-    if recent and fails['yahoo'] < 4:
-        try:
-            y = yahoo_window(start, n)
-            fails['yahoo'] = 0
-            if y and coverage(y) > 0:
-                vals, src = y, 'yahoo'
-        except Exception as e:
-            fails['yahoo'] += 1
+
+    def try_duka():
+        nonlocal vals, src, errored
+        if fails['dukascopy'] >= 5:
             errored = True
-            note(f'yahoo {ev["id"]}: {type(e).__name__}: {e}')
-    if (vals is None or coverage(vals) < 0.3) and (final or not recent) and fails['dukascopy'] < 5:
+            return
         try:
             d, pending = duka_window(start, n, now)
             fails['dukascopy'] = 0
@@ -330,11 +344,37 @@ def update_prices(ev, now):
             fails['dukascopy'] += 1
             errored = True
             note(f'dukascopy {ev["id"]}: {type(e).__name__}: {e}')
+
+    def try_yahoo():
+        nonlocal vals, src, errored
+        if fails['yahoo'] >= 4:
+            errored = True
+            return
+        try:
+            y = yahoo_window(start, n)
+            fails['yahoo'] = 0
+            if y and coverage(y) > (coverage(vals) if vals else 0):
+                vals, src = y, 'yahoo'
+        except Exception as e:
+            fails['yahoo'] += 1
+            errored = True
+            note(f'yahoo {ev["id"]}: {type(e).__name__}: {e}')
+
+    if final:
+        try_duka()
+        if (vals is None or coverage(vals) < 0.6) and recent:
+            try_yahoo()
+    elif recent:
+        try_yahoo()
     ev['tries'] = ev.get('tries', 0) + 1
-    if vals:
+    old = (ev.get('prices') or {}).get('values')
+    if vals and (not old or coverage(vals) >= coverage(old)):
         ev['prices'] = {'source': src, 'start': iso(start), 'step': 60, 'values': vals}
         stats['updated'].append(ev['id'])
-    near_anchor = bool(vals) and coverage(vals, ia, ia + 16) > 0
+    have = (ev.get('prices') or {}).get('values')
+    near_anchor = bool(have) and coverage(have, ia, ia + 16) > 0
+    if final:
+        ev['regap'] = 1
     if not final:
         ev['state'] = 'pending'
     elif near_anchor:
@@ -413,13 +453,68 @@ def translate(text):
 
 # ---------- главное ----------
 
+STOP = set('''a about above after again against all also am an and any are as at be because been before being below
+between both but by can could did do does doing down during each even ever every few for from further get gets got had
+has have having he her here hers him his how i if in into is it its just like made make many may me more most much must
+my never new no nor not now of off on once one only or other our ours out over own per put really said same say says she
+should so some such than that the their theirs them then there these they this those through to too under until up upon
+us very via was way we well were what when where which while who whom why will with would yet you your
+don't won't can't it's that's we're we've they're i'm i've let's there's
+donald trump president j djt realdonaldtrump truth social www https http com html amp rt
+thank thanks today tonight day days week time year years big great very much lot lots all ever really'''.split())
+WORDS_MIN = 4       # слово должно встречаться хотя бы в стольких постах
+WORDS_MAX = 160     # сколько слов держать в словаре
+
+
+def tokens(text):
+    out = set()
+    for w in re.findall(r"[A-Za-z][A-Za-z'’-]*[A-Za-z]", text or ''):
+        w = w.lower().replace('’', "'")
+        if w.endswith("'s"):
+            w = w[:-2]
+        if len(w) < 3 or w in STOP or w.startswith('http'):
+            continue
+        out.add(w)
+    return out
+
+
+def update_words(posts):
+    """Словарь для вкладки «Словарь рынка»: частые слова постов и их перевод (перевод кешируем)."""
+    path = os.path.join(DATA, 'words.json')
+    old = load_json(path, {})
+    ru = old.get('ru') or {}
+    df = {}
+    for e in posts:
+        if not e.get('prices'):
+            continue
+        for w in tokens(e['phrases'][0].get('text')):
+            df[w] = df.get(w, 0) + 1
+    top = [w for w, c in sorted(df.items(), key=lambda kv: (-kv[1], kv[0])) if c >= WORDS_MIN][:WORDS_MAX]
+    done = 0
+    for w in top:
+        if w in ru or done >= 60 or time.time() - T_START > BUDGET + 120:
+            continue
+        try:
+            t = tr_google(w)
+        except Exception:
+            t = None
+        if t:
+            ru[w] = t.strip().lower()
+            done += 1
+    out = {'updated': iso(now_utc()), 'stop': sorted(STOP), 'min': WORDS_MIN, 'words': top, 'ru': ru}
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    stats['words'] = len(top)
+
+
 def main():
     now = now_utc()
     os.makedirs(DATA, exist_ok=True)
     path = os.path.join(DATA, 'events.json')
     state = load_json(path, {'events': []})
     known = {e['id']: e for e in state.get('events', [])
-             if not (e.get('type') == 'post' and re.match(r'RT\b', e['phrases'][0].get('text', '')))}
+             if not (e.get('type') == 'post' and (re.match(r'RT\b', e['phrases'][0].get('text', ''))
+                                                  or not relevant(e['phrases'][0].get('text', ''))))}
 
     manual = load_json(os.path.join(DATA, 'manual.json'), {'events': []}).get('events', [])
     for m in manual:
@@ -461,6 +556,11 @@ def main():
         ph['text_ru'], ph['tr'] = ru, how
         stats['translated'] += 1
 
+    for e in events:  # окна Yahoo с дырами один раз перезапрашиваем у Dukascopy
+        pr = e.get('prices') or {}
+        if e.get('state') == 'done' and pr.get('source') == 'yahoo' and not e.get('regap') \
+                and coverage(pr.get('values') or []) < 0.9:
+            e['state'] = 'pending'
     todo = [e for e in events if e.get('state') not in ('done', 'closed', 'failed')
             and parse(e['phrases'][0]['time']) <= now]
     todo = [e for e in todo if e['id'] in manual_ids] + \
@@ -473,6 +573,10 @@ def main():
         update_prices(ev, now)
 
     events.sort(key=lambda e: e['phrases'][0]['time'], reverse=True)
+    try:
+        update_words(posts)
+    except Exception as e:
+        note(f'words: {type(e).__name__}: {e}')
     out = {'updated': iso(now), 'events': events}
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))

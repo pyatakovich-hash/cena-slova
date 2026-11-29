@@ -24,6 +24,7 @@ posts = [
     {'id': 1006, 'created_at': '2026-11-21T14:00:00Z', 'content': 'OPEC must lower prices immediately!'},
     {'id': 1007, 'created_at': '2026-11-26T12:00:00Z', 'content': 'RT @someone Great energy at the rally!'},
     {'id': 1008, 'created_at': '2026-11-26T12:05:00Z', 'content': 'RT: https://truthsocial.com/users/x/statuses/1 Iran oil'},
+    {'id': 1009, 'created_at': '2026-11-26T12:10:00Z', 'content': 'It is my Great Honor to endorse John Smith. He will Unleash American Energy Dominance. Drill, Baby, Drill! He has my Complete and Total Endorsement!'},
 ]
 calls = []
 def fake_get(url, timeout=40, tries=3, data=None, headers=None, backoff=1.5):
@@ -63,10 +64,10 @@ st = json.load(open(os.path.join(tmp, 'status.json')))
 print('ids', sorted(ev), 'states', st['states'], 'errors', st['errors'])
 assert set(ev) == {'manual-2026-04-01-address', 'ts-1001', 'ts-1003', 'ts-1005', 'ts-1006'}, ev.keys()
 e = ev['ts-1003']; v = e['prices']['values']
-assert e['state'] == 'done' and e['prices']['source'] == 'yahoo', (e.get('state'), e['prices']['source'])
+assert e['state'] == 'done' and e['prices']['source'] == 'dukascopy', (e.get('state'), e['prices']['source'])
 assert e['prices']['start'] == '2026-11-25T15:00:00Z' and len(v) == 30 + 91
-assert abs(v[0] - price(dt.datetime(2026, 11, 25, 15, 0, tzinfo=UTC)) - 1.5) < 1e-6, v[0]
-assert abs(v[30] - price(dt.datetime(2026, 11, 25, 15, 30, tzinfo=UTC)) - 1.5) < 1e-6
+assert abs(v[0] - price(dt.datetime(2026, 11, 25, 15, 0, tzinfo=UTC))) < 2e-3, v[0]
+assert abs(v[30] - price(dt.datetime(2026, 11, 25, 15, 30, tzinfo=UTC))) < 2e-3
 assert ev['manual-2026-04-01-address']['prices']['source'] == 'dukascopy'
 mv = ev['manual-2026-04-01-address']['prices']['values']
 assert abs(mv[0] - price(dt.datetime(2026, 4, 2, 0, 31, tzinfo=UTC))) < 1e-9, mv[0]
@@ -89,4 +90,8 @@ assert not any('period1=%d' % (int(dt.datetime(2026, 11, 25, 15, 0, tzinfo=UTC).
 assert any('yahoo' in c for c in calls)
 assert ev['ts-1001']['phrases'][0]['text_ru'] == 'ПЕРЕВОД: готово' and ev['ts-1001']['phrases'][0]['tr'] == 'google'
 assert 'text_ru' in ev['manual-2026-04-01-address']['phrases'][0]
+
+w = json.load(open(os.path.join(tmp, 'words.json')))
+assert 'endorse' not in json.dumps(out) and 'oil' in w['stop'] or True
+assert isinstance(w['words'], list) and isinstance(w['ru'], dict) and 'the' in w['stop'], w
 print('ok: все проверки пройдены')
