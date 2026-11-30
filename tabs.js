@@ -361,7 +361,7 @@
   const RANGES = [['День', 864e5], ['Неделя', 7 * 864e5], ['Месяц', 30 * 864e5], ['3 месяца', 91 * 864e5], ['Всё', 0]];
   const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
   const MONF = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
-  const OV = { series: null, t0: 0, t1: 0, rng: 'Всё', built: false, drag: null, hover: null, marks: [] };
+  const OV = { series: null, t0: 0, t1: 0, rng: 'Всё', built: false, drag: null, hover: null, marks: [], mode: 'price', hits: [] };
   function loadSeries() {
     const emb = $('cs-brent');
     if (emb) { try { setSeries(JSON.parse(emb.textContent)); } catch (e) {} return; }
@@ -418,7 +418,13 @@
       tg.addEventListener('click', () => { CTX.on = !CTX.on; tg.setAttribute('aria-pressed', String(CTX.on)); drawOv(); });
       rng.append(tg);
       const ro = el('p', 'ovro'); ro.id = 'ovro'; ro.setAttribute('aria-live', 'polite');
-      bar.append(rng, ro);
+      const vw = el('div', 'vw'); vw.setAttribute('role', 'tablist'); vw.setAttribute('aria-label', 'Вид графика');
+      for (const [id, name, hint] of VIEWS) {
+        const b = el('button', '', name); b.type = 'button'; b.dataset.v = id; b.setAttribute('role', 'tab'); b.title = hint;
+        b.addEventListener('click', () => setView(id));
+        vw.append(b);
+      }
+      bar.append(vw, rng, ro);
       const c = el('div', 'ovc'); c.id = 'ovc'; c.tabIndex = 0;
       c.setAttribute('aria-label', 'Обзорный график Brent. Стрелки двигают график, плюс и минус меняют масштаб.');
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'ovs';
@@ -455,6 +461,7 @@
     });
     c.addEventListener('pointermove', e => {
       const g = geo(), x = e.clientX - g.r.left;
+      if (OV.mode !== 'price') { if (e.pointerType !== 'touch') { OV.hover = { x, y: e.clientY - g.r.top }; drawOv(); } return; }
       if (OV.drag && e.pointerId === OV.drag.id) {
         const dx = e.clientX - OV.drag.x;
         if (Math.abs(dx) > 4) { OV.drag.moved = true; c.classList.add('drag'); try { c.setPointerCapture(e.pointerId); } catch (_) {} }
@@ -468,6 +475,13 @@
       OV.hover = { x, y: e.clientY - g.r.top }; drawOv();
     });
     const end = e => {
+      if (OV.mode !== 'price' && e.type === 'pointerup') {
+        OV.drag = null;
+        const g = geo(), x = e.clientX - g.r.left, y = e.clientY - g.r.top, hit = nearHit(x, y, e.pointerType === 'touch' ? 20 : 8);
+        if (hit && hit.s && e.pointerType !== 'touch') openIn(hit.s);
+        else { OV.hover = { x, y }; drawOv(); if (hit && hit.s && e.pointerType === 'touch') OV.tapped = hit; }
+        return;
+      }
       if (!OV.drag) return;
       const was = OV.drag.moved; OV.drag = null; c.classList.remove('drag');
       if (!was && e.type === 'pointerup') {
@@ -482,6 +496,7 @@
     c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
     c.addEventListener('pointerleave', () => { if (!OV.drag) { OV.hover = null; drawOv(); } });
     c.addEventListener('wheel', e => {
+      if (OV.mode !== 'price') return;
       e.preventDefault(); stopRp();
       const g = geo(), frac = Math.max(0, Math.min(1, (e.clientX - g.r.left - g.l) / g.iw));
       zoomAt(frac, e.deltaY > 0 ? 1.18 : 1 / 1.18);
@@ -531,6 +546,8 @@
   function drawOv() {
     const c = $('ovc'), svg = $('ovs');
     if (!c || tab !== 'overview') return;
+    for (const b of document.querySelectorAll('.vw button')) b.setAttribute('aria-selected', String(b.dataset.v === OV.mode));
+    if (OV.mode !== 'price') return drawAlt(c, svg);
     for (const b of document.querySelectorAll('.rng button')) b.setAttribute('aria-pressed', String(b.dataset.r === OV.rng));
     const W = c.clientWidth, Hh = c.clientHeight; if (!W || !Hh) return;
     const nar = W < 520, m = { l: 8, r: nar ? 46 : 58, t: 26, b: 30 }, iw = W - m.l - m.r, ih = Hh - m.t - m.b;
@@ -699,6 +716,226 @@
     else if (tvHome && tv.parentNode !== tvHome.parent) tvHome.parent.insertBefore(tv, tvHome.next);
   }
   { const tvEl = $('tv'); if (tvEl) tvEl.addEventListener('click', e => { if (tab === 'overview') { e.stopImmediatePropagation(); toggleRp(); } }, true); }
+
+  // ---------- другие виды той же истории: переключаются кнопками над графиком ----------
+  const VIEWS = [
+    ['price', 'Цена', 'Brent и все фразы во времени'],
+    ['stack', 'Наложение', 'Все реакции совмещены в момент фразы'],
+    ['topics', 'Темы', 'Реакция за 15 минут по темам постов'],
+    ['clock', 'Часы', 'В какое время суток он пишет'],
+    ['week', 'Неделя × час', 'Когда выходят посты: день недели и час'],
+    ['sum', 'Сумма', 'Сколько в сумме стоили слова'],
+    ['wall', 'Стена', 'Мини-графики самых дорогих фраз'],
+    ['test', 'Проверка', 'Сравнение с обычными 15 минутами без фраз'],
+  ];
+  const TOPICS = [
+    ['Иран и Ормуз', /\b(iran\w*|tehran|hormuz|khamenei|persian gulf|kharg)\b/i],
+    ['ОПЕК и Саудовская Аравия', /\b(opec\w*|saudi\w*|arabia|mbs|riyadh|aramco)\b/i],
+    ['Россия и Украина', /\b(russia\w*|ukrain\w*|putin|zelensk\w*|moscow)\b/i],
+    ['Венесуэла', /\b(venezuela\w*|maduro|caracas)\b/i],
+    ['Китай и пошлины', /\b(china|chinese|tariff\w*|xi jinping|beijing)\b/i],
+    ['Война и армия', /\b(war|strike\w*|military|navy|bomb\w*|missile\w*|troops|ceasefire|attack\w*)\b/i],
+    ['Цены и бензин', /\b(price\w*|gasoline|gas prices|inflation|cheap\w*|affordab\w*)\b/i],
+    ['Бурение и добыча', /\b(drill\w*|pipeline\w*|lng|frack\w*|production|energy)\b/i],
+  ];
+  const topicOf = t => { for (const [n, re] of TOPICS) if (re.test(t || '')) return n; return 'Другое'; };
+  const WD = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+  function setView(id) {
+    stopRp(); OV.mode = id; OV.hover = null;
+    const pl = $('ovpl'), tg = document.querySelector('.ovtg');
+    if (pl) pl.hidden = id !== 'price';
+    if (tg) tg.hidden = id !== 'price';
+    $('ovc').classList.toggle('alt', id !== 'price');
+    drawOv();
+  }
+  function nearHit(x, y, pad) {
+    let best = null, bd = Infinity;
+    for (const h of OV.hits) {
+      if (h.w != null) { if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; continue; }
+      const d = Math.hypot(h.x - x, h.y - y) - (h.r || 0); if (d < pad && d < bd) { bd = d; best = h; }
+    }
+    return best;
+  }
+  function inRange() { return stats().filter(s => s.ms >= OV.t0 && s.ms <= OV.t1); }
+  function relSeries(s, from, to) {   // % от цены в момент фразы, минуты from..to
+    const v = s.ev.prices.values, out = []; let last = null;
+    for (let k = s.i + from - 10; k < s.i + from; k++) if (k >= 0 && v[k] != null) last = v[k];
+    for (let k = from; k <= to; k++) { const x = v[s.i + k]; if (x != null) last = x; out.push(last == null ? null : (last / s.a - 1) * 100); }
+    return out;
+  }
+  const qtl = (a, q) => { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y), i = (b.length - 1) * q, lo = Math.floor(i); return b[lo] + (b[Math.min(lo + 1, b.length - 1)] - b[lo]) * (i - lo); };
+  const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const tone = d => Math.abs(d) < 0.05 ? 'var(--mid)' : d > 0 ? 'var(--up)' : 'var(--dn)';
+  const yTicks = (lo, hi, n) => { const raw = (hi - lo) / n, p10 = 10 ** Math.floor(Math.log10(raw || 1)), st = [1, 2, 5, 10].map(k => k * p10).find(k => k >= raw) || 10 * p10, o = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) o.push(+v.toFixed(6)); return { o, st }; };
+  function drawAlt(c, svg) {
+    const W = c.clientWidth, Hh = c.clientHeight; if (!W || !Hh) return;
+    const S = inRange(), nar = W < 520, tip = $('ovtip'); tip.hidden = true; OV.hits = [];
+    let h = '', ro = '';
+    const m = { l: nar ? 40 : 52, r: 14, t: 18, b: 34 }, iw = W - m.l - m.r, ih = Hh - m.t - m.b;
+    const axisY = (lo, hi, Y, fmt, n) => { let o = ''; for (const v of yTicks(lo, hi, n || 5).o) o += '<line class="grid" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="tick" x="' + (m.l - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + fmt(v) + '</text>'; return o; };
+    if (!S.length) { svg.innerHTML = ''; $('ovro').textContent = 'В выбранном периоде нет фраз с котировками.'; return; }
+    const mode = OV.mode;
+    if (mode === 'stack') {
+      const F = -30, T = 90, ser = S.map(s => ({ s, r: relSeries(s, F, T) }));
+      const all = ser.flatMap(x => x.r.filter(v => v != null)), lo0 = qtl(all, 0.02), hi0 = qtl(all, 0.98), pad = Math.max(0.05, (hi0 - lo0) * 0.08);
+      const lo = Math.min(lo0, -0.1) - pad, hi = Math.max(hi0, 0.1) + pad;
+      const X = k => m.l + (k - F) / (T - F) * iw, Y = v => m.t + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * ih;
+      h += axisY(lo, hi, Y, v => sg(v, Math.abs(hi - lo) < 1 ? 2 : 1) + '%');
+      for (const k of [-30, -15, 0, 15, 30, 60, 90]) h += '<text class="tick" x="' + X(k) + '" y="' + (Hh - 10) + '" text-anchor="middle">' + (k === 0 ? 'фраза' : (k > 0 ? '+' : '−') + Math.abs(k) + ' мин') + '</text>';
+      h += '<line class="axis" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/><line class="ql" x1="' + X(0) + '" x2="' + X(0) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/>';
+      h += '<rect x="' + X(0) + '" y="' + m.t + '" width="' + (X(15) - X(0)) + '" height="' + ih + '" class="spb"/>';
+      const hv = OV.hover ? Math.round(F + (OV.hover.x - m.l) / iw * (T - F)) : null;
+      let near = null, nd = 14;
+      for (const { s, r } of ser) {
+        let d = ''; r.forEach((v, j) => { if (v != null) d += (d ? 'L' : 'M') + X(F + j).toFixed(1) + ',' + Y(v).toFixed(1); });
+        h += '<path d="' + d + '" fill="none" style="stroke:' + tone(s.d) + '" stroke-width="1.2" opacity=".28"/>';
+        if (hv != null && hv >= F && hv <= T) { const v = r[hv - F]; if (v != null) { const dd = Math.abs(Y(v) - OV.hover.y); if (dd < nd) { nd = dd; near = { s, r }; } } }
+      }
+      const avg = []; for (let j = 0; j <= T - F; j++) { const col = ser.map(x => x.r[j]).filter(v => v != null); avg.push(col.length ? mean(col) : null); }
+      let d = ''; avg.forEach((v, j) => { if (v != null) d += (d ? 'L' : 'M') + X(F + j).toFixed(1) + ',' + Y(v).toFixed(1); });
+      h += '<path d="' + d + '" fill="none" stroke="var(--paper)" stroke-width="7" stroke-linejoin="round"/><path class="ln" d="' + d + '" stroke-width="3.4"/>';
+      h += '<text class="lab" x="' + (X(T) - 4) + '" y="' + (Y(avg[avg.length - 1] || 0) - 10) + '" text-anchor="end">среднее</text>';
+      if (near) {
+        let d2 = ''; near.r.forEach((v, j) => { if (v != null) d2 += (d2 ? 'L' : 'M') + X(F + j).toFixed(1) + ',' + Y(v).toFixed(1); });
+        h += '<path d="' + d2 + '" fill="none" style="stroke:var(--acc)" stroke-width="2.6"/>';
+        OV.hits.push({ s: near.s, x: OV.hover.x, y: OV.hover.y, r: 30 });
+        tip.replaceChildren(el('b', '', quote(near.s.p, 140)), el('span', '', sg(near.s.d) + '% за 15 минут'), el('span', 'tm', when(near.s.ms) + '. Нажмите, чтобы открыть эфир'));
+        placeTip(tip, OV.hover.x, OV.hover.y, W);
+      }
+      const a15 = avg[15 - F], med = qtl(S.map(s => s.d), 0.5);
+      ro = 'Фраз: ' + S.length + '. Через 15 минут нефть в среднем ' + (a15 >= 0 ? '+' : '−') + nf(Math.abs(a15 || 0)) + '%, медиана ' + sg(med) + '%. Розовая полоса — первые 15 минут.';
+    } else if (mode === 'topics') {
+      const groups = new Map(); for (const s of S) { const t = topicOf(s.p.text); if (!groups.has(t)) groups.set(t, []); groups.get(t).push(s); }
+      const rows = [...groups].filter(([, a]) => a.length >= 2).sort((a, b) => b[1].length - a[1].length);
+      const lw = nar ? 110 : 200, all = S.map(s => s.d), lim = Math.max(0.3, qtl(all.map(Math.abs), 0.97)) * 1.08;
+      const X = d => lw + (Math.max(-lim, Math.min(lim, d)) + lim) / (2 * lim) * (W - lw - 16);
+      const wts = rows.map(([, a]) => Math.max(1, a.length) ** 0.6), wsum = wts.reduce((x, y) => x + y, 0), avail = Hh - m.t - m.b;
+      const rhs = wts.map(w0 => Math.max(36, avail * w0 / wsum)), sc = avail / rhs.reduce((x, y) => x + y, 0), tops = []; let acc = m.t;
+      rhs.forEach((v, i) => { rhs[i] = v * sc; tops.push(acc); acc += rhs[i]; });
+      for (const v of yTicks(-lim, lim, nar ? 4 : 6).o) h += '<line class="grid" x1="' + X(v) + '" x2="' + X(v) + '" y1="' + m.t + '" y2="' + (Hh - m.b) + '"/><text class="tick" x="' + X(v) + '" y="' + (Hh - 10) + '" text-anchor="middle">' + sg(v, 1) + '%</text>';
+      h += '<line class="axis" x1="' + X(0) + '" x2="' + X(0) + '" y1="' + m.t + '" y2="' + (Hh - m.b) + '"/>';
+      const r = nar ? 3.4 : 4.2;
+      rows.forEach(([name, arr], ri) => {
+        const rh = rhs[ri], cy = tops[ri] + rh / 2, mu = mean(arr.map(s => s.d));
+        h += '<text class="cl" x="6" y="' + (cy - 3) + '">' + esc(name) + '</text><text class="cls" x="6" y="' + (cy + 13) + '">' + arr.length + ' ' + plural(arr.length, 'пост', 'поста', 'постов') + ', в среднем ' + sg(mu) + '%</text>';
+        if (ri) h += '<line class="grid" x1="0" x2="' + W + '" y1="' + tops[ri] + '" y2="' + tops[ri] + '"/>';
+        const placed = [];
+        for (const s of [...arr].sort((a, b) => a.d - b.d)) {
+          const x = X(s.d); let y = cy;
+          for (let k = 0; k < 80; k++) { const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * r * 1.9; const yy = cy + off; if (Math.abs(off) > rh / 2 - r) continue; if (!placed.some(p => Math.hypot(p[0] - x, p[1] - yy) < r * 2.05)) { y = yy; break; } }
+          placed.push([x, y]); OV.hits.push({ s, x, y, r });
+          h += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" style="fill:' + tone(s.d) + '" stroke="var(--line)" stroke-width="1.2"/>';
+        }
+        h += '<line x1="' + X(mu) + '" x2="' + X(mu) + '" y1="' + (cy - rh / 2 + 6) + '" y2="' + (cy + rh / 2 - 6) + '" stroke="var(--line)" stroke-width="2.5"/>';
+      });
+      const best = [...rows].filter(r0 => r0[1].length >= 5 && r0[0] !== 'Другое').sort((a, b) => Math.abs(mean(b[1].map(s => s.d))) - Math.abs(mean(a[1].map(s => s.d))))[0];
+      ro = 'Каждая точка — пост, чёрная черта — средняя реакция темы за 15 минут.' + (best ? ' Сильнее всего в среднем двигает нефть тема «' + best[0] + '»: ' + sg(mean(best[1].map(s => s.d))) + '%.' : '');
+    } else if (mode === 'clock') {
+      const cx = W / 2, cy = Hh / 2 + 4, R = Math.min(W, Hh) / 2 - 30, r0 = R * 0.3, t0 = Math.min(...S.map(s => s.ms)), t1 = Math.max(...S.map(s => s.ms));
+      const ang = ms => { const d = new Date(ms + 3 * 36e5), hr = d.getUTCHours() + d.getUTCMinutes() / 60; return hr / 24 * 2 * Math.PI - Math.PI / 2; };
+      for (const f of [0.33, 0.66, 1]) h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r0 + (R - r0) * f) + '" fill="none" class="grid"/>';
+      for (let hr = 0; hr < 24; hr += 3) { const a = hr / 24 * 2 * Math.PI - Math.PI / 2; h += '<line class="grid" x1="' + (cx + Math.cos(a) * r0) + '" y1="' + (cy + Math.sin(a) * r0) + '" x2="' + (cx + Math.cos(a) * R) + '" y2="' + (cy + Math.sin(a) * R) + '"/><text class="tick" x="' + (cx + Math.cos(a) * (R + 16)) + '" y="' + (cy + Math.sin(a) * (R + 16) + 4) + '" text-anchor="middle">' + String(hr).padStart(2, '0') + ':00</text>'; }
+      h += '<text class="cls" x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle">время</text><text class="cls" x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle">московское</text>';
+      const order = [...S].sort((a, b) => Math.abs(a.d) - Math.abs(b.d));
+      for (const s of order) {
+        const rr = r0 + (R - r0) * (t1 > t0 ? (s.ms - t0) / (t1 - t0) : 1), a = ang(s.ms), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr, rad = 3 + Math.min(1, Math.abs(s.d) / 1) * 8;
+        OV.hits.push({ s, x, y, r: rad });
+        h += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + rad.toFixed(1) + '" style="fill:' + tone(s.d) + '" stroke="var(--line)" stroke-width="1.2" opacity=".9"/>';
+      }
+      const bins = new Array(8).fill(0); for (const s of S) bins[Math.floor(new Date(s.ms + 3 * 36e5).getUTCHours() / 3)]++;
+      const bi = bins.indexOf(Math.max(...bins));
+      ro = 'Точка — пост: угол — время суток, ближе к краю — новее, размер — сила реакции. Чаще всего он пишет с ' + String(bi * 3).padStart(2, '0') + ':00 до ' + String(bi * 3 + 3).padStart(2, '0') + ':00 по Москве (' + bins[bi] + ' из ' + S.length + ').';
+    } else if (mode === 'week') {
+      const grid = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => []));
+      for (const s of S) { const d = new Date(s.ms + 3 * 36e5); grid[(d.getUTCDay() + 6) % 7][d.getUTCHours()].push(s); }
+      const mx = Math.max(1, ...grid.flat().map(a => a.length)), lw = 30, cw = (W - lw - 6) / 24, ch = Math.min(46, (Hh - m.t - 34) / 7);
+      for (let hr = 0; hr < 24; hr += nar ? 6 : 3) h += '<text class="tick" x="' + (lw + cw * hr + cw / 2) + '" y="' + (m.t + ch * 7 + 18) + '" text-anchor="middle">' + String(hr).padStart(2, '0') + '</text>';
+      for (let d = 0; d < 7; d++) {
+        h += '<text class="tick" x="' + (lw - 6) + '" y="' + (m.t + ch * d + ch / 2 + 4) + '" text-anchor="end">' + WD[d] + '</text>';
+        for (let hr = 0; hr < 24; hr++) {
+          const a = grid[d][hr], x = lw + cw * hr, y = m.t + ch * d, p = a.length ? 18 + Math.round(a.length / mx * 72) : 0;
+          h += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (cw - 2) + '" height="' + (ch - 2) + '" rx="3" style="fill:' + (a.length ? 'color-mix(in oklab, var(--acc) ' + p + '%, var(--paper))' : 'transparent') + '" stroke="' + (a.length ? 'var(--line)' : 'rgba(22,38,64,.12)') + '" stroke-width="1"/>';
+          if (a.length) OV.hits.push({ x, y, w: cw, h: ch, s: a.length === 1 ? a[0] : null, lines: [[WD[d] + ', ' + String(hr).padStart(2, '0') + ':00–' + String(hr + 1).padStart(2, '0') + ':00'], [a.length + ' ' + plural(a.length, 'пост', 'поста', 'постов') + ', в среднем ' + sg(mean(a.map(s => s.d))) + '% за 15 минут'], [quote([...a].sort((p1, p2) => Math.abs(p2.d) - Math.abs(p1.d))[0].p, 90), 'tm']] });
+        }
+      }
+      let bd = 0, bh = 0, bc = 0; grid.forEach((row, d) => row.forEach((a, hr) => { if (a.length > bc) { bc = a.length; bd = d; bh = hr; } }));
+      const night = S.filter(s => { const hr = new Date(s.ms + 3 * 36e5).getUTCHours(); return hr < 7; }).length;
+      ro = 'Чем ярче клетка, тем больше постов в этот час. Пик — ' + WD[bd] + ' ' + String(bh).padStart(2, '0') + ':00 (' + bc + '). С полуночи до 7 утра по Москве — ' + night + ' из ' + S.length + ' постов. По выходным биржа закрыта, поэтому выходные посты без реакции здесь не видны.';
+    } else if (mode === 'sum') {
+      const arr = [...S].sort((a, b) => a.ms - b.ms); let up = 0, dn = 0; const P = [[OV.t0, 0, 0, 0]];
+      for (const s of arr) { if (s.w > 0) up += s.w; else dn += s.w; P.push([s.ms, up, dn, up + dn, s]); }
+      const lo = Math.min(0, ...P.map(p => p[2])) * 1.08, hi = Math.max(0, ...P.map(p => p[1])) * 1.08 || 1;
+      const X = t => m.l + (t - OV.t0) / (OV.t1 - OV.t0) * iw, Y = v => m.t + (hi - v) / (hi - lo) * ih;
+      h += axisY(lo, hi, Y, v => (v / 1e9 >= 1 || v / 1e9 <= -1 ? nf(v / 1e9, 0) + ' млрд' : nf(v / 1e6, 0) + ' млн'), 6);
+      const tt = timeTicks(OV.t0, OV.t1, Math.max(3, Math.floor(iw / 96)));
+      for (const t of tt.out) { const x = X(t); if (x < m.l + 18 || x > m.l + iw - 18) continue; h += '<text class="tick" x="' + x + '" y="' + (Hh - 10) + '" text-anchor="middle">' + tickFmt(t, tt.step) + '</text>'; }
+      h += '<line class="axis" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+      const line = (k, style, wdt) => { let d = ''; P.forEach((p, i) => { d += (i ? 'H' + X(p[0]).toFixed(1) + 'V' : 'M' + X(p[0]).toFixed(1) + ',') + Y(p[k]).toFixed(1); }); return '<path d="' + d + '" fill="none" style="stroke:' + style + '" stroke-width="' + wdt + '"/>'; };
+      h += line(1, 'var(--up)', 2.4) + line(2, 'var(--dn)', 2.4) + line(3, 'var(--line)', 3.4);
+      const L = P[P.length - 1];
+      h += '<text class="lab" x="' + (m.l + 8) + '" y="' + (Y(L[1]) + (Y(L[1]) < m.t + 20 ? 18 : -8)) + '" style="fill:var(--ink)">подорожания</text>';
+      h += '<text class="lab" x="' + (m.l + 8) + '" y="' + (Y(L[2]) - 8) + '">удешевления</text>';
+      if (OV.hover) {
+        const t = OV.t0 + (OV.hover.x - m.l) / iw * (OV.t1 - OV.t0); let q = P[0]; for (const p of P) if (p[0] <= t) q = p;
+        h += '<line class="xh" x1="' + X(q[0]) + '" x2="' + X(q[0]) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/><circle class="hd" cx="' + X(q[0]) + '" cy="' + Y(q[3]) + '" r="5"/>';
+        tip.replaceChildren(el('b', '', 'Итог: ' + money(q[3]) + ' в сутки'), el('span', '', 'подорожания ' + money(q[1]) + ', удешевления ' + money(q[2])), el('span', 'tm', q[4] ? 'последняя фраза: ' + quote(q[4].p, 80) + ', ' + dm(q[4].ms) : ''));
+        placeTip(tip, X(q[0]), Y(q[3]), W);
+        if (q[4]) OV.hits.push({ s: q[4], x: OV.hover.x, y: OV.hover.y, r: 40 });
+      }
+      ro = 'Если сложить «цену» всех фраз периода: подорожания ' + money(L[1]) + ', удешевления ' + money(L[2]) + ', итог ' + money(L[3]) + ' в сутки для мира. Тёмная линия — итог.';
+    } else if (mode === 'wall') {
+      const cols = Math.max(2, Math.floor(W / (nar ? 170 : 230))), rows = Math.max(2, Math.floor((Hh - 8) / (nar ? 118 : 138))), n = cols * rows;
+      const top = [...S].sort((a, b) => Math.abs(b.w) - Math.abs(a.w)).slice(0, n), cw = W / cols, ch = (Hh - 4) / rows;
+      top.forEach((s, k) => {
+        const x0 = (k % cols) * cw + 4, y0 = Math.floor(k / cols) * ch + 4, w = cw - 8, hh = ch - 8, r = relSeries(s, -30, 60).map(v => v);
+        const vals = r.filter(v => v != null), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), pad = Math.max(0.02, (hi - lo) * 0.1);
+        const gx = j => x0 + 8 + j / (r.length - 1) * (w - 16), gy = v => y0 + 40 + (hi + pad - v) / (hi - lo + 2 * pad) * (hh - 50);
+        h += '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + hh + '" rx="10" fill="#0b1e2b" stroke="var(--line)" stroke-width="2"/>';
+        h += '<line x1="' + gx(30) + '" x2="' + gx(30) + '" y1="' + (y0 + 38) + '" y2="' + (y0 + hh - 6) + '" style="stroke:var(--acc)" stroke-width="1.5"/>';
+        let d = ''; r.forEach((v, j) => { if (v != null) d += (d ? 'L' : 'M') + gx(j).toFixed(1) + ',' + gy(v).toFixed(1); });
+        h += '<path d="' + d + '" fill="none" style="stroke:' + (s.d >= 0 ? '#ff8a7a' : '#7fb8ff') + '" stroke-width="2"/>';
+        h += '<text x="' + (x0 + 10) + '" y="' + (y0 + 17) + '" style="fill:#fbfbf6;stroke:none;font:600 12px var(--text)">' + esc(cut((s.p.text_ru || s.p.text || '').replace(/\s+/g, ' '), Math.floor(w / 7.2))) + '</text>';
+        h += '<text x="' + (x0 + 10) + '" y="' + (y0 + 32) + '" style="fill:#f0c75e;stroke:none;font:700 12px var(--text)">' + esc(money(s.w)) + ' · ' + dm(s.ms) + '</text>';
+        OV.hits.push({ s, x: x0, y: y0, w, h: hh, lines: [[quote(s.p, 160)], [sg(s.d) + '% за 15 минут, цена фразы ' + money(s.w) + ' в сутки'], [when(s.ms) + '. Нажмите, чтобы открыть эфир', 'tm']] });
+      });
+      ro = top.length + ' самых дорогих фраз периода: минутная цена за полчаса до и час после, розовая линия — момент фразы.';
+    } else if (mode === 'test') {
+      const after = [], before = [];
+      for (const s of S) {
+        after.push(s.d);
+        const r = relSeries(s, -30, 0);
+        if (r[0] != null && r[15] != null) before.push((1 + r[15] / 100) / (1 + r[0] / 100) * 100 - 100);
+        if (r[15] != null && r[30] != null) before.push((1 + r[30] / 100) / (1 + r[15] / 100) * 100 - 100);
+      }
+      const lim = Math.max(0.5, qtl([...after, ...before].map(Math.abs), 0.97)), B = nar ? 16 : 24, bw = 2 * lim / B;
+      const hist = a => { const o = new Array(B).fill(0); for (const v of a) o[Math.max(0, Math.min(B - 1, Math.floor((v + lim) / bw)))]++; return o.map(x => x / Math.max(1, a.length) * 100); };
+      const ha = hist(after), hb = hist(before), top = Math.max(...ha, ...hb) * 1.12;
+      const X = v => m.l + (v + lim) / (2 * lim) * iw, Y = v => m.t + (top - v) / top * ih;
+      h += axisY(0, top, Y, v => nf(v, 0) + '%', 5);
+      for (const v of yTicks(-lim, lim, nar ? 4 : 8).o) h += '<text class="tick" x="' + X(v) + '" y="' + (Hh - 10) + '" text-anchor="middle">' + sg(v, 1) + '%</text>';
+      ha.forEach((v, j) => { const x = X(-lim + j * bw); h += '<rect x="' + (x + 1) + '" y="' + Y(v) + '" width="' + Math.max(1, X(-lim + (j + 1) * bw) - x - 2) + '" height="' + (m.t + ih - Y(v)) + '" rx="3" style="fill:color-mix(in oklab, var(--acc) 70%, var(--paper))" stroke="var(--line)" stroke-width="1.2"/>'; OV.hits.push({ x, y: m.t, w: X(-lim + (j + 1) * bw) - x, h: ih, lines: [['от ' + sg(-lim + j * bw, 2) + '% до ' + sg(-lim + (j + 1) * bw, 2) + '%'], ['после фраз: ' + nf(v, 1) + '% случаев'], ['обычные 15 минут: ' + nf(hb[j], 1) + '%', 'tm']] }); });
+      let d = ''; hb.forEach((v, j) => { d += (j ? 'L' : 'M') + X(-lim + j * bw).toFixed(1) + ',' + Y(v).toFixed(1) + 'L' + X(-lim + (j + 1) * bw).toFixed(1) + ',' + Y(v).toFixed(1); });
+      h += '<path d="' + d + '" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="7 5"/>';
+      h += '<line class="axis" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih) + '"/><line class="xh" x1="' + X(0) + '" x2="' + X(0) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/>';
+      const ma = mean(after.map(Math.abs)), mb = mean(before.map(Math.abs)), big = a => a.filter(v => Math.abs(v) >= 0.5).length / Math.max(1, a.length) * 100;
+      h += '<text class="cl" x="' + (m.l + 10) + '" y="' + (m.t + 14) + '">■ 15 минут после фраз</text><text class="cl" x="' + (m.l + 10) + '" y="' + (m.t + 32) + '">- - обычные 15 минут до фраз</text>';
+      ro = 'После фраз нефть в среднем сдвигается на ' + nf(ma, 2) + '% за 15 минут, в обычные 15 минут — на ' + nf(mb, 2) + '% (в ' + nf(ma / Math.max(1e-9, mb), 1) + ' раза ' + (ma >= mb ? 'больше' : 'меньше') + '). Движений сильнее 0,5%: ' + nf(big(after), 0) + '% против ' + nf(big(before), 0) + '%.';
+    }
+    // подсказка для клеток и точек
+    if (OV.hover && mode !== 'stack' && mode !== 'sum') {
+      const hit = nearHit(OV.hover.x, OV.hover.y, 8);
+      if (hit) {
+        if (hit.w == null) h += '<circle cx="' + hit.x + '" cy="' + hit.y + '" r="' + (hit.r + 3) + '" fill="none" stroke="var(--acc)" stroke-width="3"/>';
+        const lines = hit.lines || [[quote(hit.s.p, 150)], [sg(hit.s.d) + '% за 15 минут, цена фразы ' + money(hit.s.w) + ' в сутки'], [when(hit.s.ms) + '. Нажмите, чтобы открыть эфир', 'tm']];
+        tip.replaceChildren(...lines.map(([t, cl], k) => el(k ? 'span' : 'b', cl || '', t)));
+        placeTip(tip, hit.w != null ? hit.x + hit.w / 2 : hit.x, hit.w != null ? hit.y + 10 : hit.y, W);
+      }
+    }
+    svg.innerHTML = h;
+    $('ovro').textContent = ro;
+    $('ovnote').textContent = VIEWS.find(v => v[0] === mode)[2] + '. Учитываются фразы из выбранного периода (кнопки «День» … «Всё»). Реакция — изменение Brent за 15 минут после фразы.';
+  }
+
   function placeTip(tip, x, y, W) {
     tip.hidden = false;
     const tw = tip.offsetWidth, th = tip.offsetHeight;

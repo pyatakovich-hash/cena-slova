@@ -610,6 +610,14 @@ svg text{stroke:var(--paper)}
 .site-about a:hover{text-decoration-color:var(--acc)}
 .site-about a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:3px}
 @media(max-width:860px){.site-about{padding:0 20px 40px}.site-about .card{padding:16px 16px 18px}}
+/* chart view switcher on the overview */
+.vw{display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%;padding-bottom:8px;border-bottom:2px dashed rgba(22,38,64,.18);margin-bottom:2px}
+.vw button{font:600 14px/1 var(--text);min-height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:2px 2px 0 var(--line);cursor:pointer}
+.vw button[aria-selected=true]{background:var(--acc);color:#fff}
+.vw button:active{transform:translate(2px,2px);box-shadow:none}
+.vw button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.ovc.alt{cursor:default}
+@media(max-width:860px){.vw,.rng{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.vw::-webkit-scrollbar,.rng::-webkit-scrollbar{display:none}.vw button,.rng button,.ovtg{flex:none}}
 </style>
 </head>
 <body>
