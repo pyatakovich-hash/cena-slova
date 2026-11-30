@@ -85,7 +85,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 #pres[data-mood=shock] .pu{transform:scale(.6)}
 #pres[data-mood=shock] #wr{opacity:1}
 #pres[data-mood=shock] #ck{opacity:.75}
-#pres[data-mood=shock] #hair{transform:translateY(-2px)}
+#pres[data-mood=shock] #hair{transform:translateY(-5px) scale(1.12)}
 #pres[data-mood=shock] #tie{transform:rotate(12deg)}
 #pres[data-mood=nervous] #sw1,#pres[data-mood=shock] #sw1,#pres[data-mood=shock] #sw2{opacity:1;animation:drip 1.5s ease-in infinite}
 #pres[data-mood=shock] #sw2{animation-delay:.6s}
@@ -419,15 +419,7 @@ body:not([data-tab=air]) .ctl{display:none}
 .mg button.d[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
 .mg .d.today{border-color:var(--acc)}
 @media(max-width:860px){.tabs{order:1;margin:0 -2px}.ctl{order:2}.rk{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.mg{grid-template-columns:repeat(7,minmax(0,40px))}.mg .d{width:auto;aspect-ratio:1;height:auto}.cal{gap:18px}.month{flex:1 1 280px}}
-/* quiff: bounces with the voice (JS), sways on headshake, stands up in shock, droops when bored, blown by the fan */
-#pres #quiff{transform-box:fill-box;transform-origin:42% 100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
-#pres[data-mood=shock] #quiff{transform:scale(.86,1.28)}
-#pres[data-mood=joy] #quiff{transform:scale(1.04,1.08)}
-#pres[data-mood=bored] #quiff{transform:rotate(-17deg) scale(1.04,.72);transition:transform 1.2s ease}
-#pres.act-headshake #quiff{animation:qsway .43s ease-in-out .08s 3}
-@keyframes qsway{0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg)}70%{transform:rotate(12deg)}}
-#pres.act-nod #quiff,#pres.act-jump #quiff,#pres.act-cheer #quiff,#pres.act-dance #quiff,#pres.act-laugh #quiff,#pres.act-pound #quiff{animation:qbounce .45s ease-in-out .05s 3}
-@keyframes qbounce{0%,100%{transform:none}35%{transform:scale(1.07,.84)}70%{transform:scale(.95,1.12)}}
+/* fan gag: a gust ruffles the hair, then he smooths it down */
 #pres #fan,#pres #wind{opacity:0}
 #pres.act-wind #fan{animation:k-wind-fan 3s ease-in-out both}
 @keyframes k-wind-fan{0%{opacity:0;transform:translateX(-60px)}10%,46%{opacity:1;transform:none}56%,100%{opacity:0;transform:translateX(-60px)}}
@@ -437,8 +429,8 @@ body:not([data-tab=air]) .ctl{display:none}
 @keyframes k-wind-lines{0%,10%{opacity:0}14%,44%{opacity:.85}50%,100%{opacity:0}}
 #pres #wind path{stroke-dasharray:16 12;animation:gust .3s linear infinite}
 @keyframes gust{to{stroke-dashoffset:-28}}
-#pres.act-wind #quiff{animation:k-wind-quiff 3s ease-in-out both}
-@keyframes k-wind-quiff{0%{transform:none}14%{transform:rotate(30deg) skewX(-14deg) scale(1.04,.88)}20%{transform:rotate(36deg) skewX(-18deg) scale(1.06,.84)}26%{transform:rotate(29deg) skewX(-13deg) scale(1.04,.88)}32%{transform:rotate(37deg) skewX(-18deg) scale(1.06,.84)}38%{transform:rotate(30deg) skewX(-14deg) scale(1.04,.88)}46%{transform:rotate(33deg) skewX(-16deg) scale(1.05,.86)}58%{transform:rotate(28deg) skewX(-12deg) scale(1.04,.9)}66%{transform:rotate(14deg) skewX(-6deg)}74%{transform:rotate(18deg) skewX(-8deg)}82%{transform:rotate(4deg)}88%{transform:rotate(-5deg) scale(1,1.05)}94%{transform:rotate(2deg)}100%{transform:none}}
+#pres.act-wind #hair{animation:k-wind-hair 3s ease-in-out both}
+@keyframes k-wind-hair{0%{transform:none}14%{transform:rotate(2deg) skewX(-4deg)}20%{transform:rotate(3deg) skewX(-6deg)}26%{transform:rotate(2deg) skewX(-4deg)}32%{transform:rotate(3deg) skewX(-6deg)}38%{transform:rotate(2deg) skewX(-4deg)}46%{transform:rotate(3deg) skewX(-5deg)}58%{transform:rotate(2deg) skewX(-4deg)}70%{transform:rotate(1deg) skewX(-2deg)}84%{transform:rotate(-1deg)}100%{transform:none}}
 #pres.act-wind #head{animation:k-wind-head 3s ease-in-out both}
 @keyframes k-wind-head{0%,10%{transform:none}20%,44%{transform:rotate(3deg)}56%,86%{transform:translateY(13px) rotate(6deg)}100%{transform:none}}
 #pres.act-wind #aR{animation:k-wind-aR 3s ease-in-out both}
@@ -620,7 +612,7 @@ svg text{stroke:var(--paper)}
   <g id="bags" fill="#e57c00"><path d="M119,144 Q136,172 153,144 Q136,157 119,144 Z"/><path d="M167,144 Q184,172 201,144 Q184,157 167,144 Z"/><path d="M124,160 Q136,170 148,160" fill="none" stroke="#b35400" stroke-width="1.6" stroke-linecap="round"/><path d="M172,160 Q184,170 196,160" fill="none" stroke="#b35400" stroke-width="1.6" stroke-linecap="round"/></g><g id="eyes"><g class="eye eL"><ellipse class="ew" cx="136" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="137" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M123,134 A13,12 0 0 1 149,134 Z" fill="#ff7800" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M124,138 Q136,124 148,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g><g class="eye eR"><ellipse class="ew" cx="184" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="185" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M171,134 A13,12 0 0 1 197,134 Z" fill="#ff7800" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M172,138 Q184,124 196,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g></g>
   
   <g id="wr" stroke="#b35400" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M134,93 Q160,87 186,93"/><path d="M140,101 Q160,96 180,101"/></g>
-  <g id="hair"><path d="M93,142 Q86,84 126,64 Q160,50 198,62 Q234,80 229,142 L221,130 Q219,106 205,97 Q181,87 151,90 Q121,93 109,109 Q102,124 101,142 Z" fill="#6b3f22" stroke="#4a2a14" stroke-width="2.5" stroke-linejoin="round"/><path d="M95,128 Q93,148 100,162 L105,160 Q101,146 103,130 Z M227,128 Q229,148 222,162 L217,160 Q221,146 219,130 Z" fill="#6b3f22"/><g id="quiff"><g id="qs"><path d="M110,106 C98,70 108,30 146,20 C180,12 214,26 216,50 Q220,76 214,98 Q184,86 152,90 Q126,92 110,106 Z" fill="#6b3f22" stroke="#4a2a14" stroke-width="2.5" stroke-linejoin="round"/><path d="M114,102 Q104,64 128,38 Q150,20 182,22 Q206,26 212,42 Q190,34 172,44 Q152,58 154,90 Q132,92 114,102 Z" fill="#83502c"/><path d="M120,100 Q110,64 138,36 M138,94 Q132,58 162,28 M156,90 Q156,56 186,30 M174,88 Q180,58 206,40 M192,90 Q204,70 214,58" fill="none" stroke="#4e2c17" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M126,84 Q124,52 150,34" fill="none" stroke="#a46a3f" stroke-width="3.2" stroke-linecap="round" opacity=".85"/></g></g></g><g id="brL" fill="none" stroke-linecap="round"><path d="M114,112 Q132,102 150,110" stroke="#3f2310" stroke-width="13"/><path d="M114,112 Q132,102 150,110" stroke="#6b3f22" stroke-width="9"/></g>
+  <g id="hair"><path d="M93,142 Q86,84 126,64 Q160,50 198,62 Q234,80 229,142 L221,130 Q219,106 205,97 Q181,87 151,90 Q121,93 109,109 Q102,124 101,142 Z" fill="#6b3f22" stroke="#4a2a14" stroke-width="2.5" stroke-linejoin="round"/><path d="M110,106 Q122,78 166,77 Q206,78 220,104 Q202,90 170,90 Q136,91 110,106 Z" fill="#83502c"/><path d="M121,72 Q118,86 110,104" fill="none" stroke="#3f2310" stroke-width="2.5" stroke-linecap="round"/><path d="M130,82 Q160,70 200,80 M126,92 Q158,80 208,90 M140,64 Q170,58 202,70 M134,100 Q166,88 214,98" fill="none" stroke="#4e2c17" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M140,76 Q166,68 190,74" fill="none" stroke="#a46a3f" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M95,128 Q93,148 100,162 L105,160 Q101,146 103,130 Z M227,128 Q229,148 222,162 L217,160 Q221,146 219,130 Z" fill="#6b3f22"/></g><g id="brL" fill="none" stroke-linecap="round"><path d="M114,112 Q132,102 150,110" stroke="#3f2310" stroke-width="13"/><path d="M114,112 Q132,102 150,110" stroke="#6b3f22" stroke-width="9"/></g>
   <g id="brR" fill="none" stroke-linecap="round"><path d="M170,110 Q188,102 206,112" stroke="#3f2310" stroke-width="13"/><path d="M170,110 Q188,102 206,112" stroke="#6b3f22" stroke-width="9"/></g>
   <path id="sw1" d="M232,82 Q240,95 232,101 Q224,95 232,82 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
   <path id="sw2" d="M88,80 Q96,93 88,99 Q80,93 88,80 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
@@ -856,16 +848,12 @@ function voice(clip,phrase){
   const start=()=>{const b=BUF[clip.file];if(!b||speech!==sp)return false;const s=AC.createBufferSource();s.buffer=b;s.connect(master);s.start();cur=s;sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1;return true};
   if(!start()){sp.t0=now+30;sp.end=now+30.5;const fallback=setTimeout(()=>{if(speech===sp&&sp.t0>now+1){sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1}},700);(decodeAll()||Promise.resolve()).then(()=>{if(start())clearTimeout(fallback)})}
 }
-let qsx=0,qsv=0;const qs=$('qs');
 function frame(now){
   let open=0;
   if(speech){if(now>=speech.end)speech=null;else{const t=now-speech.t0;for(const s of speech.syl)if(t>=s[0]&&t<=s[1]){open=Math.sin(Math.PI*Math.min(1,(t-s[0])/(s[1]-s[0])*1.1));break}}}
   let d=open*(mood==='shock'?17:12);if(!speech&&mood==='shock')d=14;if(!speech&&mood==='joy')d=8;if(!speech&&mood==='angry')d=4;
   if(!speech&&act==='yawn'){const q=1-(actEnd-performance.now())/ACT.yawn;d=18*Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(q-.12)/.7))))}
   jaw.style.transform='translateY('+d.toFixed(1)+'px)';
-  // чуб пружинит в такт слогам
-  const qt=speech&&speech.phrase?open:0;qsv+=(qt-qsx)*.2;qsv*=.8;qsx+=qsv;
-  if(Math.abs(qsx)>.002||qt)qs.setAttribute('transform','translate(150 104) rotate('+(qsx*4).toFixed(2)+') scale(1 '+(1+qsx*.1).toFixed(3)+') translate(-150 -104)');
   lip.setAttribute('d',LIPS[mood]||'M160,186 L160,186');lip.style.opacity=d>2?0:1;
   pres.classList.toggle('talk',!!(speech&&speech.phrase));pres.classList.toggle('arm',!!(speech&&speech.phrase));pres.classList.toggle('live',playing);
 }
