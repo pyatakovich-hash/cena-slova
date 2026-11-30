@@ -1,11 +1,11 @@
 {
- "run": "2026-11-30T00:26:35Z",
- "seconds": 67,
+ "run": "2026-11-30T00:28:22Z",
+ "seconds": 53,
  "events": 401,
  "states": {
   "done": 269,
-  "closed": 110,
-  "pending": 22
+  "closed": 112,
+  "pending": 20
  },
  "source_failures": {
   "dukascopy": 1,
@@ -40,10 +40,9 @@
   "ts-116366146721038653",
   "ts-116263563453969628"
  ],
- "finished": 9,
- "dukascopy_days": 1,
+ "finished": 5,
  "histdata_months": 8,
- "backlog": 22,
+ "backlog": 20,
  "untranslated": 0,
  "idle": 0,
  "words": 160,
