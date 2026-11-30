@@ -60,6 +60,11 @@ def fake_get(url, timeout=40, tries=3, data=None, headers=None, backoff=1.5):
             raw = round(price(t) * 1000)
             buf += struct.pack('>3I2f', sec * 1000, raw, raw, 1.0, 1.0)
         return lzma.compress(buf, format=lzma.FORMAT_ALONE)
+    if 'yahoo' in url and 'interval=1h' in url or 'interval=5m' in url:
+        q = dict(kv.split('=') for kv in url.split('?')[1].split('&'))
+        a, b, st = int(q['period1']), int(q['period2']), 3600 if q['interval'] == '1h' else 300
+        ts = [t for t in range(a - a % st, b, st) if dt.datetime.fromtimestamp(t, UTC).weekday() < 5]
+        return json.dumps({'chart': {'result': [{'timestamp': ts, 'indicators': {'quote': [{'close': [round(price(dt.datetime.fromtimestamp(t, UTC)), 3) for t in ts]}]}}]}}).encode()
     if 'yahoo' in url:
         q = dict(kv.split('=') for kv in url.split('?')[1].split('&'))
         a, b = int(q['period1']), int(q['period2'])
@@ -107,4 +112,6 @@ assert 'text_ru' in ev['manual-2026-04-01-address']['phrases'][0]
 w = json.load(open(os.path.join(tmp, 'words.json')))
 assert 'endorse' not in json.dumps(out) and 'oil' in w['stop'] or True
 assert isinstance(w['words'], list) and isinstance(w['ru'], dict) and 'the' in w['stop'], w
+br = json.load(open(os.path.join(tmp, 'brent.json')))
+assert len(br['h1']) > 1000 and len(br['m5']) > 1000 and br['h1'][0][0] < br['h1'][-1][0], {k: len(v) for k, v in br.items() if isinstance(v, list)}
 print('ok: все проверки пройдены')

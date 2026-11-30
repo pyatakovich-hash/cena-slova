@@ -432,6 +432,67 @@ def yahoo_http(start, n):
     return None
 
 
+SERIES_URL = ('https://query{host}.finance.yahoo.com/v8/finance/chart/BZ%3DF'
+              '?interval={iv}&period1={a}&period2={b}&includePrePost=true')
+
+
+def yahoo_series(a, b, interval):
+    """Непрерывный ряд BZ=F: [(unix-секунды начала бара, close)]."""
+    try:
+        import yfinance as yf
+    except Exception:
+        yf = None
+    if yf is not None:
+        stats['yahoo_calls'] += 1
+        df = yf.Ticker('BZ=F').history(start=a, end=b, interval=interval, prepost=True, auto_adjust=False)
+        out = []
+        for ts, row in df.iterrows():
+            c = row.get('Close')
+            if c is not None and c == c:
+                out.append((int(ts.timestamp()), float(c)))
+        if out:
+            return out
+    last_err = None
+    for host in (1, 2):
+        stats['yahoo_calls'] += 1
+        try:
+            raw = get(SERIES_URL.format(host=host, iv=interval, a=int(a.timestamp()), b=int(b.timestamp())), tries=2)
+        except Exception as e:
+            last_err = e
+            continue
+        if not raw:
+            continue
+        res = (json.loads(raw).get('chart') or {}).get('result') or []
+        if not res:
+            continue
+        ts = res[0].get('timestamp') or []
+        closes = (((res[0].get('indicators') or {}).get('quote') or [{}])[0].get('close')) or []
+        return [(int(t), float(c)) for t, c in zip(ts, closes) if c is not None]
+    if last_err:
+        raise last_err
+    return []
+
+
+def update_series(now):
+    """data/brent.json для вкладки «Обзор»: часовые бары с начала выборки и 5-минутки за две недели."""
+    path = os.path.join(DATA, 'brent.json')
+    old = load_json(path, {})
+    out = {'updated': iso(now), 'source': 'Yahoo Finance, фьючерс Brent (BZ=F)'}
+    jobs = (('h1', '1h', parse(SINCE + 'T00:00:00Z') - dt.timedelta(days=2)),
+            ('m5', '5m', now - dt.timedelta(days=14)))
+    for key, iv, a in jobs:
+        try:
+            rows = yahoo_series(a, now + MIN, iv)
+        except Exception as e:
+            rows = []
+            note(f'brent {iv}: {type(e).__name__}: {e}')
+        # храним минуты от эпохи и цену с центами: так файл в разы меньше
+        out[key] = [[t // 60, round(c, 2)] for t, c in rows] or old.get(key) or []
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(out, f, separators=(',', ':'))
+    stats['series'] = {k: len(out[k]) for k in ('h1', 'm5')}
+
+
 def coverage(vals, a=0, b=None):
     part = vals[a:b]
     return sum(v is not None for v in part) / max(1, len(part))
@@ -740,6 +801,10 @@ def main():
     stats['idle'] = 0 if moved else prev.get('idle', 0) + 1   # подряд запусков без продвижения
 
     events.sort(key=lambda e: e['phrases'][0]['time'], reverse=True)
+    try:
+        update_series(now)
+    except Exception as e:
+        note(f'brent: {type(e).__name__}: {e}')
     try:
         update_words(posts)
     except Exception as e:
