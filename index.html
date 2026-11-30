@@ -618,6 +618,13 @@ svg text{stroke:var(--paper)}
 .vw button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .ovc.alt{cursor:default}
 @media(max-width:860px){.vw,.rng{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.vw::-webkit-scrollbar,.rng::-webkit-scrollbar{display:none}.vw button,.rng button,.ovtg{flex:none}}
+/* plain-language explanation under each overview chart */
+.ovbelow{grid-column:1;margin-top:calc(6px - clamp(18px,2.6vw,40px));min-width:0}
+.ovx{margin-top:12px;background:var(--paper);color:var(--ink);border:var(--cut);border-radius:20px;box-shadow:var(--drop);padding:16px 20px 18px;display:grid;gap:8px;}
+.ovx p{max-width:88ch}
+.ovx h3{margin:0 0 2px;font:700 16px/1.3 var(--disp)}
+.ovx p{margin:0;font:400 15px/1.55 var(--text);color:var(--ink)}
+.ovx .k{font-weight:700}
 </style>
 </head>
 <body>
