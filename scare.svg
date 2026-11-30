@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 340">
+  <!-- «Чёрный лебедь» — редкое резкое событие на рынке. Появляется в телевизоре, когда нефть очень сильно прыгает -->
+  <rect width="320" height="340" fill="#ff2e7e"/>
+  <polygon fill="#f0c75e" stroke="#162640" stroke-width="3" points="160,-40 182,92 268,-6 214,112 340,70 230,142 352,176 228,190 330,280 208,226 230,360 172,236 110,360 132,232 -10,290 102,196 -30,170 96,152 -14,52 112,116 64,-10 136,94"/>
+  <g stroke="#162640" stroke-width="5" stroke-linecap="round">
+    <path d="M26,128 L58,140 M18,190 L52,188 M286,118 L254,134 M298,182 L262,184 M240,40 L222,66 M86,40 L104,66"/>
+  </g>
+  <!-- крылья -->
+  <g fill="#10151f" stroke="#162640" stroke-width="3" stroke-linejoin="round">
+    <path d="M70,312 L18,252 L48,250 L10,196 L50,206 L26,146 L72,182 L68,120 L104,176 L118,238 L120,312 Z"/>
+    <path d="M250,312 L302,252 L272,250 L310,196 L270,206 L294,146 L248,182 L252,120 L216,176 L202,238 L200,312 Z"/>
+  </g>
+  <g stroke="#3a4d6a" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M50,238 L92,262 M44,204 L88,232 M70,176 L96,210"/>
+    <path d="M270,238 L228,262 M276,204 L232,232 M250,176 L224,210"/>
+  </g>
+  <!-- тело и шея -->
+  <ellipse cx="160" cy="336" rx="132" ry="62" fill="#10151f" stroke="#162640" stroke-width="3"/>
+  <path d="M186,300 C246,244 118,226 150,150" fill="none" stroke="#162640" stroke-width="54" stroke-linecap="round"/>
+  <path d="M186,300 C246,244 118,226 150,150" fill="none" stroke="#10151f" stroke-width="46" stroke-linecap="round"/>
+  <!-- голова -->
+  <circle cx="152" cy="122" r="42" fill="#10151f" stroke="#162640" stroke-width="3"/>
+  <!-- раскрытый клюв: красный, с белой полосой у кончика, как у настоящего чёрного лебедя -->
+  <path d="M124,98 L24,62 L34,82 L118,126 Z" fill="#e0432f" stroke="#162640" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M44,70 L34,82 L48,88 L56,76 Z" fill="#fbfbf6"/>
+  <path d="M118,140 L30,184 L44,194 L122,152 Z" fill="#e0432f" stroke="#162640" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40,178 L30,184 L44,194 L52,186 Z" fill="#fbfbf6"/>
+  <path d="M118,124 L40,86 L40,184 L120,142 Z" fill="#8e1f1f"/>
+  <path d="M112,134 Q76,128 56,150 Q86,154 114,140 Z" fill="#ff7aa8"/>
+  <path d="M126,94 Q108,120 126,150" fill="none" stroke="#10151f" stroke-width="12" stroke-linecap="round"/>
+  <!-- злой глаз -->
+  <ellipse cx="166" cy="110" rx="18" ry="16" fill="#fbfbf6" stroke="#162640" stroke-width="2"/>
+  <circle cx="160" cy="113" r="9" fill="#e0432f"/>
+  <circle cx="158" cy="113" r="4" fill="#10151f"/>
+  <circle cx="162" cy="109" r="2" fill="#fff"/>
+  <path d="M140,84 L194,100" stroke="#fbfbf6" stroke-width="7" stroke-linecap="round"/>
+  <path d="M140,84 L194,100" stroke="#162640" stroke-width="2" stroke-linecap="round" fill="none" opacity=".5"/>
+</svg>

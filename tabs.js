@@ -399,6 +399,7 @@
   function lowerBound(a, t) { let l = 0, h = a.length; while (l < h) { const m = (l + h) >> 1; if (a[m][0] < t) l = m + 1; else h = m; } return l; }
   function priceAt(pts, t) { const i = lowerBound(pts, t + 1) - 1; return i >= 0 ? pts[i][1] : (pts[0] ? pts[0][1] : null); }
   function setRange(name) {
+    OV.enter = true;
     stopRp();
     OV.rng = name;
     const [lo, hi] = extent(), r = RANGES.find(x => x[0] === name);
@@ -711,6 +712,7 @@
       else md = up ? (strong ? 'shock' : 'nervous') : dn ? (strong ? 'joy' : 'pleased') : lr > 0.35 ? 'uneasy' : lr < -0.35 ? 'smug' : 'calm';
       pz().ease(md);
       if (sgn && sgn !== RP.was) pz().jolt(up ? 'up' : 'dn');
+      if (strong && sgn && sgn !== RP.was && !pz().speaking && pz().scare && pz().scare()) RP.actT = now;   // чёрный лебедь врывается в телевизор
       if (sgn && now - RP.actT > 2600 && !pz().speaking) {
         const bad = (up && !low) || (dn && low);
         const n = bad ? pick(strong ? ['wind', 'facepalm', 'phone', 'jump'] : ['wind', 'headshake', 'wipe', 'tie', 'pound'])
@@ -724,8 +726,8 @@
       const news = RP.news && now < RP.news.until ? 'НОВОСТИ: ' + RP.news.e.title.toUpperCase() + '   •   ' : '';
       pz().ticker(news ? 'НОВОСТИ' : 'ОБЗОР', news + 'BRENT ' + nf(p) + ' $   •   ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()].toUpperCase() + ' ' + d.getUTCFullYear() + '   •   ' + head + (RP.p0 != null ? '   •   С НАЧАЛА ' + sg(pct(RP.p0, p)) + '%' : ''));
     }
-    drawOv();
-    if (RP.t >= RP.to && now >= RP.hold) { RP.on = false; btnRp(); snd().toneOff('ov'); return; }
+    if (OV.mode === 'price' || RP.k !== RP.drawnK || now - RP.drawnT > 600) { RP.drawnK = RP.k; RP.drawnT = now; drawOv(); }
+    if (RP.t >= RP.to && now >= RP.hold) { RP.on = false; btnRp(); snd().toneOff('ov'); drawOv(); return; }
     requestAnimationFrame(stepRp);
   }
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -803,9 +805,9 @@
   }
 
   function setView(id) {
-    stopRp(); OV.mode = id; OV.hover = null;
+    stopRp(); OV.mode = id; OV.hover = null; OV.enter = true;
     const pl = $('ovpl'), tg = document.querySelector('.ovtg');
-    if (pl) pl.hidden = id !== 'price';
+    if (pl) pl.hidden = false;
     if (tg) tg.hidden = id !== 'price';
     $('ovc').classList.toggle('alt', id !== 'price');
     renderExplain();
@@ -832,11 +834,16 @@
   const yTicks = (lo, hi, n) => { const raw = (hi - lo) / n, p10 = 10 ** Math.floor(Math.log10(raw || 1)), st = [1, 2, 5, 10].map(k => k * p10).find(k => k >= raw) || 10 * p10, o = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) o.push(+v.toFixed(6)); return { o, st }; };
   function drawAlt(c, svg) {
     const W = c.clientWidth, Hh = c.clientHeight; if (!W || !Hh) return;
-    const S = inRange(), nar = W < 520, tip = $('ovtip'); tip.hidden = true; OV.hits = [];
+    const live = RP.t > 0, all0 = inRange(), S = live ? all0.filter(s => s.ms <= RP.t) : all0, nar = W < 520, tip = $('ovtip'); tip.hidden = true; OV.hits = [];
     let h = '', ro = '';
+    // оживление: при смене вида элементы появляются по очереди, в реплее новая фраза «выстреливает»
+    const ent = OV.enter && !RP.on; OV.enter = false;
+    const cur = live && RP.cur && S.includes(RP.cur) ? RP.cur : null;
+    const dl = (i, n, span = 700) => ent ? ';animation-delay:' + Math.round(i / Math.max(1, n) * span) + 'ms' : '';
+    const ring = (x, y, r) => '<circle class="ring" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (r + 2) + '" fill="none" stroke="var(--acc)" stroke-width="3"/>';
     const m = { l: nar ? 40 : 52, r: 14, t: 18, b: 34 }, iw = W - m.l - m.r, ih = Hh - m.t - m.b;
     const axisY = (lo, hi, Y, fmt, n) => { let o = ''; for (const v of yTicks(lo, hi, n || 5).o) o += '<line class="grid" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="tick" x="' + (m.l - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + fmt(v) + '</text>'; return o; };
-    if (!S.length) { svg.innerHTML = ''; $('ovro').textContent = 'В выбранном периоде нет фраз с котировками.'; return; }
+    if (!S.length) { svg.innerHTML = ''; $('ovro').textContent = live ? 'Реплей: фразы появятся по ходу времени.' : 'В выбранном периоде нет фраз с котировками.'; return; }
     const mode = OV.mode;
     if (mode === 'stack') {
       const F = -30, T = 90, ser = S.map(s => ({ s, r: relSeries(s, F, T) }));
@@ -849,14 +856,15 @@
       h += '<rect x="' + X(0) + '" y="' + m.t + '" width="' + (X(15) - X(0)) + '" height="' + ih + '" class="spb"/>';
       const hv = OV.hover ? Math.round(F + (OV.hover.x - m.l) / iw * (T - F)) : null;
       let near = null, nd = 14;
-      for (const { s, r } of ser) {
+      ser.forEach(({ s, r }, si) => {
         let d = ''; r.forEach((v, j) => { if (v != null) d += (d ? 'L' : 'M') + X(F + j).toFixed(1) + ',' + Y(v).toFixed(1); });
-        h += '<path d="' + d + '" fill="none" style="stroke:' + tone(s.d) + '" stroke-width="1.2" opacity=".28"/>';
+        if (s === cur) { h += '<path class="en-l" pathLength="1" d="' + d + '" fill="none" style="stroke:var(--acc)" stroke-width="3"/>'; return; }
+        h += '<path' + (ent ? ' class="en-l" pathLength="1"' : '') + ' d="' + d + '" fill="none" style="stroke:' + tone(s.d) + dl(si, ser.length) + '" stroke-width="1.2" opacity=".28"/>';
         if (hv != null && hv >= F && hv <= T) { const v = r[hv - F]; if (v != null) { const dd = Math.abs(Y(v) - OV.hover.y); if (dd < nd) { nd = dd; near = { s, r }; } } }
-      }
+      });
       const avg = []; for (let j = 0; j <= T - F; j++) { const col = ser.map(x => x.r[j]).filter(v => v != null); avg.push(col.length ? mean(col) : null); }
       let d = ''; avg.forEach((v, j) => { if (v != null) d += (d ? 'L' : 'M') + X(F + j).toFixed(1) + ',' + Y(v).toFixed(1); });
-      h += '<path d="' + d + '" fill="none" stroke="var(--paper)" stroke-width="7" stroke-linejoin="round"/><path class="ln" d="' + d + '" stroke-width="3.4"/>';
+      h += '<path' + (ent ? ' class="en-l" pathLength="1" style="animation-delay:600ms"' : '') + ' d="' + d + '" fill="none" stroke="var(--paper)" stroke-width="7" stroke-linejoin="round"/><path class="ln' + (ent ? ' en-l" pathLength="1" style="animation-delay:600ms' : '') + '" d="' + d + '" stroke-width="3.4"/>';
       h += '<text class="lab" x="' + (X(T) - 4) + '" y="' + (Y(avg[avg.length - 1] || 0) - 10) + '" text-anchor="end">среднее</text>';
       if (near) {
         let d2 = ''; near.r.forEach((v, j) => { if (v != null) d2 += (d2 ? 'L' : 'M') + X(F + j).toFixed(1) + ',' + Y(v).toFixed(1); });
@@ -887,14 +895,15 @@
           const x = X(s.d); let y = cy;
           for (let k = 0; k < 80; k++) { const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * r * 1.9; const yy = cy + off; if (Math.abs(off) > rh / 2 - r) continue; if (!placed.some(p => Math.hypot(p[0] - x, p[1] - yy) < r * 2.05)) { y = yy; break; } }
           placed.push([x, y]); OV.hits.push({ s, x, y, r });
-          h += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" style="fill:' + tone(s.d) + '" stroke="var(--line)" stroke-width="1.2"/>';
+          h += '<circle' + (ent || s === cur ? ' class="' + (s === cur ? 'pop' : 'en-p') + '"' : '') + ' cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" style="fill:' + tone(s.d) + dl(Math.abs(x - X(0)), W / 2, 600) + '" stroke="var(--line)" stroke-width="1.2"/>';
+          if (s === cur) h += ring(x, y, r);
         }
         h += '<line x1="' + X(mu) + '" x2="' + X(mu) + '" y1="' + (cy - rh / 2 + 6) + '" y2="' + (cy + rh / 2 - 6) + '" stroke="var(--line)" stroke-width="2.5"/>';
       });
       const best = [...rows].filter(r0 => r0[1].length >= 5 && r0[0] !== 'Другое').sort((a, b) => Math.abs(mean(b[1].map(s => s.d))) - Math.abs(mean(a[1].map(s => s.d))))[0];
       ro = 'Каждая точка — пост, чёрная черта — средняя реакция темы за 15 минут.' + (best ? ' Сильнее всего в среднем двигает нефть тема «' + best[0] + '»: ' + sg(mean(best[1].map(s => s.d))) + '%.' : '');
     } else if (mode === 'clock') {
-      const cx = W / 2, cy = Hh / 2 + 4, R = Math.min(W, Hh) / 2 - 30, r0 = R * 0.3, t0 = Math.min(...S.map(s => s.ms)), t1 = Math.max(...S.map(s => s.ms));
+      const cx = W / 2, cy = Hh / 2 + 4, R = Math.min(W, Hh) / 2 - 30, r0 = R * 0.3, t0 = live ? RP.from : Math.min(...S.map(s => s.ms)), t1 = live ? RP.to : Math.max(...S.map(s => s.ms));
       const ang = ms => { const d = new Date(ms + 3 * 36e5), hr = d.getUTCHours() + d.getUTCMinutes() / 60; return hr / 24 * 2 * Math.PI - Math.PI / 2; };
       for (const f of [0.33, 0.66, 1]) h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r0 + (R - r0) * f) + '" fill="none" class="grid"/>';
       for (let hr = 0; hr < 24; hr += 3) { const a = hr / 24 * 2 * Math.PI - Math.PI / 2; h += '<line class="grid" x1="' + (cx + Math.cos(a) * r0) + '" y1="' + (cy + Math.sin(a) * r0) + '" x2="' + (cx + Math.cos(a) * R) + '" y2="' + (cy + Math.sin(a) * R) + '"/><text class="tick" x="' + (cx + Math.cos(a) * (R + 16)) + '" y="' + (cy + Math.sin(a) * (R + 16) + 4) + '" text-anchor="middle">' + String(hr).padStart(2, '0') + ':00</text>'; }
@@ -903,8 +912,10 @@
       for (const s of order) {
         const rr = r0 + (R - r0) * (t1 > t0 ? (s.ms - t0) / (t1 - t0) : 1), a = ang(s.ms), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr, rad = 3 + Math.min(1, Math.abs(s.d) / 1) * 8;
         OV.hits.push({ s, x, y, r: rad });
-        h += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + rad.toFixed(1) + '" style="fill:' + tone(s.d) + '" stroke="var(--line)" stroke-width="1.2" opacity=".9"/>';
+        h += '<circle' + (ent || s === cur ? ' class="' + (s === cur ? 'pop' : 'en-p') + '"' : '') + ' cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + rad.toFixed(1) + '" style="fill:' + tone(s.d) + dl(s.ms - t0, t1 - t0, 900) + '" stroke="var(--line)" stroke-width="1.2" opacity=".9"/>';
+        if (s === cur) h += ring(x, y, rad);
       }
+      if (live) { const rr = r0 + (R - r0) * Math.min(1, (RP.t - t0) / Math.max(1, t1 - t0)), a = ang(RP.t); h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(a) * rr).toFixed(1) + '" y2="' + (cy + Math.sin(a) * rr).toFixed(1) + '" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="5" fill="var(--line)"/>'; }
       const bins = new Array(8).fill(0); for (const s of S) bins[Math.floor(new Date(s.ms + 3 * 36e5).getUTCHours() / 3)]++;
       const bi = bins.indexOf(Math.max(...bins));
       ro = 'Точка — пост: угол — время суток, ближе к краю — новее, размер — сила реакции. Чаще всего он пишет с ' + String(bi * 3).padStart(2, '0') + ':00 до ' + String(bi * 3 + 3).padStart(2, '0') + ':00 по Москве (' + bins[bi] + ' из ' + S.length + ').';
@@ -917,7 +928,8 @@
         h += '<text class="tick" x="' + (lw - 6) + '" y="' + (m.t + ch * d + ch / 2 + 4) + '" text-anchor="end">' + WD[d] + '</text>';
         for (let hr = 0; hr < 24; hr++) {
           const a = grid[d][hr], x = lw + cw * hr, y = m.t + ch * d, p = a.length ? 18 + Math.round(a.length / mx * 72) : 0;
-          h += '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (cw - 2) + '" height="' + (ch - 2) + '" rx="3" style="fill:' + (a.length ? 'color-mix(in oklab, var(--acc) ' + p + '%, var(--paper))' : 'transparent') + '" stroke="' + (a.length ? 'var(--line)' : 'rgba(22,38,64,.12)') + '" stroke-width="1"/>';
+          const hot = cur && a.includes(cur);
+          h += '<rect' + ((ent && a.length) || hot ? ' class="' + (hot ? 'pop' : 'en-p') + '"' : '') + ' x="' + (x + 1) + '" y="' + (y + 1) + '" width="' + (cw - 2) + '" height="' + (ch - 2) + '" rx="3" style="fill:' + (a.length ? 'color-mix(in oklab, var(--acc) ' + p + '%, var(--paper))' : 'transparent') + (a.length ? dl(hr + d * 3, 40, 700) : '') + '" stroke="' + (hot ? 'var(--acc)' : a.length ? 'var(--line)' : 'rgba(22,38,64,.12)') + '" stroke-width="' + (hot ? 3 : 1) + '"/>';
           if (a.length) OV.hits.push({ x, y, w: cw, h: ch, s: a.length === 1 ? a[0] : null, lines: [[WD[d] + ', ' + String(hr).padStart(2, '0') + ':00–' + String(hr + 1).padStart(2, '0') + ':00'], [a.length + ' ' + plural(a.length, 'пост', 'поста', 'постов') + ', в среднем ' + sg(mean(a.map(s => s.d))) + '% за 15 минут'], [quote([...a].sort((p1, p2) => Math.abs(p2.d) - Math.abs(p1.d))[0].p, 90), 'tm']] });
         }
       }
@@ -927,15 +939,17 @@
     } else if (mode === 'sum') {
       const arr = [...S].sort((a, b) => a.ms - b.ms); let up = 0, dn = 0; const P = [[OV.t0, 0, 0, 0]];
       for (const s of arr) { if (s.w > 0) up += s.w; else dn += s.w; P.push([s.ms, up, dn, up + dn, s]); }
+      if (live) P.push([RP.t, up, dn, up + dn]);
       const lo = Math.min(0, ...P.map(p => p[2])) * 1.08, hi = Math.max(0, ...P.map(p => p[1])) * 1.08 || 1;
       const X = t => m.l + (t - OV.t0) / (OV.t1 - OV.t0) * iw, Y = v => m.t + (hi - v) / (hi - lo) * ih;
       h += axisY(lo, hi, Y, v => (v / 1e9 >= 1 || v / 1e9 <= -1 ? nf(v / 1e9, 0) + ' млрд' : nf(v / 1e6, 0) + ' млн'), 6);
       const tt = timeTicks(OV.t0, OV.t1, Math.max(3, Math.floor(iw / 96)));
       for (const t of tt.out) { const x = X(t); if (x < m.l + 18 || x > m.l + iw - 18) continue; h += '<text class="tick" x="' + x + '" y="' + (Hh - 10) + '" text-anchor="middle">' + tickFmt(t, tt.step) + '</text>'; }
       h += '<line class="axis" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
-      const line = (k, style, wdt) => { let d = ''; P.forEach((p, i) => { d += (i ? 'H' + X(p[0]).toFixed(1) + 'V' : 'M' + X(p[0]).toFixed(1) + ',') + Y(p[k]).toFixed(1); }); return '<path d="' + d + '" fill="none" style="stroke:' + style + '" stroke-width="' + wdt + '"/>'; };
-      h += line(1, 'var(--up)', 2.4) + line(2, 'var(--dn)', 2.4) + line(3, 'var(--line)', 3.4);
+      const line = (k, style, wdt, k2) => { let d = ''; P.forEach((p, i) => { d += (i ? 'H' + X(p[0]).toFixed(1) + 'V' : 'M' + X(p[0]).toFixed(1) + ',') + Y(p[k]).toFixed(1); }); return '<path' + (ent ? ' class="en-l" pathLength="1"' : '') + ' d="' + d + '" fill="none" style="stroke:' + style + (ent ? ';animation-delay:' + k2 + 'ms;animation-duration:1.4s' : '') + '" stroke-width="' + wdt + '"/>'; };
+      h += line(1, 'var(--up)', 2.4, 0) + line(2, 'var(--dn)', 2.4, 150) + line(3, 'var(--line)', 3.4, 300);
       const L = P[P.length - 1];
+      if (live) { h += '<line class="xh" x1="' + X(RP.t) + '" x2="' + X(RP.t) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/><circle class="hd" cx="' + X(RP.t) + '" cy="' + Y(L[3]) + '" r="6"/>'; if (cur) { const q = P.find(p => p[4] === cur); if (q) h += ring(X(q[0]), Y(q[3]), 5); } }
       h += '<text class="lab" x="' + (m.l + 8) + '" y="' + (Y(L[1]) + (Y(L[1]) < m.t + 20 ? 18 : -8)) + '" style="fill:var(--ink)">подорожания</text>';
       h += '<text class="lab" x="' + (m.l + 8) + '" y="' + (Y(L[2]) - 8) + '">удешевления</text>';
       if (OV.hover) {
@@ -953,12 +967,13 @@
         const x0 = (k % cols) * cw + 4, y0 = Math.floor(k / cols) * ch + 4, w = cw - 8, hh = ch - 8, r = relSeries(s, -30, 60).map(v => v);
         const vals = r.filter(v => v != null), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), pad = Math.max(0.02, (hi - lo) * 0.1);
         const gx = j => x0 + 8 + j / (r.length - 1) * (w - 16), gy = v => y0 + 40 + (hi + pad - v) / (hi - lo + 2 * pad) * (hh - 50);
-        h += '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + hh + '" rx="10" fill="#0b1e2b" stroke="var(--line)" stroke-width="2"/>';
+        h += '<g' + (ent || s === cur ? ' class="' + (s === cur ? 'pop' : 'en-p') + '" style="animation-delay:' + (s === cur ? 0 : Math.round(k / top.length * 700)) + 'ms"' : '') + '>';
+        h += '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + hh + '" rx="10" fill="#0b1e2b" stroke="' + (s === cur ? 'var(--acc)' : 'var(--line)') + '" stroke-width="' + (s === cur ? 4 : 2) + '"/>';
         h += '<line x1="' + gx(30) + '" x2="' + gx(30) + '" y1="' + (y0 + 38) + '" y2="' + (y0 + hh - 6) + '" style="stroke:var(--acc)" stroke-width="1.5"/>';
         let d = ''; r.forEach((v, j) => { if (v != null) d += (d ? 'L' : 'M') + gx(j).toFixed(1) + ',' + gy(v).toFixed(1); });
         h += '<path d="' + d + '" fill="none" style="stroke:' + (s.d >= 0 ? '#ff8a7a' : '#7fb8ff') + '" stroke-width="2"/>';
         h += '<text x="' + (x0 + 10) + '" y="' + (y0 + 17) + '" style="fill:#fbfbf6;stroke:none;font:600 12px var(--text)">' + esc(cut((s.p.text_ru || s.p.text || '').replace(/\s+/g, ' '), Math.floor(w / 7.2))) + '</text>';
-        h += '<text x="' + (x0 + 10) + '" y="' + (y0 + 32) + '" style="fill:#f0c75e;stroke:none;font:700 12px var(--text)">' + esc(money(s.w)) + ' · ' + dm(s.ms) + '</text>';
+        h += '<text x="' + (x0 + 10) + '" y="' + (y0 + 32) + '" style="fill:#f0c75e;stroke:none;font:700 12px var(--text)">' + esc(money(s.w)) + ' · ' + dm(s.ms) + '</text></g>';
         OV.hits.push({ s, x: x0, y: y0, w, h: hh, lines: [[quote(s.p, 160)], [sg(s.d) + '% за 15 минут, цена фразы ' + money(s.w) + ' в сутки'], [when(s.ms) + '. Нажмите, чтобы открыть эфир', 'tm']] });
       });
       ro = top.length + ' самых дорогих фраз периода: минутная цена за полчаса до и час после, розовая линия — момент фразы.';
@@ -976,7 +991,8 @@
       const X = v => m.l + (v + lim) / (2 * lim) * iw, Y = v => m.t + (top - v) / top * ih;
       h += axisY(0, top, Y, v => nf(v, 0) + '%', 5);
       for (const v of yTicks(-lim, lim, nar ? 4 : 8).o) h += '<text class="tick" x="' + X(v) + '" y="' + (Hh - 10) + '" text-anchor="middle">' + sg(v, 1) + '%</text>';
-      ha.forEach((v, j) => { const x = X(-lim + j * bw); h += '<rect x="' + (x + 1) + '" y="' + Y(v) + '" width="' + Math.max(1, X(-lim + (j + 1) * bw) - x - 2) + '" height="' + (m.t + ih - Y(v)) + '" rx="3" style="fill:color-mix(in oklab, var(--acc) 70%, var(--paper))" stroke="var(--line)" stroke-width="1.2"/>'; OV.hits.push({ x, y: m.t, w: X(-lim + (j + 1) * bw) - x, h: ih, lines: [['от ' + sg(-lim + j * bw, 2) + '% до ' + sg(-lim + (j + 1) * bw, 2) + '%'], ['после фраз: ' + nf(v, 1) + '% случаев'], ['обычные 15 минут: ' + nf(hb[j], 1) + '%', 'tm']] }); });
+      const cb = cur ? Math.max(0, Math.min(B - 1, Math.floor((cur.d + lim) / bw))) : -1;
+      ha.forEach((v, j) => { const x = X(-lim + j * bw); h += '<rect' + (ent ? ' class="en-g"' : '') + ' x="' + (x + 1) + '" y="' + Y(v) + '" width="' + Math.max(1, X(-lim + (j + 1) * bw) - x - 2) + '" height="' + (m.t + ih - Y(v)) + '" rx="3" style="fill:color-mix(in oklab, var(--acc) ' + (j === cb ? 100 : 70) + '%, var(--paper))' + dl(Math.abs(j - B / 2), B / 2, 500) + '" stroke="var(--line)" stroke-width="' + (j === cb ? 3 : 1.2) + '"/>'; OV.hits.push({ x, y: m.t, w: X(-lim + (j + 1) * bw) - x, h: ih, lines: [['от ' + sg(-lim + j * bw, 2) + '% до ' + sg(-lim + (j + 1) * bw, 2) + '%'], ['после фраз: ' + nf(v, 1) + '% случаев'], ['обычные 15 минут: ' + nf(hb[j], 1) + '%', 'tm']] }); });
       let d = ''; hb.forEach((v, j) => { d += (j ? 'L' : 'M') + X(-lim + j * bw).toFixed(1) + ',' + Y(v).toFixed(1) + 'L' + X(-lim + (j + 1) * bw).toFixed(1) + ',' + Y(v).toFixed(1); });
       h += '<path d="' + d + '" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="7 5"/>';
       h += '<line class="axis" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih) + '"/><line class="xh" x1="' + X(0) + '" x2="' + X(0) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/>';
