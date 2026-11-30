@@ -1,11 +1,11 @@
 {
- "run": "2026-11-30T23:47:57Z",
- "seconds": 54,
+ "run": "2026-11-30T23:49:33Z",
+ "seconds": 94,
  "events": 401,
  "states": {
-  "done": 269,
+  "done": 270,
   "closed": 127,
-  "pending": 5
+  "pending": 4
  },
  "source_failures": {
   "dukascopy": 1,
@@ -19,7 +19,7 @@
  "cnn": "ok: 38242 постов в архиве, 450 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
- "yahoo_calls": 3,
+ "yahoo_calls": 2,
  "translated": 8,
  "updated": [
   "ts-117470376164503349",
@@ -28,18 +28,19 @@
   "ts-116404390855989138",
   "ts-116290846597255331"
  ],
- "finished": 3,
- "histdata_months": 6,
+ "finished": 4,
+ "dukascopy_days": 3,
+ "histdata_months": 5,
  "backlog": 3,
  "untranslated": 0,
  "idle": 0,
  "series": {
-  "h1": 4314,
-  "m5": 2227
+  "h1": 4374,
+  "m5": 2226
  },
  "usd_rub": 82.3692,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-117470376164503349: URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>"
+  "dukascopy-day ts-117084962212047241: URLError: <urlopen error timed out>"
  ]
 }
