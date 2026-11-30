@@ -94,7 +94,7 @@
       el('p', 'lead', 'Цена фразы — на сколько за сутки подорожала бы или подешевела вся нефть мира, если бы цена через 15 минут после слов президента так и осталась. Считаем по каждой из ' + S.length + ' фраз с котировками.'));
     const hero = el('button', 'hero'); hero.type = 'button';
     const hl = el('div'); hl.append(el('div', 'hv', money(top.w)), el('div', 'hu', top.w > 0 ? 'в сутки: столько стоила миру самая дорогая фраза' : 'в сутки: столько миру сэкономила самая выгодная фраза'));
-    const hr = el('div'); hr.append(el('div', 'hq', quote(top.p, 220)), el('div', 'hm', when(top.ms) + '. ' + sg(top.d) + '% за 15 минут. Нажмите, чтобы посмотреть в эфире'));
+    const hr = el('div'); hr.append(el('div', 'hq', quote(top.p, 220)), el('div', 'hm', when(top.ms) + '. ' + sg(top.d) + '% за 15 минут, тебе ' + fmtMe(personal(top.b - top.a)) + ' в месяц на бензин. Нажмите, чтобы посмотреть в эфире'));
     hero.append(hl, hr); hero.addEventListener('click', () => openIn(top));
     const wrap = el('div', 'rk');
     for (const [list, cls, title] of [[up, 'up', 'После этих слов нефть дорожала'], [dn, 'dn', 'После этих — дешевела']]) {
@@ -303,6 +303,60 @@
   }
 
 
+  // ---------- события вокруг нефти и курс рубля ----------
+  const CTX = { events: [], on: true }, RATE = { usd_rub: null, date: null };
+  function loadJSON(id, url, done) {
+    const emb = $(id);
+    if (emb) { try { done(JSON.parse(emb.textContent)); } catch (e) {} return; }
+    fetch(url + '?v=' + Math.floor(Date.now() / 36e5)).then(r => r.ok ? r.json() : null).then(j => { if (j) done(j); }).catch(() => {});
+  }
+  function loadExtras() {
+    loadJSON('cs-context', 'data/context.json', j => {
+      CTX.events = (j.events || []).map(e => ({ ...e, ms: Date.parse(e.date + 'T12:00:00Z') })).filter(e => !isNaN(e.ms)).sort((a, b) => a.ms - b.ms);
+      if (tab === 'overview') drawOv();
+    });
+    loadJSON('cs-rates', 'data/rates.json', j => { if (j && j.usd_rub) { RATE.usd_rub = j.usd_rub; RATE.date = j.date; meUpdate(); } });
+  }
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+
+  // ---------- «Сколько это стоило тебе» ----------
+  const L_PER_BBL = 159;   // литров в баррели: 1 $ за баррель ≈ 0,63 цента за литр бензина
+  function liters() { try { const v = +localStorage.getItem('cs-liters'); return v > 0 ? v : 60; } catch (e) { return 60; } }
+  function setLiters(v) { try { localStorage.setItem('cs-liters', String(v)); } catch (e) {} }
+  function personal(dUsd) {   // изменение расходов на бензин за месяц при данном сдвиге Brent
+    if (dUsd == null) return null;
+    const usd = liters() * dUsd / L_PER_BBL;
+    return { usd, rub: RATE.usd_rub ? usd * RATE.usd_rub : null };
+  }
+  function fmtMe(p) {
+    if (!p) return '';
+    if (p.rub != null) { const a = Math.abs(p.rub); return (p.rub >= 0 ? '+' : '−') + nf(a, a < 10 ? 1 : 0) + ' ₽'; }
+    const a = Math.abs(p.usd) * 100; return (p.usd >= 0 ? '+' : '−') + nf(a, a < 10 ? 1 : 0) + ' ¢';
+  }
+  function meBuild() {
+    const under = document.querySelector('#v-air .under'); if (!under || $('me')) return;
+    const box = el('div', 'me'); box.id = 'me';
+    const lab = el('label', 'mel'); lab.append(document.createTextNode('Сколько это стоило тебе? Заправляю в месяц'));
+    const inp = document.createElement('input'); inp.type = 'number'; inp.id = 'meL'; inp.min = '1'; inp.max = '3000'; inp.step = '5'; inp.inputMode = 'numeric'; inp.value = String(liters());
+    lab.append(inp, document.createTextNode('литров'));
+    const r = el('p', 'mer'); r.id = 'meR'; r.setAttribute('aria-live', 'polite');
+    const n = el('p', 'men', 'В России цены на бензин регулируются и не идут за Brent напрямую, поэтому считаем как для американской заправки: каждый доллар за баррель — около 0,63 цента на литр. Рубли по курсу ЦБ.');
+    n.id = 'meN';
+    box.append(lab, r, n); under.after(box);
+    inp.addEventListener('input', () => { const v = Math.round(+inp.value); if (v > 0 && v <= 3000) { setLiters(v); meUpdate(); } });
+  }
+  function meUpdate() {
+    meBuild();
+    const r = $('meR'); if (!r) return;
+    const d = CS.delta(), p = personal(d);
+    if (!p) { r.textContent = 'Для этой фразы нет цены через 15 минут: биржа не торговала.'; return; }
+    const up = p.usd >= 0, year = p.rub != null ? p.rub * 12 : p.usd * 12;
+    r.replaceChildren(document.createTextNode('Если бы цена через 15 минут после фразы так и осталась, твой бензин за месяц ' + (up ? 'подорожал' : 'подешевел') + ' бы на '),
+      el('b', '', fmtMe(p).replace(/^[+−]/, '')), document.createTextNode(', за год — на ' + fmtMe({ usd: p.usd * 12, rub: p.rub != null ? year : null }).replace(/^[+−]/, '') + '.'));
+    const nEl = $('meN'); if (nEl && RATE.date) nEl.textContent = 'В России цены на бензин регулируются и не идут за Brent напрямую, поэтому считаем как для американской заправки: каждый доллар за баррель — около 0,63 цента на литр. Курс ЦБ на ' + RATE.date + ': ' + nf(RATE.usd_rub, 2) + ' ₽ за доллар.';
+  }
+  document.addEventListener('cs:show', meUpdate);
+
   // ---------- 0. Обзор: вся нефть и все фразы, с масштабом как на бирже ----------
   const RANGES = [['День', 864e5], ['Неделя', 7 * 864e5], ['Месяц', 30 * 864e5], ['3 месяца', 91 * 864e5], ['Всё', 0]];
   const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -350,7 +404,7 @@
     if (!OV.built) {
       OV.built = true;
       view.replaceChildren(el('h2', '', 'Нефть и слова президента'),
-        el('p', 'lead', 'Цена Brent с марта 2026 года. Розовые точки — фразы президента про нефть, войну и энергетику. «Реплей» прокручивает видимый период, и президент реагирует на каждый скачок. Наведите на точку, чтобы прочитать фразу, нажмите — откроется эфир с минутным графиком. График можно двигать мышью или пальцем, колесом мыши — менять масштаб.'));
+        el('p', 'lead', 'Цена Brent с марта 2026 года. Розовые точки — фразы президента про нефть, войну и энергетику, тёмные ромбы внизу — события вокруг нефти без его участия: удары, Ормузский пролив, решения ОПЕК+, выпуск резервов. «Реплей» прокручивает видимый период, и президент реагирует на каждый скачок. Наведите на точку или ромб, чтобы прочитать, что случилось; клик по точке открывает эфир. График можно двигать мышью или пальцем, колесом мыши — менять масштаб.'));
       const box = el('div', 'ov'), bar = el('div', 'ovbar'), rng = el('div', 'rng');
       rng.setAttribute('role', 'group'); rng.setAttribute('aria-label', 'Период');
       for (const [name] of RANGES) {
@@ -358,6 +412,11 @@
         b.addEventListener('click', () => setRange(name));
         rng.append(b);
       }
+      const tg = el('button', 'ovtg'); tg.type = 'button'; tg.setAttribute('aria-pressed', 'true');
+      tg.append(el('i'), document.createTextNode('События'));
+      tg.title = 'Показать события вокруг нефти: войну, Ормуз, ОПЕК+, выпуск резервов';
+      tg.addEventListener('click', () => { CTX.on = !CTX.on; tg.setAttribute('aria-pressed', String(CTX.on)); drawOv(); });
+      rng.append(tg);
       const ro = el('p', 'ovro'); ro.id = 'ovro'; ro.setAttribute('aria-live', 'polite');
       bar.append(rng, ro);
       const c = el('div', 'ovc'); c.id = 'ovc'; c.tabIndex = 0;
@@ -413,8 +472,10 @@
       const was = OV.drag.moved; OV.drag = null; c.classList.remove('drag');
       if (!was && e.type === 'pointerup') {
         const g = geo(), x = e.clientX - g.r.left, y = e.clientY - g.r.top;
-        const m = nearMark(x, y, e.pointerType === 'touch' ? 22 : 12);
+        const rad = e.pointerType === 'touch' ? 22 : 12, m = nearMark(x, y, rad), cm = m ? null : nearCtx(x, y, rad);
         if (m) openIn(m.s);
+        else if (cm && e.pointerType !== 'touch') window.open(cm.e.url, '_blank', 'noopener');
+        else if (cm) { OV.hover = { x: cm.x, y: cm.y }; drawOv(); }
         else if (e.pointerType === 'touch') { OV.hover = { x, y }; drawOv(); }
       }
     };
@@ -432,6 +493,11 @@
       else if (e.key === '-' || e.key === '_') { zoomAt(0.5, 1.4); e.preventDefault(); }
     });
     new ResizeObserver(() => { if (tab === 'overview') drawOv(); }).observe(c);
+  }
+  function nearCtx(x, y, rad) {
+    let best = null, bd = rad * rad;
+    for (const m of OV.cmarks || []) { const d = (m.x - x) ** 2 + (m.y - y) ** 2; if (d < bd) { bd = d; best = m; } }
+    return best;
   }
   function nearMark(x, y, rad) {
     let best = null, bd = rad * rad;
@@ -509,16 +575,30 @@
       h += '<text class="cl" x="' + ax + '" y="' + (up ? ly - 8 : ly) + '" text-anchor="' + anc + '">' + esc(q) + '</text>';
       h += '<text class="cls" x="' + ax + '" y="' + (up ? ly + 8 : ly + 16) + '" text-anchor="' + anc + '">' + esc(sub) + '</text>';
     }
+    OV.cmarks = [];
+    if (CTX.on) for (const e of CTX.events) {
+      if (e.ms < OV.t0 || e.ms > OV.t1 || e.ms > upto) continue;
+      const x = X(e.ms), y = m.t + ih - 10; if (x < m.l || x > m.l + iw) continue;
+      OV.cmarks.push({ e, x, y });
+      h += '<line class="cxl" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + m.t + '" y2="' + (y - 7) + '"/>';
+      const on = RP.news && RP.news.e === e && performance.now() < RP.news.until;
+      h += '<rect class="cxd' + (on ? ' on' : '') + '" x="' + (x - 6).toFixed(1) + '" y="' + (y - 6) + '" width="12" height="12" transform="rotate(45 ' + x.toFixed(1) + ' ' + y + ')"/>';
+    }
     for (const mk of OV.marks) h += '<circle class="qd" cx="' + mk.x.toFixed(1) + '" cy="' + mk.y.toFixed(1) + '" r="' + (RP.cur === mk.s ? r + 4 : r) + '"/>';
     if (upto < Infinity && upto >= OV.t0) { const pv = priceAt(pts, upto); if (pv != null) h += '<line class="xh" x1="' + X(upto) + '" x2="' + X(upto) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/><circle class="hd" cx="' + X(upto).toFixed(1) + '" cy="' + Y(pv).toFixed(1) + '" r="6.5"/>'; }
     OV.lohi = [lo, hi];
     // курсор
     const tip = $('ovtip'); tip.hidden = true;
     if (OV.hover && !RP.on) {
-      const mk = nearMark(OV.hover.x, OV.hover.y, 12);
-      if (mk) {
+      const mk = nearMark(OV.hover.x, OV.hover.y, 12), cm = mk ? null : nearCtx(OV.hover.x, OV.hover.y, 12);
+      if (cm) {
+        h += '<rect class="cxd on" x="' + (cm.x - 8) + '" y="' + (cm.y - 8) + '" width="16" height="16" transform="rotate(45 ' + cm.x + ' ' + cm.y + ')"/>';
+        tip.replaceChildren(el('b', '', cm.e.title), el('span', '', cm.e.text), el('span', 'tm', dm(cm.e.ms) + ', ' + cm.e.kind + '. Источник: ' + host(cm.e.url) + ', нажмите, чтобы открыть'));
+        placeTip(tip, cm.x, cm.y - 6, W);
+      } else if (mk) {
         h += '<circle class="hd" cx="' + mk.x + '" cy="' + mk.y + '" r="' + (r + 3) + '"/>';
-        tip.replaceChildren(el('b', '', quote(mk.s.p, 150)), el('span', '', sg(mk.s.d) + '% за 15 минут, цена фразы ' + money(mk.s.w) + ' в сутки'), el('span', 'tm', when(mk.s.ms) + '. Нажмите, чтобы открыть эфир'));
+        const me = personal(mk.s.b - mk.s.a);
+        tip.replaceChildren(el('b', '', quote(mk.s.p, 150)), el('span', '', sg(mk.s.d) + '% за 15 минут, цена фразы ' + money(mk.s.w) + ' в сутки'), el('span', '', 'Тебе: ' + fmtMe(me) + ' в месяц на бензин'), el('span', 'tm', when(mk.s.ms) + '. Нажмите, чтобы открыть эфир'));
         placeTip(tip, mk.x, mk.y, W);
       } else if (OV.hover.x >= m.l && OV.hover.x <= m.l + iw) {
         const t = OV.t0 + (OV.hover.x - m.l) / iw * (OV.t1 - OV.t0), k = lowerBound(pts, t + 1) - 1;
@@ -547,7 +627,7 @@
       RP.from = Math.max(OV.t0, first ? first[0] : OV.t0); RP.to = Math.min(OV.t1, lastP ? lastP[0] : OV.t1);
       RP.t = RP.from; RP.speed = (RP.to - RP.from) / rpDuration();
       RP.list = stats().filter(x => x.ms >= RP.from && x.ms <= RP.to).sort((a, b) => a.ms - b.ms);
-      RP.k = 0; RP.cur = null; RP.pause = RP.list.length <= 25; RP.p0 = priceAt(pts, RP.from); RP.was = 0; RP.hold = 0;
+      RP.k = 0; RP.ck = 0; RP.news = null; RP.cur = null; RP.pause = RP.list.length <= 25; RP.p0 = priceAt(pts, RP.from); RP.was = 0; RP.hold = 0;
       pz().on(); pz().moodTo('calm'); pz().act('wave', true);
     }
     RP.on = true; RP.last = performance.now(); btnRp(); requestAnimationFrame(stepRp);
@@ -564,7 +644,7 @@
   function sayRp(s) {
     const b = $('ovb'); if (!b) return;
     const ps = b.querySelectorAll('p'); ps[0].textContent = quote(s.p, 400); b.querySelector('.bsc').scrollTop = 0;
-    ps[1].textContent = when(s.ms) + '. Через 15 минут ' + sg(s.d) + '%, цена фразы ' + money(s.w) + ' в сутки.';
+    ps[1].textContent = when(s.ms) + '. Через 15 минут ' + sg(s.d) + '%, цена фразы ' + money(s.w) + ' в сутки, тебе ' + fmtMe(personal(s.b - s.a)) + ' в месяц на бензин.';
   }
   function stepRp(now) {
     if (!RP.on || tab !== 'overview') return;
@@ -577,6 +657,9 @@
         if (RP.pause) { RP.t = Math.max(prevT, s.ms); RP.hold = now + 900; sayRp(s); pz().flash(); pz().speak(s.p.text_ru || s.p.text); break; }
         if (now - RP.sigT > 900) { sayRp(s); RP.sigT = now; }
       }
+    }
+    while (CTX.on && RP.ck < CTX.events.length && CTX.events[RP.ck].ms <= RP.t) {
+      const e = CTX.events[RP.ck++]; if (e.ms >= RP.from) RP.news = { e, until: now + 3200 };
     }
     // реакция: насколько заметно цена сдвинулась за последние 1/40 видимого периода
     const [lo, hi] = OV.lohi || [0, 1], R = Math.max(1e-6, hi - lo), win = (RP.to - RP.from) / 40;
@@ -600,7 +683,8 @@
       const fr = (p - lo) / R; pz().scene(fr, p, RP.p0); pz().look(fr);
       const md2 = pz().mood, head = low ? 'НЕФТЯНИКИ ТЕРПЯТ УБЫТКИ' : { shock: 'СРОЧНО: НЕФТЬ ВЗЛЕТЕЛА', nervous: 'НЕФТЬ ДОРОЖАЕТ', angry: 'НЕФТЬ ДОРОЖАЕТ', joy: 'НЕФТЬ РУХНУЛА', pleased: 'НЕФТЬ ДЕШЕВЕЕТ', uneasy: 'НЕФТЬ ДОРОЖЕ, ЧЕМ В НАЧАЛЕ', smug: 'НЕФТЬ ДЕШЕВЛЕ, ЧЕМ В НАЧАЛЕ' }[md2] || 'РЫНОК ЖДЁТ';
       const d = mskD(RP.t);
-      pz().ticker('ОБЗОР', 'BRENT ' + nf(p) + ' $   •   ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()].toUpperCase() + ' ' + d.getUTCFullYear() + '   •   ' + head + (RP.p0 != null ? '   •   С НАЧАЛА ' + sg(pct(RP.p0, p)) + '%' : ''));
+      const news = RP.news && now < RP.news.until ? 'НОВОСТИ: ' + RP.news.e.title.toUpperCase() + '   •   ' : '';
+      pz().ticker(news ? 'НОВОСТИ' : 'ОБЗОР', news + 'BRENT ' + nf(p) + ' $   •   ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()].toUpperCase() + ' ' + d.getUTCFullYear() + '   •   ' + head + (RP.p0 != null ? '   •   С НАЧАЛА ' + sg(pct(RP.p0, p)) + '%' : ''));
     }
     drawOv();
     if (RP.t >= RP.to && now >= RP.hold) { RP.on = false; btnRp(); return; }
@@ -646,6 +730,8 @@
   addEventListener('hashchange', fromHash);
   document.addEventListener('cs:data', () => { statsKey = ''; if (tab === 'game' && G.rounds.length) return; if (tab !== 'air') RENDER[tab](); });
   loadSeries();
+  loadExtras();
+  meUpdate();
   document.addEventListener('cs:words', () => { if (tab === 'words') words(); });
   let rz = 0;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const s = $('gc'); if (tab === 'game' && s && G.rounds[G.k]) drawGame(s, series(G.rounds[G.k]), G.answered ? 1 : 0); }, 150); });

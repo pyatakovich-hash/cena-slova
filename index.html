@@ -579,6 +579,24 @@ svg text{stroke:var(--paper)}
   .right .bubble .bsc,.ovr .bubble .bsc{flex:1;min-height:0}
 }
 @media(max-width:860px){.stage>.about{grid-column:auto}}
+/* context events on the overview */
+.cxl{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4;opacity:.35}
+.cxd{fill:var(--line);stroke:var(--paper);stroke-width:2}
+.cxd.on{fill:var(--gold);stroke:var(--line)}
+.cxt{fill:var(--mut);font:600 11px var(--text)}
+.ovtg{font:600 14px/1 var(--text);min-height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:2px 2px 0 var(--line);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.ovtg i{width:10px;height:10px;background:var(--line);transform:rotate(45deg);display:inline-block}
+.ovtg[aria-pressed=false]{color:var(--mut);box-shadow:none}
+.ovtg[aria-pressed=false] i{background:transparent;border:2px solid var(--mut)}
+.ovtg:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* personal calculator */
+.me{margin-top:12px;border:2px solid var(--line);border-radius:14px;padding:10px 14px 12px;background:#fff7dc}
+.mel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font:600 15px/1.3 var(--text);color:var(--ink)}
+.mel input{width:5.2em;font:600 16px/1 var(--text);padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.mel input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mer{margin:6px 0 0;font:500 15px/1.45 var(--text);color:var(--ink)}
+.mer b{font:700 18px/1.2 var(--disp)}
+.men{margin:6px 0 0;font-size:12.5px;line-height:1.4;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -934,6 +952,7 @@ function show(ev){
   bubble(focus);setMood(E.last>=0?moodAt(restI):'calm');readout();
   $('meta').textContent='Brent, $ за баррель, время московское. Котировки: '+(SRC[E.prices.source]||E.prices.source)+'.';
   updBtn();draw();
+  document.dispatchEvent(new CustomEvent('cs:show'));
 }
 function label(e){const t=Date.parse(e.phrases[0].time),txt=e.title||e.phrases[0].text_ru||e.phrases[0].text||'';return dm(t)+', '+hm(t)+': '+cut(txt.replace(/\s+/g,' '),52)}
 async function load(first){
@@ -954,7 +973,7 @@ function openEv(id,j){
   if(j!=null&&E.ph[j]){focus=j;bubble(j);restI=Math.min(E.ph[j].i+2,Math.max(E.last,0));setMood(moodAt(restI));draw()}
   try{history.replaceState(null,'','#'+encodeURIComponent(id))}catch(_){}
 }
-const CS=window.CS={get events(){return EVS},get current(){return E&&E.id},words:null,DEMAND,FLOOR,fmt:{nf,sg,dm,hm,cut,pct,money},open:openEv,
+const CS=window.CS={get events(){return EVS},get current(){return E&&E.id},words:null,DEMAND,FLOOR,fmt:{nf,sg,dm,hm,cut,pct,money},open:openEv,delta(){if(!E)return null;const w=worth();return w==null?null:w/DEMAND},
   pause(){if(playing){playing=false;updBtn()}if(cur){try{cur.stop()}catch(e){}cur=null}speech=null},redraw(){draw()},
   // управление президентом из других вкладок (обзорный реплей)
   puppet:{on(){EXT=true},off(){EXT=false;crawlKey='';crawl()},moodTo:m=>setMood(m),ease:m=>easeMood(m),act:(n,f)=>doAct(n,f),

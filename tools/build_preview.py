@@ -13,6 +13,10 @@ emb = ('<script id="cs-data" type="application/json">' + dump(ev) + '</script>\n
 bp = os.path.join(ROOT, 'data', 'brent.json')
 if os.path.exists(bp):
     emb += '\n<script id="cs-brent" type="application/json">' + dump(json.load(open(bp))) + '</script>'
+for name, sid in (('context.json', 'cs-context'), ('rates.json', 'cs-rates')):
+    fp = os.path.join(ROOT, 'data', name)
+    if os.path.exists(fp):
+        emb += '\n<script id="' + sid + '" type="application/json">' + dump(json.load(open(fp))) + '</script>'
 html = html.replace('<!--EMBED-->', emb)
 for o in outs:
     open(o, 'w').write(html)
