@@ -626,6 +626,39 @@ svg text{stroke:var(--paper)}
 .ovx h3{margin:0 0 2px;font:700 16px/1.3 var(--disp)}
 .ovx p{margin:0;font:400 15px/1.55 var(--text);color:var(--ink)}
 .ovx .k{font-weight:700}
+/* mobile: Trump and his phrase stay to the right of the chart, as on desktop.
+   Cards are drawn by the grid's own ::before/::after so the chart, the bar and the extras can sit in different rows. */
+@media(max-width:860px){
+  #v-air.stage{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto auto 14px auto auto;column-gap:10px;row-gap:0;align-items:stretch}
+  #v-air.stage::before,#v-air.stage::after,.ovgrid::before,.ovgrid::after{content:'';background:var(--paper);border:var(--cut);border-radius:18px;box-shadow:var(--drop)}
+  #v-air.stage::before{grid-column:1;grid-row:1/3}
+  #v-air.stage::after{grid-column:1/-1;grid-row:4/6}
+  #v-air>section:first-child{display:contents}
+  #v-air .meta{grid-column:1;grid-row:1;position:relative;z-index:1;margin:0;padding:10px 10px 2px;font-size:11.5px;line-height:1.35}
+  #v-air #mf{grid-column:1;grid-row:2;z-index:1;margin:0 4px 8px;height:clamp(320px,52vh,440px)}
+  #v-air .under{grid-column:1/-1;grid-row:4;position:relative;z-index:1;margin:0;padding:12px}
+  #v-air .me{grid-column:1/-1;grid-row:5;position:relative;z-index:1;margin:0 12px 12px}
+  #v-air>.right{grid-column:2;grid-row:1/3}
+  .ovgrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 12px auto auto;column-gap:10px;row-gap:0;align-items:stretch}
+  .ovgrid::before{grid-column:1/-1;grid-row:1}
+  .ovgrid::after{grid-column:1;grid-row:3}
+  .ovl,.ovgrid .ov{display:contents}
+  .ovbar{grid-column:1/-1;grid-row:1;position:relative;z-index:1;margin:0;padding:12px}
+  .ovc{grid-column:1;grid-row:3;z-index:1;margin:8px 2px 6px 4px;height:clamp(320px,52vh,440px)}
+  .ovgrid>.ovr{grid-column:2;grid-row:3}
+  .ovbelow{grid-column:1/-1;grid-row:4;margin-top:4px}
+  .right,.ovr{max-width:none;width:100%;margin:0;gap:12px}
+  .right .bubble,.ovr .bubble{order:0;height:0;flex:1 1 auto;min-height:96px;display:flex;flex-direction:column;padding:10px 10px 10px 12px;border-radius:14px}
+  .right .bubble .bsc,.ovr .bubble .bsc{flex:1;min-height:0}
+  .right .tv,.ovr .tv{order:1;border-radius:14px;box-shadow:3px 3px 0 var(--line)}
+  .right .bubble::before,.ovr .bubble::before{top:auto;bottom:-15px;margin-left:-12px;border:12px solid transparent;border-top-color:var(--line);border-bottom:0}
+  .right .bubble::after,.ovr .bubble::after{top:auto;bottom:-10px;margin-left:-9px;border:9px solid transparent;border-top-color:var(--paper);border-bottom:0}
+  .right .bt,.ovr .bt{font-size:13.5px;line-height:1.35}
+  .right .bsc,.ovr .bsc{overflow-wrap:anywhere}
+  .right .be,.ovr .be{font-size:12px;margin-top:4px}
+  .right .bm,.ovr .bm{font-size:11px;margin-top:5px}
+  .tv .crawl{height:20px;font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -812,7 +845,8 @@ function draw(){
   for(const p of T.out)h+='<line class="grid" x1="'+m.l+'" x2="'+(m.l+iw)+'" y1="'+y(p)+'" y2="'+y(p)+'"/><text class="tick" x="'+(W-4)+'" y="'+(y(p)+4)+'" text-anchor="end">'+nf(p,dg)+'</text>';
   h+='<line class="axis" x1="'+m.l+'" x2="'+(m.l+iw)+'" y1="'+(m.t+ih)+'" y2="'+(m.t+ih)+'"/>';
   const every=(E.N>150?30:15)*(nar?2:1);
-  for(let i=0;i<E.N;i++){const t=E.st+i*E.step,q=mskT(t);if((q.h*60+q.m)%every===0&&x(i)>24&&x(i)<m.l+iw-20)h+='<text class="tick" x="'+x(i)+'" y="'+(H-8)+'" text-anchor="middle">'+hm(t)+'</text>'}
+  let tR=-1e9;
+  for(let i=0;i<E.N;i++){const t=E.st+i*E.step,q=mskT(t);if((q.h*60+q.m)%every===0&&x(i)>24&&x(i)<m.l+iw-20){const xi=x(i);if(xi-19<tR+8)continue;tR=xi+19;h+='<text class="tick" x="'+xi+'" y="'+(H-8)+'" text-anchor="middle">'+hm(t)+'</text>'}}
   let d='',pen=false;const lim=Math.min(Math.floor(play),E.N-1);
   for(let i=0;i<=lim;i++){const v=E.v[i];if(v==null){pen=false;continue}d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);pen=true}
   if(play%1&&lim+1<E.N&&E.v[lim]!=null&&E.v[lim+1]!=null)d+='L'+x(play).toFixed(1)+','+y(E.v[lim]+(E.v[lim+1]-E.v[lim])*(play-lim)).toFixed(1);

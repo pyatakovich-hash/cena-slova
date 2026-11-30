@@ -568,7 +568,14 @@
     for (const p of yt.o) h += '<line class="grid" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(p) + '" y2="' + Y(p) + '"/><text class="tick" x="' + (W - 4) + '" y="' + (Y(p) + 4) + '" text-anchor="end">' + nf(p, dg) + '</text>';
     h += '<line class="axis" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih) + '"/>';
     const tt = timeTicks(OV.t0, OV.t1, Math.max(3, Math.floor(iw / (nar ? 78 : 96))));
-    for (const t of tt.out) { const x = X(t); if (x < m.l + 18 || x > m.l + iw - 18) continue; h += '<line class="grid" x1="' + x + '" x2="' + x + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/><text class="tick" x="' + x + '" y="' + (Hh - 8) + '" text-anchor="middle">' + tickFmt(t, tt.step) + '</text>'; }
+    let tickR = -Infinity;   // подписи не налезают друг на друга на узком экране
+    for (const t of tt.out) {
+      const x = X(t); if (x < m.l + 18 || x > m.l + iw - 18) continue;
+      h += '<line class="grid" x1="' + x + '" x2="' + x + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/>';
+      const lbl = tickFmt(t, tt.step), hw = lbl.length * 3.6;
+      if (x - hw < tickR + 8) continue; tickR = x + hw;
+      h += '<text class="tick" x="' + x + '" y="' + (Hh - 8) + '" text-anchor="middle">' + lbl + '</text>';
+    }
     let d = '', prev = null;
     const upto = RP.on || RP.t ? RP.t : Infinity;
     for (const [t, p] of vis) { if (t > upto) break; d += (prev != null && t - prev <= gap ? 'L' : 'M') + X(t).toFixed(1) + ',' + Y(p).toFixed(1); prev = t; }
@@ -578,7 +585,7 @@
     const r = inView.length > 150 ? 3.6 : inView.length > 50 ? 4.6 : 6;
     for (const s of inView) { if (s.ms > upto) continue; const p = priceAt(pts, s.ms); if (p == null) continue; const x = X(s.ms); if (x < m.l || x > m.l + iw) continue; OV.marks.push({ s, x, y: Y(p) }); }
     // подписи к двум самым дорогим фразам в окне, без наложений
-    const big = upto < Infinity ? [] : [...OV.marks].sort((p1, p2) => Math.abs(p2.s.w) - Math.abs(p1.s.w)).slice(0, nar ? 1 : 2), boxes = [];
+    const big = upto < Infinity || iw < 220 ? [] : [...OV.marks].sort((p1, p2) => Math.abs(p2.s.w) - Math.abs(p1.s.w)).slice(0, nar ? 1 : 2), boxes = [];
     for (const mk of big) {
       const q = quote(mk.s.p, nar ? 26 : 40), sub = dm(mk.s.ms) + ', ' + money(mk.s.w) + ' в сутки';
       const w = Math.max(q.length * 7, sub.length * 6.4), right = mk.x < m.l + iw * 0.55, ax = mk.x + (right ? 8 : -8), anc = right ? 'start' : 'end';
