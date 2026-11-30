@@ -1,11 +1,11 @@
 {
- "run": "2026-11-30T00:08:49Z",
- "seconds": 159,
+ "run": "2026-11-30T00:12:02Z",
+ "seconds": 99,
  "events": 401,
  "states": {
   "done": 270,
-  "closed": 29,
-  "pending": 102
+  "closed": 32,
+  "pending": 99
  },
  "source_failures": {
   "dukascopy": 1,
@@ -40,14 +40,14 @@
   "ts-116366146721038653",
   "ts-116263563453969628"
  ],
- "finished": 5,
- "dukascopy_days": 3,
- "histdata_months": 7,
- "backlog": 102,
+ "finished": 7,
+ "dukascopy_days": 2,
+ "histdata_months": 8,
+ "backlog": 99,
  "untranslated": 0,
  "idle": 0,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-117084962212047241: URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>"
+  "dukascopy-day ts-117369363664701946: TimeoutError: The read operation timed out"
  ]
 }
