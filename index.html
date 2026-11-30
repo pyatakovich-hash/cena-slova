@@ -995,7 +995,7 @@ function voice(clip,phrase){
 }
 // звуковые эффекты и музыка, которая играет график (техно или гитара): настоящие записи CC0, список в audio/sfx/README.md
 const GS=[['G2',43],['C3',48],['E3',52],['Gs3',56],['C4',60],['E4',64],['Gs4',68],['C5',72],['E5',76],['Gs5',80]];
-const TK=['kick','hat','open','clap','crash','rim','bass','pluck'].map(n=>'t-'+n);
+const TK=['kick','kick2','hat','open','clap','crash','rim','bass','sub','pluck'].map(n=>'t-'+n);
 const SFXN=['intro','pop','applause','gasp','wahwah','cash','sparkle','fanfare',...GS.map(g=>'g-'+g[0]),...TK],SBUF={},lastSfx={};
 let music=(()=>{try{return localStorage.getItem('cs-music')||'techno'}catch(e){return 'techno'}})();
 let sfxBus=null,sfxLoading=null,toneWant=null,toneHush=0,gTimer=0,gNext=0,gBeat=0,gFr=.5,gQuiet=false,gMode=null,gGain=null,gStyle='';
@@ -1037,9 +1037,20 @@ function gTick(){
   }
 }
 // техно: живые сэмплы драм-машины, бас и плак. Цена — высота плака, настроение — темп и сколько слоёв играет
-function hit(n,g,at,rate=1){
+// dur — обрезать ноту (для катящегося баса), bus — куда подать (бас идёт через перегруз)
+function hit(n,g,at,rate=1,dur=0,bus=null){
   const b=SBUF[n];if(!b||!gGain)return;
-  const src=AC.createBufferSource(),v=AC.createGain();src.buffer=b;src.playbackRate.value=rate;v.gain.value=g;src.connect(v);v.connect(gGain);src.start(at);
+  const src=AC.createBufferSource(),v=AC.createGain();src.buffer=b;src.playbackRate.value=rate;v.gain.setValueAtTime(g,at);
+  src.connect(v);v.connect(bus||gGain);src.start(at);
+  if(dur){v.gain.setValueAtTime(g,at+dur);v.gain.linearRampToValueAtTime(0,at+dur+.025);src.stop(at+dur+.04)}
+}
+// жирный хардовый бас: синт-бас через перегруз и фильтр плюс чистый саб снизу
+function bassBus(){
+  const drive=AC.createGain(),sh=AC.createWaveShaper(),lp=AC.createBiquadFilter(),out=AC.createGain(),c=new Float32Array(2048);
+  for(let i=0;i<2048;i++){const x=i/1023.5-1;c[i]=Math.tanh(3.5*x)/Math.tanh(3.5)}
+  sh.curve=c;sh.oversample='4x';drive.gain.value=1.8;lp.type='lowpass';lp.frequency.value=1200;lp.Q.value=1.1;out.gain.value=.7;
+  drive.connect(sh);sh.connect(lp);lp.connect(out);out.connect(gGain);
+  return {in:drive,lp};
 }
 const T_BPM={bored:118,calm:122,pleased:124,smug:124,joy:126,uneasy:126,nervous:130,angry:132,shock:136};
 const T_LVL={bored:0,calm:1,pleased:1,smug:1,joy:2,uneasy:2,nervous:3,angry:3,shock:4};
@@ -1050,13 +1061,20 @@ function tTick(){
     const md=gMode?(gMode==='min'?'nervous':'pleased'):mood,lvl=T_LVL[md]??1,st=60/(T_BPM[md]||124)/4;
     const k=gBeat%16,bar=Math.floor(gBeat/16),t=gNext,q=gQuiet||performance.now()<toneHush;gBeat++;
     const minor=gMode?gMode==='min':['uneasy','nervous','angry','shock'].includes(md);
-    if(lvl>0&&k%4===0)hit('t-kick',.9,t);
+    if(lvl>0&&k%4===0){hit('t-kick',.9,t);if(lvl>=2)hit('t-kick2',.45+.1*lvl,t)}
     if(k%4===2)hit('t-open',lvl?.3:.2,t);
     if(lvl>=2||k%2===0)hit('t-hat',k%2?.14:.22,t);
     if(lvl>=2&&(k===4||k===12))hit('t-clap',.5,t);
     if(lvl>=3&&[3,7,11,14].includes(k))hit('t-rim',.3,t);
     if(lvl>=4&&k===0&&bar%2===0)hit('t-crash',.3,t);
-    if(lvl>0&&(k%4===2||(lvl>=3&&k%4===3)))hit('t-bass',.75,t,lvl>=4&&k===10?2:1);
+    // бас: на слабую долю, а когда напряжённо — «катится» тремя нотами между бочками
+    const B=gGain._bass;
+    if(B){B.lp.frequency.setTargetAtTime(900+lvl*450,t,.2)}
+    if(lvl>0&&(k%4===2||(lvl>=2&&k%4!==0))){
+      const oct=lvl>=4&&(k===10||k===14)?2:1,acc=k%4===2,d=lvl>=2?st*.85:st*1.8;
+      if(B)hit('t-bass',acc?.9:.65,t,oct,d,B.in);
+      hit('t-sub',acc?.8:.55,t,1.3348*oct,d);
+    }
     if(!q&&T_PL[lvl>=3?1:0].includes(k)){
       const sc=SCALE[minor?'min':'maj'],idx=Math.round(Math.max(0,Math.min(1,gFr))*9),semi=12*Math.floor(idx/5)+sc[idx%5]-12;
       hit('t-pluck',.42,t,2**(semi/12));
@@ -1069,7 +1087,7 @@ function toneOn(owner){
   sfxLoad();gStyle=music;gGain=AC.createGain();gGain.gain.value=gStyle==='techno'?.75:.9;
   // мягкий лимитер, чтобы бочка, бас и хлопок вместе не перегружали динамики телефона
   const lim=AC.createDynamicsCompressor();lim.threshold.value=-12;lim.knee.value=8;lim.ratio.value=6;lim.attack.value=.004;lim.release.value=.18;
-  gGain.connect(lim);lim.connect(sfxBus);gGain._lim=lim;
+  gGain.connect(lim);lim.connect(sfxBus);gGain._lim=lim;if(gStyle==='techno')gGain._bass=bassBus();
   gNext=AC.currentTime+.05;gBeat=0;clearInterval(gTimer);gTimer=setInterval(gStyle==='techno'?tTick:gTick,40);
 }
 function setMusic(m){
