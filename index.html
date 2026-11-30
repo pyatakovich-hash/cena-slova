@@ -322,7 +322,8 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 .tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .view[hidden]{display:none!important}
-body:not([data-tab=air]) .ctl{display:none}
+body:not([data-tab=air]) .ctl>:not(#snd){display:none}
+body:not([data-tab=air]):not([data-tab=overview]):not([data-tab=game]) .ctl{display:none}
 /* fuel board */
 .under{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 22px;margin-top:6px}
 .under .ro{flex:1 1 320px;margin:0}
@@ -767,7 +768,7 @@ svg text{stroke:var(--paper)}
       <li>Цена фразы — на сколько за сутки подорожала бы или подешевела вся нефть мира, если бы цена через 15 минут после слов так и осталась. Спрос — 102,5 млн баррелей в сутки по прогнозу МЭА.</li>
       <li>Табло бензина и калькулятор переводят тот же сдвиг в цену галлона в США и в ваш месячный бензин в рублях.</li>
     </ul>
-    <p class="ab-src">Источники: посты — <a href="https://ix.cnn.io/data/truth-social/truth_archive.json" target="_blank" rel="noopener">CNN</a>, выступление — <a href="https://www.govinfo.gov/app/details/DCPD-202600220" target="_blank" rel="noopener">govinfo.gov</a>, котировки — <a href="https://www.dukascopy.com/swiss/english/marketwatch/historical/" target="_blank" rel="noopener">Dukascopy</a>, <a href="https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/bcousd" target="_blank" rel="noopener">HistData</a> и <a href="https://finance.yahoo.com/quote/BZ%3DF/" target="_blank" rel="noopener">Yahoo Finance</a>, спрос — <a href="https://www.ogj.com/general-interest/economics-markets/news/55404447/iea-sees-oil-demand-decline-deepening-as-middle-east-disruptions-persist" target="_blank" rel="noopener">МЭА</a>, бензин — <a href="https://gasprices.aaa.com/?p=5267" target="_blank" rel="noopener">AAA</a>, курс — <a href="https://www.cbr.ru/currency_base/daily/" target="_blank" rel="noopener">Банк России</a>, события — <a href="https://github.com/pyatakovich-hash/cena-slova/blob/main/data/context.json" target="_blank" rel="noopener">список с источниками</a>, код — <a href="https://github.com/pyatakovich-hash/cena-slova" target="_blank" rel="noopener">GitHub</a>. Данные обновляются каждые 15 минут, переводы машинные.</p>
+    <p class="ab-src">Источники: посты — <a href="https://ix.cnn.io/data/truth-social/truth_archive.json" target="_blank" rel="noopener">CNN</a>, выступление — <a href="https://www.govinfo.gov/app/details/DCPD-202600220" target="_blank" rel="noopener">govinfo.gov</a>, котировки — <a href="https://www.dukascopy.com/swiss/english/marketwatch/historical/" target="_blank" rel="noopener">Dukascopy</a>, <a href="https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/bcousd" target="_blank" rel="noopener">HistData</a> и <a href="https://finance.yahoo.com/quote/BZ%3DF/" target="_blank" rel="noopener">Yahoo Finance</a>, спрос — <a href="https://www.ogj.com/general-interest/economics-markets/news/55404447/iea-sees-oil-demand-decline-deepening-as-middle-east-disruptions-persist" target="_blank" rel="noopener">МЭА</a>, бензин — <a href="https://gasprices.aaa.com/?p=5267" target="_blank" rel="noopener">AAA</a>, курс — <a href="https://www.cbr.ru/currency_base/daily/" target="_blank" rel="noopener">Банк России</a>, события — <a href="https://github.com/pyatakovich-hash/cena-slova/blob/main/data/context.json" target="_blank" rel="noopener">список с источниками</a>, звуки — <a href="https://github.com/Robj1925/free-sfx-library" target="_blank" rel="noopener">Free SFX Library</a> (CC0), код — <a href="https://github.com/pyatakovich-hash/cena-slova" target="_blank" rel="noopener">GitHub</a>. Данные обновляются каждые 15 минут, переводы машинные.</p>
   </div>
 </footer>
 <div class="vtip" id="vtip" hidden></div>
@@ -884,7 +885,7 @@ function readout(){
   ro.textContent=(parts.length?(E.sp?'С начала речи: ':'После фразы: ')+parts.join(', '):a==null?'В момент фразы рынок был закрыт':'Данные после фразы ещё собираются')+(w!=null?'. Цена фразы: '+money(w)+' в сутки для мира':'');
 }
 let moodT=0;const STRONG=new Set(['shock','joy','angry']);
-function setMood(md){if(md!==mood){mood=md;moodT=performance.now();pres.dataset.mood=md;crawl()}}
+function setMood(md){if(md!==mood){mood=md;moodT=performance.now();pres.dataset.mood=md;crawl();if(playing||EXT){if(md==='shock')sfx('gasp',.8,5000);else if(md==='joy')sfx('applause',.5,6000)}}}
 const JUMPY=new Set(['nervous','angry','shock','pleased','joy']);
 function easeMood(md){const t=performance.now()-moodT;if(md===mood)return;if(t>2400||(JUMPY.has(md)&&t>(JUMPY.has(mood)?1500:600)))setMood(md)}
 let joltT=0;
@@ -959,7 +960,7 @@ function actTick(t){
 function lookAt(frac,dx){const ty=Math.max(-3.5,Math.min(3.5,(0.5-frac)*7));for(const g of pres.querySelectorAll('.look'))g.style.transform='translate('+dx+'px,'+ty.toFixed(1)+'px)'}
 fetch('audio/voice.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.clips))VOICE=j}).catch(()=>{});
 const soundOn=()=>snd.getAttribute('aria-pressed')==='true';
-function ac(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}if(AC.state!=='running')AC.resume()}catch(e){AC=null}if(AC)decodeAll();return AC}
+function ac(){try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}if(AC.state!=='running')AC.resume()}catch(e){AC=null}if(AC){decodeAll();sfxLoad()}return AC}
 function decodeAll(){
   if(decoding||!AC||!VOICE)return decoding;
   decoding=Promise.all(VOICE.clips.map(c=>fetch(c.file).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{BUF[c.file]=buf}).catch(()=>{})));
@@ -991,6 +992,38 @@ function voice(clip,phrase){
   const start=()=>{const b=BUF[clip.file];if(!b||speech!==sp)return false;const s=AC.createBufferSource();s.buffer=b;s.connect(master);s.start();cur=s;sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1;return true};
   if(!start()){sp.t0=now+30;sp.end=now+30.5;const fallback=setTimeout(()=>{if(speech===sp&&sp.t0>now+1){sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1}},700);(decodeAll()||Promise.resolve()).then(()=>{if(start())clearTimeout(fallback)})}
 }
+// звуковые эффекты и свисток, который рисует цену: настоящие записи CC0, список в audio/sfx/README.md
+const SFXN=['intro','pop','applause','gasp','wahwah','cash','sparkle','fanfare','whistle'],SBUF={},lastSfx={};
+let sfxBus=null,sfxLoading=null,toneSrc=null,toneGain=null,toneWant=null,toneHush=0;
+function sfxLoad(){
+  if(sfxLoading||!AC)return sfxLoading;
+  sfxBus=AC.createGain();sfxBus.gain.value=.6;sfxBus.connect(master);
+  sfxLoading=Promise.all(SFXN.map(n=>fetch('audio/sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{SBUF[n]=buf}).catch(()=>{})));
+  sfxLoading.then(()=>{if(toneWant)toneOn(toneWant)});
+  return sfxLoading;
+}
+function sfx(n,g=1,gap=0){
+  if(!soundOn()||!ac())return;const t=performance.now();if(gap&&t-(lastSfx[n]||0)<gap)return;lastSfx[n]=t;
+  const b=SBUF[n];if(!b){sfxLoad();return}
+  const src=AC.createBufferSource(),v=AC.createGain();v.gain.value=g;src.buffer=b;src.connect(v);v.connect(sfxBus);src.start();
+}
+const TONE_P=1,TONE_G=.4;   // файл свистка — три одинаковых периода по 1 с, петля по среднему
+function toneOn(owner){
+  toneWant=owner||'air';if(toneSrc||!soundOn()||!ac())return;
+  const b=SBUF.whistle;if(!b){sfxLoad();return}
+  toneGain=AC.createGain();toneGain.gain.value=0;toneGain.connect(sfxBus);
+  toneSrc=AC.createBufferSource();toneSrc.buffer=b;toneSrc.loop=true;toneSrc.loopStart=TONE_P;toneSrc.loopEnd=2*TONE_P;toneSrc.connect(toneGain);toneSrc.start(0,TONE_P);
+}
+// fr: где цена между минимумом и максимумом графика (0..1), quiet: приглушить, пока Трамп говорит
+function toneAt(fr,quiet){
+  if(!toneSrc)return;const t=AC.currentTime,semi=-3+Math.max(0,Math.min(1,fr))*15;
+  toneSrc.playbackRate.setTargetAtTime(2**(semi/12),t,.05);
+  toneGain.gain.setTargetAtTime(quiet||performance.now()<toneHush?0:TONE_G,t,quiet?.05:.12);
+}
+function toneOff(){
+  toneWant=null;if(!toneSrc)return;const s0=toneSrc,g=toneGain;toneSrc=toneGain=null;
+  g.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>{try{s0.stop()}catch(e){}},500);
+}
 function frame(now){
   let open=0;
   if(speech){if(now>=speech.end)speech=null;else{const t=now-speech.t0;for(const s of speech.syl)if(t>=s[0]&&t<=s[1]){open=Math.sin(Math.PI*Math.min(1,(t-s[0])/(s[1]-s[0])*1.1));break}}}
@@ -1008,13 +1041,15 @@ function tick(ts){
     if(!speech||!speech.phrase){
       const near=E.ph.some(p=>play>=p.i-2&&play<=p.i+30),prev=play;play=Math.min(E.last,play+dt*(near?1.5:3.4));
       const j=E.ph.findIndex((p,k)=>!spoken.has(k)&&prev<=p.i&&play>=p.i);
-      if(j>=0){play=E.ph[j].i;spoken.add(j);focus=j;bubble(j);flash();setMood(moodAt(play));speak(E.ph[j].text_ru||E.ph[j].text)}
+      if(j>=0){play=E.ph[j].i;spoken.add(j);focus=j;bubble(j);flash();setMood(moodAt(play));sfx(E.type==='speech'?'applause':'pop',E.type==='speech'?.35:.9);speak(E.ph[j].text_ru||E.ph[j].text)}
+      const c15=E.a0+15;if(prev<c15&&play>=c15){const w=worth();if(w!=null&&Math.abs(w)>=1e9)sfx('cash',.8)}
       if(play>=E.last&&!(speech&&speech.phrase)){playing=false;updBtn()}
     }
     if(hov==null)easeMood(moodAt(play));
+    if(toneWant==='air'){const k=Math.floor(play),p=E.f[k];if(p!=null){if(E.flo==null){const fv=E.f.filter(x=>x!=null);E.flo=Math.min(...fv);E.fhi=Math.max(...fv)}toneAt((p-E.flo)/Math.max(1e-6,E.fhi-E.flo),!!(speech&&speech.phrase))}}
     const mn=Math.floor(play);if(mn!==lastMin){lastMin=mn;if(!(speech&&speech.phrase))react(mn)}
     draw();
-  }else lastT=0;
+  }else{lastT=0;if(toneWant==='air')toneOff()}
   frame(now);actTick(ts);
   requestAnimationFrame(tick);
 }
@@ -1048,14 +1083,15 @@ function openEv(id,j){
   try{history.replaceState(null,'','#'+encodeURIComponent(id))}catch(_){}
 }
 const CS=window.CS={get events(){return EVS},get current(){return E&&E.id},words:null,DEMAND,FLOOR,fmt:{nf,sg,dm,hm,cut,pct,money},open:openEv,delta(){if(!E)return null;const w=worth();return w==null?null:w/DEMAND},
-  pause(){if(playing){playing=false;updBtn()}if(cur){try{cur.stop()}catch(e){}cur=null}speech=null},redraw(){draw()},
+  pause(){if(playing){playing=false;updBtn()}if(cur){try{cur.stop()}catch(e){}cur=null}speech=null;toneOff()},redraw(){draw()},
+  sound:{on:()=>soundOn(),sfx:(n,g,gap)=>sfx(n,g,gap),toneOn:o=>toneOn(o||'ov'),toneAt:(fr,q)=>toneAt(fr,q),toneOff:o=>{if(!o||toneWant===o)toneOff()},hush:ms=>{toneHush=performance.now()+ms},get state(){return {bufs:Object.keys(SBUF).length,tone:!!toneSrc,want:toneWant,ac:AC&&AC.state,rate:toneSrc?+toneSrc.playbackRate.value.toFixed(3):null,gain:toneGain?+toneGain.gain.value.toFixed(3):null,last:Object.keys(lastSfx)}}},
   // управление президентом из других вкладок (обзорный реплей)
   puppet:{on(){EXT=true},off(){EXT=false;crawlKey='';crawl()},moodTo:m=>setMood(m),ease:m=>easeMood(m),act:(n,f)=>doAct(n,f),
     speak:t=>{if(soundOn())ac();speak(t)},flash:()=>flash(),jolt:d=>jolt(d),scene:(fr,v,a)=>scene(fr,v,a),look:fr=>lookAt(fr,-4),
     ticker(tag,txt){$('ctag').textContent=tag;$('ctx').textContent=txt+'   •   '+txt+'   •   '},hush(){if(cur){try{cur.stop()}catch(e){}cur=null}speech=null},get speaking(){return !!(speech&&speech.phrase)},get mood(){return mood}}};
 sel.addEventListener('change',()=>{picked=true;const e=EVS.find(v=>v.id===sel.value);if(e){try{history.replaceState(null,'','#'+encodeURIComponent(e.id))}catch(_){}show(e)}});
-pl.addEventListener('click',()=>{if(!E||E.last<0)return;if(playing){playing=false;updBtn();return}if(soundOn())ac();if(play>=E.last){play=0;spoken=new Set()}hov=null;playing=true;lastT=0;shockSeen=false;windSeen=false;joySeen=false;stressAt=-99;lastMin=Math.floor(play);doAct('wave',true);updBtn()});
-snd.addEventListener('click',()=>{const on=!soundOn();snd.setAttribute('aria-pressed',String(on));snd.textContent=on?'Звук':'Без звука';if(on)ac();else if(cur){try{cur.stop()}catch(e){}cur=null}});
+pl.addEventListener('click',()=>{if(!E||E.last<0)return;if(playing){playing=false;updBtn();return}if(soundOn())ac();if(play>=E.last){play=0;spoken=new Set()}hov=null;playing=true;lastT=0;shockSeen=false;windSeen=false;joySeen=false;stressAt=-99;lastMin=Math.floor(play);doAct('wave',true);if(soundOn()){sfx('intro',.8);toneHush=performance.now()+1700;toneOn('air')}updBtn()});
+snd.addEventListener('click',()=>{const on=!soundOn(),w=toneWant;snd.setAttribute('aria-pressed',String(on));snd.textContent=on?'Звук':'Без звука';if(on){ac();if(playing)toneOn('air');document.dispatchEvent(new CustomEvent('cs:sound'))}else{if(cur){try{cur.stop()}catch(e){}cur=null}toneOff();toneWant=w}});
 $('tv').addEventListener('click',()=>{if(!E||!E.ph.length)return;if(soundOn())ac();const p=E.ph[focus];speak(p.text_ru||p.text)});
 mf.addEventListener('pointermove',ev=>{if(!geo||!E)return;const r=ms.getBoundingClientRect();let i=Math.round((ev.clientX-r.left-geo.m.l)/geo.iw*(E.N-1));i=Math.max(0,Math.min(Math.floor(Math.min(play,E.last)),i));const was=hov;hov=E.v[i]==null?null:i;if(hov!=null&&!speech){const m0=mood;setMood(moodAt(hov));if(mood!==m0&&hov!==was&&Math.random()<.6)react(hov)}draw()});
 mf.addEventListener('pointerenter',()=>{if(!playing)doAct('glance')});

@@ -149,8 +149,14 @@
       if (G.answered) return; G.answered = true;
       bu.disabled = bd.disabled = true;
       const ok = (s.d > 0) === up; G.marks[G.k] = ok; if (ok) G.score++;
-      const t0 = performance.now();
-      const step = now => { const q = Math.min(1, (now - t0) / 1400); drawGame(svg, ser, q); if (q < 1) requestAnimationFrame(step); else done(); };
+      const t0 = performance.now(), S = CS.sound, pv = ser.pts.filter(x => x != null), dev = Math.max(...pv.map(x => Math.abs(x - ser.a)), ser.a * 0.0005);
+      if (S && S.on()) S.toneOn('game');
+      const step = now => {
+        const q = Math.min(1, (now - t0) / 1400); drawGame(svg, ser, q);
+        const k = Math.floor(ser.at + (ser.pts.length - 1 - ser.at) * q), pk = ser.pts[Math.min(k, ser.pts.length - 1)];
+        if (S && pk != null) S.toneAt(0.5 + (pk - ser.a) / (2 * dev));
+        if (q < 1) requestAnimationFrame(step); else { if (S) { S.toneOff('game'); S.sfx(ok ? 'sparkle' : 'wahwah', ok ? .9 : .7); } done(); }
+      };
       requestAnimationFrame(step);
       function done() {
         res.replaceChildren(document.createTextNode((ok ? 'Угадали! ' : 'Мимо. ') + 'Нефть ' + (s.d > 0 ? 'подорожала' : 'подешевела') + ' на ' + nf(Math.abs(s.d)) + '%'));
@@ -197,6 +203,7 @@
     const n = G.rounds.length, sc = G.score;
     const verdict = sc >= Math.ceil(n * 0.8) ? 'Вы чувствуете рынок лучше, чем большинство трейдеров.' : sc >= Math.ceil(n * 0.5) ? 'Примерно как подброшенная монетка: за 15 минут нефть угадать трудно.' : 'Рынок сыграл против вас. Монетка угадала бы около половины.';
     const dots = el('div', 'gdots'); G.marks.forEach(ok => dots.append(el('i', ok ? 'ok' : '', ok ? '✓' : '✗')));
+    if (CS.sound) CS.sound.sfx(sc >= Math.ceil(n * 0.5) ? 'fanfare' : 'wahwah', .8);
     const again = el('button', 'gn', 'Сыграть ещё'); again.type = 'button';
     again.addEventListener('click', () => { newGame(); game(); });
     const b = el('div', 'gbtns'); b.append(again);
@@ -646,9 +653,10 @@
   }
   // ---------- реплей всей истории: от 36 секунд (день) до 90 (всё), президент реагирует на скачки ----------
   const RP = { on: false, t: 0, from: 0, to: 0, speed: 0, last: 0, hold: 0, list: [], k: 0, cur: null, pause: false, sigT: 0, actT: 0, tickT: 0, was: 0, p0: null };
-  const pz = () => CS.puppet;
+  const pz = () => CS.puppet, snd = () => CS.sound;
   function toggleRp() {
-    if (RP.on) { RP.on = false; btnRp(); return; }
+    if (RP.on) { RP.on = false; btnRp(); snd().toneOff('ov'); return; }
+    let fresh = false;
     const { pts } = pickSeries(); if (!pts.length) return;
     if (!RP.t || RP.t >= RP.to) {
       const first = pts[Math.max(0, lowerBound(pts, OV.t0))], lastP = pts[Math.min(pts.length - 1, lowerBound(pts, OV.t1 + 1) - 1)];
@@ -656,8 +664,9 @@
       RP.t = RP.from; RP.speed = (RP.to - RP.from) / rpDuration();
       RP.list = stats().filter(x => x.ms >= RP.from && x.ms <= RP.to).sort((a, b) => a.ms - b.ms);
       RP.k = 0; RP.ck = 0; RP.news = null; RP.cur = null; RP.pause = RP.list.length <= 25; RP.p0 = priceAt(pts, RP.from); RP.was = 0; RP.hold = 0;
-      pz().on(); pz().moodTo('calm'); pz().act('wave', true);
+      pz().on(); pz().moodTo('calm'); pz().act('wave', true); fresh = true;
     }
+    if (snd().on()) { if (fresh) { snd().sfx('intro', .8); snd().hush(1700); } snd().toneOn('ov'); }
     RP.on = true; RP.last = performance.now(); btnRp(); requestAnimationFrame(stepRp);
   }
   // длительность реплея: чем длиннее период, тем дольше, но не бесконечно
@@ -667,7 +676,8 @@
     const days = Math.max(1, (OV.t1 - OV.t0) / 864e5);
     return Math.min(90, Math.max(36, 36 + 54 * Math.log(days) / Math.log(270))) * 1000;
   }
-  function stopRp() { if (!RP.on && !RP.t) return; RP.on = false; RP.t = 0; RP.cur = null; btnRp(); if (pz()) pz().hush(); }
+  function stopRp() { if (!RP.on && !RP.t) return; RP.on = false; RP.t = 0; RP.cur = null; btnRp(); if (pz()) pz().hush(); if (snd()) snd().toneOff('ov'); }
+  document.addEventListener('cs:sound', () => { if (RP.on && tab === 'overview') snd().toneOn('ov'); });
   function btnRp() { const b = $('ovpl'); if (b) b.textContent = RP.on ? '❚❚ Пауза' : (RP.t && RP.t < RP.to ? '▶ Дальше' : '▶ Реплей'); }
   function sayRp(s) {
     const b = $('ovb'); if (!b) return;
@@ -675,14 +685,14 @@
     ps[1].textContent = when(s.ms) + '. Через 15 минут ' + sg(s.d) + '%, цена фразы ' + money(s.w) + ' в сутки, тебе ' + fmtMe(personal(s.b - s.a)) + ' в месяц на бензин.';
   }
   function stepRp(now) {
-    if (!RP.on || tab !== 'overview') return;
+    if (!RP.on || tab !== 'overview') { snd().toneOff('ov'); return; }
     const dt = Math.min(100, now - RP.last); RP.last = now;
     const { pts } = pickSeries();
     if (now >= RP.hold && !(RP.pause && pz().speaking)) {
       const prevT = RP.t; RP.t = Math.min(RP.to, RP.t + dt * RP.speed);
       while (RP.k < RP.list.length && RP.list[RP.k].ms <= RP.t) {
         const s = RP.list[RP.k++]; RP.cur = s;
-        if (RP.pause) { RP.t = Math.max(prevT, s.ms); RP.hold = now + 900; sayRp(s); pz().flash(); pz().speak(s.p.text_ru || s.p.text); break; }
+        if (RP.pause) { RP.t = Math.max(prevT, s.ms); RP.hold = now + 900; sayRp(s); pz().flash(); snd().sfx(s.ev.type === 'speech' ? 'applause' : 'pop', s.ev.type === 'speech' ? .35 : .9); pz().speak(s.p.text_ru || s.p.text); break; }
         if (now - RP.sigT > 900) { sayRp(s); RP.sigT = now; }
       }
     }
@@ -708,14 +718,14 @@
         if (pz().act(n)) RP.actT = now;
       }
       RP.was = sgn;
-      const fr = (p - lo) / R; pz().scene(fr, p, RP.p0); pz().look(fr);
+      const fr = (p - lo) / R; pz().scene(fr, p, RP.p0); pz().look(fr); snd().toneAt(fr, pz().speaking || now < RP.hold);
       const md2 = pz().mood, head = low ? 'НЕФТЯНИКИ ТЕРПЯТ УБЫТКИ' : { shock: 'СРОЧНО: НЕФТЬ ВЗЛЕТЕЛА', nervous: 'НЕФТЬ ДОРОЖАЕТ', angry: 'НЕФТЬ ДОРОЖАЕТ', joy: 'НЕФТЬ РУХНУЛА', pleased: 'НЕФТЬ ДЕШЕВЕЕТ', uneasy: 'НЕФТЬ ДОРОЖЕ, ЧЕМ В НАЧАЛЕ', smug: 'НЕФТЬ ДЕШЕВЛЕ, ЧЕМ В НАЧАЛЕ' }[md2] || 'РЫНОК ЖДЁТ';
       const d = mskD(RP.t);
       const news = RP.news && now < RP.news.until ? 'НОВОСТИ: ' + RP.news.e.title.toUpperCase() + '   •   ' : '';
       pz().ticker(news ? 'НОВОСТИ' : 'ОБЗОР', news + 'BRENT ' + nf(p) + ' $   •   ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()].toUpperCase() + ' ' + d.getUTCFullYear() + '   •   ' + head + (RP.p0 != null ? '   •   С НАЧАЛА ' + sg(pct(RP.p0, p)) + '%' : ''));
     }
     drawOv();
-    if (RP.t >= RP.to && now >= RP.hold) { RP.on = false; btnRp(); return; }
+    if (RP.t >= RP.to && now >= RP.hold) { RP.on = false; btnRp(); snd().toneOff('ov'); return; }
     requestAnimationFrame(stepRp);
   }
   const pick = a => a[Math.floor(Math.random() * a.length)];
