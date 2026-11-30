@@ -622,7 +622,9 @@ function readout(){
   const w=worth();
   ro.textContent=(parts.length?(E.sp?'С начала речи: ':'После фразы: ')+parts.join(', '):a==null?'В момент фразы рынок был закрыт':'Данные после фразы ещё собираются')+(w!=null?'. Цена фразы: '+money(w)+' в сутки для мира':'');
 }
-function setMood(md){if(md!==mood){mood=md;pres.dataset.mood=md;crawl()}}
+let moodT=0;const STRONG=new Set(['shock','joy','angry']);
+function setMood(md){if(md!==mood){mood=md;moodT=performance.now();pres.dataset.mood=md;crawl()}}
+function easeMood(md){const t=performance.now()-moodT;if(md===mood)return;if(t>2400||(STRONG.has(md)&&!STRONG.has(mood)&&t>900))setMood(md)}
 function worth(){const i0=E.a0,a=E.v[i0];if(a==null)return null;let k=Math.min(i0+15,E.last);while(k>i0&&E.v[k]==null)k--;return k>i0?(E.v[k]-a)*DEMAND:null}
 function money(x){const m=Math.abs(x)/1e6;return (x>0?'+':'−')+(m>=1000?nf(m/1000,1)+' млрд':nf(Math.round(m),0)+' млн')+' $'}
 let crawlKey='';
@@ -663,7 +665,9 @@ function doAct(n,force){
   return true;
 }
 function zAt(k){const v=E.f;if(k<2||v[k]==null||v[k-2]==null)return 0;return pct(v[k-2],v[k])/(E.sd*Math.SQRT2)}
+let reactT=0;
 function react(k){
+  const tn=performance.now();if(tn-reactT<3500)return;reactT=tn;
   const z=zAt(k),ph=E.ph.filter(p=>p.i<=k).pop(),since=ph?k-ph.i:99;
   const low=E.f[k]!=null&&E.f[k]<FLOOR;
   if(mood==='bored'){if(Math.random()<.35)doAct(pick(['yawn','watch','yawn','sip']));return}
@@ -735,12 +739,12 @@ function tick(ts){
   if(playing&&E){
     const dt=lastT?Math.min(.1,now-lastT):0;lastT=now;
     if(!speech||!speech.phrase){
-      const near=E.ph.some(p=>play>=p.i-2&&play<=p.i+20),prev=play;play=Math.min(E.last,play+dt*(near?2.2:5.5));
+      const near=E.ph.some(p=>play>=p.i-2&&play<=p.i+30),prev=play;play=Math.min(E.last,play+dt*(near?1.5:3.4));
       const j=E.ph.findIndex((p,k)=>!spoken.has(k)&&prev<=p.i&&play>=p.i);
       if(j>=0){play=E.ph[j].i;spoken.add(j);focus=j;bubble(j);flash();setMood(moodAt(play));speak(E.ph[j].text_ru||E.ph[j].text)}
       if(play>=E.last&&!(speech&&speech.phrase)){playing=false;updBtn()}
     }
-    if(hov==null)setMood(moodAt(play));
+    if(hov==null)easeMood(moodAt(play));
     const mn=Math.floor(play);if(mn!==lastMin){lastMin=mn;if(!(speech&&speech.phrase))react(mn)}
     draw();
   }else lastT=0;
