@@ -1,11 +1,11 @@
 {
- "run": "2026-11-30T00:29:59Z",
- "seconds": 19,
+ "run": "2026-11-30T00:30:55Z",
+ "seconds": 35,
  "events": 401,
  "states": {
   "done": 269,
-  "closed": 112,
-  "pending": 20
+  "closed": 115,
+  "pending": 17
  },
  "source_failures": {
   "dukascopy": 1,
@@ -40,13 +40,13 @@
   "ts-116366146721038653",
   "ts-116263563453969628"
  ],
- "finished": 3,
+ "finished": 6,
  "histdata_months": 8,
- "backlog": 20,
+ "backlog": 17,
  "untranslated": 0,
  "idle": 0,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-117470376164503349: HTTPError: HTTP Error 503: Service Unavailable"
+  "dukascopy-day ts-117470376164503349: TimeoutError: The read operation timed out"
  ]
 }
