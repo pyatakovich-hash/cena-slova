@@ -15,3 +15,11 @@
 | sparkle.mp3 | игра: угадал | soundkit — cartoon-wink-sparkle |
 | wahwah.mp3 | игра: не угадал | soundkit — horn-fail-wah-wah-low |
 | fanfare.mp3 | игра: хороший итог | soundkit — victory-fanfare-sting |
+
+Техно `t-*.mp3` — по умолчанию во время реплея играет оно (кнопка «Музыка» переключает на гитару). Цена задаёт высоту плака, настроение Трампа — темп (118–136 BPM) и сколько слоёв звучит: от одних тарелок, когда ему скучно, до бочки, хлопков, римшотов и крэша в шоке.
+
+| Файл | Исходник |
+| --- | --- |
+| t-kick, t-hat, t-open, t-clap, t-crash, t-rim | stargate-sample-pack, Fugue State Audio — x0xproc1 (драм-машина) |
+| t-bass | lavender-cc0-sounds, Ben Burnes — 2HTC Vol 4: Getting Over It, Synth Bass |
+| t-pluck | lavender-cc0-sounds, Ben Burnes — 2HTC Vol 4: Kill Switch, Little Pluck |

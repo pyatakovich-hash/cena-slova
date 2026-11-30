@@ -322,7 +322,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 .tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .view[hidden]{display:none!important}
-body:not([data-tab=air]) .ctl>:not(#snd){display:none}
+body:not([data-tab=air]) .ctl>:not(#snd):not(#mus){display:none}
 body:not([data-tab=air]):not([data-tab=overview]):not([data-tab=game]) .ctl{display:none}
 /* fuel board */
 .under{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 22px;margin-top:6px}
@@ -669,6 +669,7 @@ svg text{stroke:var(--paper)}
     <select id="ev" aria-label="Заявление"></select>
     <button id="pl" class="btn" type="button">▶ Реплей</button>
     <button id="snd" class="tg" type="button" aria-pressed="true">Звук</button>
+    <button id="mus" class="tg" type="button" title="Какая музыка играет график во время реплея">Музыка: техно</button>
   </div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Разделы">
   <button role="tab" type="button" data-tab="overview" aria-selected="true">Обзор</button>
@@ -992,10 +993,12 @@ function voice(clip,phrase){
   const start=()=>{const b=BUF[clip.file];if(!b||speech!==sp)return false;const s=AC.createBufferSource();s.buffer=b;s.connect(master);s.start();cur=s;sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1;return true};
   if(!start()){sp.t0=now+30;sp.end=now+30.5;const fallback=setTimeout(()=>{if(speech===sp&&sp.t0>now+1){sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1}},700);(decodeAll()||Promise.resolve()).then(()=>{if(start())clearTimeout(fallback)})}
 }
-// звуковые эффекты и гитара, которая играет график: настоящие записи CC0, список в audio/sfx/README.md
+// звуковые эффекты и музыка, которая играет график (техно или гитара): настоящие записи CC0, список в audio/sfx/README.md
 const GS=[['G2',43],['C3',48],['E3',52],['Gs3',56],['C4',60],['E4',64],['Gs4',68],['C5',72],['E5',76],['Gs5',80]];
-const SFXN=['intro','pop','applause','gasp','wahwah','cash','sparkle','fanfare',...GS.map(g=>'g-'+g[0])],SBUF={},lastSfx={};
-let sfxBus=null,sfxLoading=null,toneWant=null,toneHush=0,gTimer=0,gNext=0,gBeat=0,gFr=.5,gQuiet=false,gMode=null,gGain=null;
+const TK=['kick','hat','open','clap','crash','rim','bass','pluck'].map(n=>'t-'+n);
+const SFXN=['intro','pop','applause','gasp','wahwah','cash','sparkle','fanfare',...GS.map(g=>'g-'+g[0]),...TK],SBUF={},lastSfx={};
+let music=(()=>{try{return localStorage.getItem('cs-music')||'techno'}catch(e){return 'techno'}})();
+let sfxBus=null,sfxLoading=null,toneWant=null,toneHush=0,gTimer=0,gNext=0,gBeat=0,gFr=.5,gQuiet=false,gMode=null,gGain=null,gStyle='';
 function sfxLoad(){
   if(sfxLoading||!AC)return sfxLoading;
   sfxBus=AC.createGain();sfxBus.gain.value=.6;sfxBus.connect(master);
@@ -1033,16 +1036,55 @@ function gTick(){
     gNext+=beat;
   }
 }
+// техно: живые сэмплы драм-машины, бас и плак. Цена — высота плака, настроение — темп и сколько слоёв играет
+function hit(n,g,at,rate=1){
+  const b=SBUF[n];if(!b||!gGain)return;
+  const src=AC.createBufferSource(),v=AC.createGain();src.buffer=b;src.playbackRate.value=rate;v.gain.value=g;src.connect(v);v.connect(gGain);src.start(at);
+}
+const T_BPM={bored:118,calm:122,pleased:124,smug:124,joy:126,uneasy:126,nervous:130,angry:132,shock:136};
+const T_LVL={bored:0,calm:1,pleased:1,smug:1,joy:2,uneasy:2,nervous:3,angry:3,shock:4};
+const T_PL=[[0,3,6,10,12],[0,2,3,6,8,10,11,14]];
+function tTick(){
+  if(!AC||!gGain)return;
+  while(gNext<AC.currentTime+.12){
+    const md=gMode?(gMode==='min'?'nervous':'pleased'):mood,lvl=T_LVL[md]??1,st=60/(T_BPM[md]||124)/4;
+    const k=gBeat%16,bar=Math.floor(gBeat/16),t=gNext,q=gQuiet||performance.now()<toneHush;gBeat++;
+    const minor=gMode?gMode==='min':['uneasy','nervous','angry','shock'].includes(md);
+    if(lvl>0&&k%4===0)hit('t-kick',.9,t);
+    if(k%4===2)hit('t-open',lvl?.3:.2,t);
+    if(lvl>=2||k%2===0)hit('t-hat',k%2?.14:.22,t);
+    if(lvl>=2&&(k===4||k===12))hit('t-clap',.5,t);
+    if(lvl>=3&&[3,7,11,14].includes(k))hit('t-rim',.3,t);
+    if(lvl>=4&&k===0&&bar%2===0)hit('t-crash',.3,t);
+    if(lvl>0&&(k%4===2||(lvl>=3&&k%4===3)))hit('t-bass',.75,t,lvl>=4&&k===10?2:1);
+    if(!q&&T_PL[lvl>=3?1:0].includes(k)){
+      const sc=SCALE[minor?'min':'maj'],idx=Math.round(Math.max(0,Math.min(1,gFr))*9),semi=12*Math.floor(idx/5)+sc[idx%5]-12;
+      hit('t-pluck',.42,t,2**(semi/12));
+    }
+    gNext+=st;
+  }
+}
 function toneOn(owner){
   toneWant=owner||'air';if(gGain||!soundOn()||!ac())return;
-  sfxLoad();gGain=AC.createGain();gGain.gain.value=.9;gGain.connect(sfxBus);
-  gNext=AC.currentTime+.05;gBeat=0;clearInterval(gTimer);gTimer=setInterval(gTick,40);
+  sfxLoad();gStyle=music;gGain=AC.createGain();gGain.gain.value=gStyle==='techno'?.75:.9;
+  // мягкий лимитер, чтобы бочка, бас и хлопок вместе не перегружали динамики телефона
+  const lim=AC.createDynamicsCompressor();lim.threshold.value=-12;lim.knee.value=8;lim.ratio.value=6;lim.attack.value=.004;lim.release.value=.18;
+  gGain.connect(lim);lim.connect(sfxBus);gGain._lim=lim;
+  gNext=AC.currentTime+.05;gBeat=0;clearInterval(gTimer);gTimer=setInterval(gStyle==='techno'?tTick:gTick,40);
+}
+function setMusic(m){
+  music=m;try{localStorage.setItem('cs-music',m)}catch(e){}
+  const w=toneWant;if(gGain&&gStyle!==m){toneOff();if(w)toneOn(w)}
 }
 // fr: где цена между минимумом и максимумом графика (0..1); quiet: тише, пока Трамп говорит; mode: 'maj'/'min' вместо настроения
-function toneAt(fr,quiet,mode){gFr=fr;gQuiet=!!quiet;gMode=mode||null}
+function toneAt(fr,quiet,mode){
+  gFr=fr;gMode=mode||null;const q=!!quiet;
+  if(q!==gQuiet&&gGain&&gStyle==='techno')gGain.gain.setTargetAtTime(q?.3:.75,AC.currentTime,.15);
+  gQuiet=q;
+}
 function toneOff(){
   toneWant=null;gMode=null;clearInterval(gTimer);gTimer=0;if(!gGain)return;const g=gGain;gGain=null;
-  g.gain.setTargetAtTime(0,AC.currentTime,.15);setTimeout(()=>{try{g.disconnect()}catch(e){}},1500);
+  g.gain.setTargetAtTime(0,AC.currentTime,.15);setTimeout(()=>{try{g.disconnect();g._lim.disconnect()}catch(e){}},1500);
 }
 function frame(now){
   let open=0;
@@ -1104,13 +1146,15 @@ function openEv(id,j){
 }
 const CS=window.CS={get events(){return EVS},get current(){return E&&E.id},words:null,DEMAND,FLOOR,fmt:{nf,sg,dm,hm,cut,pct,money},open:openEv,delta(){if(!E)return null;const w=worth();return w==null?null:w/DEMAND},
   pause(){if(playing){playing=false;updBtn()}if(cur){try{cur.stop()}catch(e){}cur=null}speech=null;toneOff()},redraw(){draw()},
-  sound:{on:()=>soundOn(),sfx:(n,g,gap)=>sfx(n,g,gap),toneOn:o=>toneOn(o||'ov'),toneAt:(fr,q,m)=>toneAt(fr,q,m),toneOff:o=>{if(!o||toneWant===o)toneOff()},hush:ms=>{toneHush=performance.now()+ms},get state(){return {bufs:Object.keys(SBUF).length,tone:!!gGain,want:toneWant,ac:AC&&AC.state,fr:+gFr.toFixed(2),quiet:gQuiet,mode:gFeel()[0],beat:gFeel()[1],last:Object.keys(lastSfx)}}},
+  sound:{on:()=>soundOn(),sfx:(n,g,gap)=>sfx(n,g,gap),toneOn:o=>toneOn(o||'ov'),toneAt:(fr,q,m)=>toneAt(fr,q,m),toneOff:o=>{if(!o||toneWant===o)toneOff()},hush:ms=>{toneHush=performance.now()+ms},get state(){return {bufs:Object.keys(SBUF).length,tone:!!gGain,want:toneWant,ac:AC&&AC.state,fr:+gFr.toFixed(2),quiet:gQuiet,mode:gFeel()[0],beat:gFeel()[1],style:gStyle,music,last:Object.keys(lastSfx)}}},
   // управление президентом из других вкладок (обзорный реплей)
   puppet:{on(){EXT=true},off(){EXT=false;crawlKey='';crawl()},moodTo:m=>setMood(m),ease:m=>easeMood(m),act:(n,f)=>doAct(n,f),
     speak:t=>{if(soundOn())ac();speak(t)},flash:()=>flash(),jolt:d=>jolt(d),scene:(fr,v,a)=>scene(fr,v,a),look:fr=>lookAt(fr,-4),
     ticker(tag,txt){$('ctag').textContent=tag;$('ctx').textContent=txt+'   •   '+txt+'   •   '},hush(){if(cur){try{cur.stop()}catch(e){}cur=null}speech=null},get speaking(){return !!(speech&&speech.phrase)},get mood(){return mood}}};
 sel.addEventListener('change',()=>{picked=true;const e=EVS.find(v=>v.id===sel.value);if(e){try{history.replaceState(null,'','#'+encodeURIComponent(e.id))}catch(_){}show(e)}});
 pl.addEventListener('click',()=>{if(!E||E.last<0)return;if(playing){playing=false;updBtn();return}if(soundOn())ac();if(play>=E.last){play=0;spoken=new Set()}hov=null;playing=true;lastT=0;shockSeen=false;windSeen=false;joySeen=false;stressAt=-99;lastMin=Math.floor(play);doAct('wave',true);if(soundOn()){sfx('intro',.8);toneHush=performance.now()+1700;toneOn('air')}updBtn()});
+{const mb=document.getElementById('mus'),lbl=()=>{mb.textContent='Музыка: '+(music==='techno'?'техно':'гитара')};lbl();
+ mb.addEventListener('click',()=>{setMusic(music==='techno'?'guitar':'techno');lbl()})}
 snd.addEventListener('click',()=>{const on=!soundOn(),w=toneWant;snd.setAttribute('aria-pressed',String(on));snd.textContent=on?'Звук':'Без звука';if(on){ac();if(playing)toneOn('air');document.dispatchEvent(new CustomEvent('cs:sound'))}else{if(cur){try{cur.stop()}catch(e){}cur=null}toneOff();toneWant=w}});
 $('tv').addEventListener('click',()=>{if(!E||!E.ph.length)return;if(soundOn())ac();const p=E.ph[focus];speak(p.text_ru||p.text)});
 mf.addEventListener('pointermove',ev=>{if(!geo||!E)return;const r=ms.getBoundingClientRect();let i=Math.round((ev.clientX-r.left-geo.m.l)/geo.iw*(E.N-1));i=Math.max(0,Math.min(Math.floor(Math.min(play,E.last)),i));const was=hov;hov=E.v[i]==null?null:i;if(hov!=null&&!speech){const m0=mood;setMood(moodAt(hov));if(mood!==m0&&hov!==was&&Math.random()<.6)react(hov)}draw()});
