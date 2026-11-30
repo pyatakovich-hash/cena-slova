@@ -570,6 +570,15 @@ svg text{stroke:var(--paper)}
 .btn.ovpl{min-height:38px;font-size:15px;padding:0 16px}
 .ovbar .rng{margin-right:auto}
 @media(max-width:860px){.ovc{height:clamp(260px,46vh,420px)}.ovgrid{grid-template-columns:minmax(0,1fr)}.ovr{max-width:440px;margin-inline:auto}.ovr .tv{order:1}.ovr .bubble{order:2}.ovr .bubble::before{top:-21px;bottom:auto;border:18px solid transparent;border-bottom-color:var(--line);border-top:0}.ovr .bubble::after{top:-14px;bottom:auto;border:14px solid transparent;border-bottom-color:var(--paper);border-top:0}}
+/* the TV stands still: bottom-aligned with the chart, the bubble above it has a fixed height and scrolls inside */
+.right,.ovr{align-self:stretch;justify-content:flex-end}
+.stage>.about{grid-column:1;margin:0}
+.bsc{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;max-height:100%}
+@media(min-width:861px){
+  .right .bubble,.ovr .bubble{height:210px;display:flex;flex-direction:column}
+  .right .bubble .bsc,.ovr .bubble .bsc{flex:1;min-height:0}
+}
+@media(max-width:860px){.stage>.about{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -598,7 +607,7 @@ svg text{stroke:var(--paper)}
     </div>
   </section>
   <section class="right" aria-label="Президент">
-    <div class="bubble" id="bub" aria-live="polite"><p class="bt" id="bt"></p><p class="be" id="be"></p><p class="bm" id="bm"></p></div>
+    <div class="bubble" id="bub" aria-live="polite"><div class="bsc"><p class="bt" id="bt"></p><p class="be" id="be"></p><p class="bm" id="bm"></p></div></div>
     <button class="tv" id="tv" type="button" aria-label="Повторить фразу">
 <svg id="pres" viewBox="0 0 320 340" role="img" aria-label="Карикатурный собирательный президент у трибуны" data-mood="calm">
 <defs><pattern id="tieP" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="12" height="12" fill="#173f69"/><rect width="4.5" height="12" fill="#ff2e7e"/></pattern></defs>
@@ -661,8 +670,9 @@ svg text{stroke:var(--paper)}
 </svg>
 <span class="crawl" aria-hidden="true"><span class="ctag" id="ctag">РЕПЛЕЙ</span><span class="cwrap"><span class="ctx" id="ctx"></span></span></span>
     </button>
-    <p class="about">Слева минутная цена нефти Brent. Справа собирательный президент: он произносит реальные слова Трампа (посты в Truth Social и выступления) и реагирует на то, как меняется цена. Президенту выгодна дешёвая нефть: дешевле бензин, ниже инфляция, довольнее избиратели. Поэтому падение цены его радует, а рост пугает. Но ниже 70 $ за баррель американским нефтяникам становится невыгодно бурить, поэтому при низкой цене он переживает, а дальнейшее падение его пугает. «Цена фразы» показывает, насколько изменились бы расходы мира на нефть за сутки, если бы цена через 15 минут после фразы удержалась: разница в цене, умноженная на мировой спрос около 102,5 млн баррелей в сутки (прогноз МЭА на 2026 год). Табло бензина — оценка для США: каждый доллар за баррель добавляет к галлону около 2,4 цента. Если цена долго не меняется (ночь, перерыв на бирже), президент скучает. Данные обновляются каждые 15 минут.</p>
+
   </section>
+<p class="about">Слева минутная цена нефти Brent. Справа собирательный президент: он произносит реальные слова Трампа (посты в Truth Social и выступления) и реагирует на то, как меняется цена. Президенту выгодна дешёвая нефть: дешевле бензин, ниже инфляция, довольнее избиратели. Поэтому падение цены его радует, а рост пугает. Но ниже 70 $ за баррель американским нефтяникам становится невыгодно бурить, поэтому при низкой цене он переживает, а дальнейшее падение его пугает. «Цена фразы» показывает, насколько изменились бы расходы мира на нефть за сутки, если бы цена через 15 минут после фразы удержалась: разница в цене, умноженная на мировой спрос около 102,5 млн баррелей в сутки (прогноз МЭА на 2026 год). Табло бензина — оценка для США: каждый доллар за баррель добавляет к галлону около 2,4 цента. Если цена долго не меняется (ночь, перерыв на бирже), президент скучает. Данные обновляются каждые 15 минут.</p>
 </main>
 <section class="view pane" id="v-overview" aria-label="Обзор: нефть и все фразы"></section>
 <section class="view pane" id="v-rating" hidden aria-label="Самые дорогие слова"></section>
@@ -769,7 +779,7 @@ function showTip(){
 function bubble(j){
   const p=E.ph[j];if(!p)return;
   const ru=p.text_ru&&p.text_ru.trim(),en=(p.text||'').trim();
-  $('bt').textContent=ru?'«'+cut(ru,230)+'»':'“'+cut(en,230)+'”';
+  $('bt').textContent=ru?'«'+cut(ru,230)+'»':'“'+cut(en,230)+'”';$('bub').querySelector('.bsc').scrollTop=0;
   $('be').textContent=ru&&en?'“'+cut(en,160)+'”':'';$('be').hidden=!(ru&&en);
   const bm=$('bm');bm.replaceChildren(document.createTextNode((E.type==='speech'?'Выступление':'Truth Social')+', '+dm(p.ms)+', '+hm(p.ms)+' МСК'+(ru&&p.tr&&p.tr!=='llm'?', машинный перевод':'')));
   const url=p.url||E.url;if(url&&/^https:\/\//.test(url)){const a=document.createElement('a');a.href=url;a.textContent='источник';a.target='_blank';a.rel='noopener';bm.append('. ',a)}

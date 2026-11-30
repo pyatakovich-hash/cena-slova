@@ -371,10 +371,10 @@
       bar.prepend(pl);
       const grid = el('div', 'ovgrid'), left = el('div', 'ovl'), right = el('div', 'ovr'); right.id = 'ovr';
       const bub = el('div', 'bubble ovb'); bub.id = 'ovb'; bub.setAttribute('aria-live', 'polite');
-      bub.append(el('p', 'bt', 'Нажмите «Реплей»: президент проживёт всю историю нефти за полминуты и отреагирует на каждый скачок.'), el('p', 'bm', ''));
+      const bsc = el('div', 'bsc'); bub.append(bsc); bsc.append(el('p', 'bt', 'Нажмите «Реплей»: президент заново проживёт выбранный период и отреагирует на каждый скачок нефти.'), el('p', 'bm', ''));
       right.append(bub);
-      left.append(box, note); grid.append(left, right);
-      view.append(grid);
+      left.append(box); grid.append(left, right);
+      view.append(grid, note);
       bindOv(c);
       setRange(OV.rng);
     } else drawOv();
@@ -563,8 +563,8 @@
   function btnRp() { const b = $('ovpl'); if (b) b.textContent = RP.on ? '❚❚ Пауза' : (RP.t && RP.t < RP.to ? '▶ Дальше' : '▶ Реплей'); }
   function sayRp(s) {
     const b = $('ovb'); if (!b) return;
-    b.children[0].textContent = quote(s.p, 220);
-    b.children[1].textContent = when(s.ms) + '. Через 15 минут ' + sg(s.d) + '%, цена фразы ' + money(s.w) + ' в сутки.';
+    const ps = b.querySelectorAll('p'); ps[0].textContent = quote(s.p, 400); b.querySelector('.bsc').scrollTop = 0;
+    ps[1].textContent = when(s.ms) + '. Через 15 минут ' + sg(s.d) + '%, цена фразы ' + money(s.w) + ' в сутки.';
   }
   function stepRp(now) {
     if (!RP.on || tab !== 'overview') return;
