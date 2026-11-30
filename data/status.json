@@ -1,6 +1,6 @@
 {
- "run": "2026-11-30T04:01:12Z",
- "seconds": 83,
+ "run": "2026-11-30T04:03:14Z",
+ "seconds": 80,
  "events": 401,
  "states": {
   "done": 269,
@@ -13,8 +13,7 @@
   "histdata": 0
  },
  "translator_failures": {
-  "google": 3,
-  "mymemory": 0
+  "google": 0
  },
  "with_prices": 288,
  "cnn": "ok: 38240 постов в архиве, 449 по теме с 2026-02-28",
@@ -30,15 +29,13 @@
   "ts-116290846597255331"
  ],
  "finished": 3,
+ "dukascopy_days": 1,
  "histdata_months": 6,
  "backlog": 5,
  "untranslated": 0,
  "idle": 0,
  "words": 160,
  "errors": [
-  "перевод google: HTTPError: HTTP Error 429: Too Many Requests",
-  "перевод google: HTTPError: HTTP Error 429: Too Many Requests",
-  "перевод google: HTTPError: HTTP Error 429: Too Many Requests",
-  "dukascopy-day ts-117470376164503349: URLError: <urlopen error timed out>"
+  "dukascopy-day ts-117470376164503349: TimeoutError: The read operation timed out"
  ]
 }
