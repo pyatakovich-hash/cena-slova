@@ -1,6 +1,6 @@
 {
- "run": "2026-11-30T03:58:16Z",
- "seconds": 41,
+ "run": "2026-11-30T03:59:37Z",
+ "seconds": 54,
  "events": 401,
  "states": {
   "done": 269,
@@ -13,15 +13,15 @@
   "histdata": 0
  },
  "translator_failures": {
-  "google": 1,
-  "mymemory": 1
+  "google": 3,
+  "mymemory": 0
  },
  "with_prices": 288,
  "cnn": "ok: 38240 постов в архиве, 449 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
  "yahoo_calls": 1,
- "translated": 0,
+ "translated": 8,
  "updated": [
   "ts-117470376164503349",
   "ts-117369363664701946",
@@ -32,12 +32,13 @@
  "finished": 3,
  "histdata_months": 6,
  "backlog": 5,
- "untranslated": 8,
+ "untranslated": 0,
  "idle": 0,
  "words": 160,
  "errors": [
   "перевод google: HTTPError: HTTP Error 429: Too Many Requests",
-  "перевод mymemory: HTTPError: HTTP Error 429: Too Many Requests",
-  "dukascopy-day ts-117470376164503349: TimeoutError: The read operation timed out"
+  "перевод google: HTTPError: HTTP Error 429: Too Many Requests",
+  "перевод google: HTTPError: HTTP Error 429: Too Many Requests",
+  "dukascopy-day ts-117470376164503349: HTTPError: HTTP Error 503: Service Unavailable"
  ]
 }
