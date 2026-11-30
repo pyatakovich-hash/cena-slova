@@ -338,6 +338,7 @@
   function lowerBound(a, t) { let l = 0, h = a.length; while (l < h) { const m = (l + h) >> 1; if (a[m][0] < t) l = m + 1; else h = m; } return l; }
   function priceAt(pts, t) { const i = lowerBound(pts, t + 1) - 1; return i >= 0 ? pts[i][1] : (pts[0] ? pts[0][1] : null); }
   function setRange(name) {
+    stopRp();
     OV.rng = name;
     const [lo, hi] = extent(), r = RANGES.find(x => x[0] === name);
     if (!r || !r[1]) { OV.t0 = lo - (hi - lo) * 0.01; OV.t1 = hi + (hi - lo) * 0.02; }
@@ -349,7 +350,7 @@
     if (!OV.built) {
       OV.built = true;
       view.replaceChildren(el('h2', '', 'Нефть и слова президента'),
-        el('p', 'lead', 'Цена Brent с марта 2026 года. Розовые точки — фразы президента про нефть, войну и энергетику. Наведите на точку, чтобы прочитать фразу, нажмите — откроется эфир с минутным графиком и реакцией президента. График можно двигать мышью или пальцем, а колесом мыши — менять масштаб.'));
+        el('p', 'lead', 'Цена Brent с марта 2026 года. Розовые точки — фразы президента про нефть, войну и энергетику. «Реплей» прокручивает видимый период, и президент реагирует на каждый скачок. Наведите на точку, чтобы прочитать фразу, нажмите — откроется эфир с минутным графиком. График можно двигать мышью или пальцем, колесом мыши — менять масштаб.'));
       const box = el('div', 'ov'), bar = el('div', 'ovbar'), rng = el('div', 'rng');
       rng.setAttribute('role', 'group'); rng.setAttribute('aria-label', 'Период');
       for (const [name] of RANGES) {
@@ -365,7 +366,15 @@
       const t = el('div', 'tip ovtip'); t.id = 'ovtip'; t.hidden = true;
       c.append(svg, t); box.append(bar, c);
       const note = el('p', 'note'); note.id = 'ovnote';
-      view.append(box, note);
+      const pl = el('button', 'btn ovpl', '▶ Реплей'); pl.type = 'button'; pl.id = 'ovpl';
+      pl.addEventListener('click', () => toggleRp());
+      bar.prepend(pl);
+      const grid = el('div', 'ovgrid'), left = el('div', 'ovl'), right = el('div', 'ovr'); right.id = 'ovr';
+      const bub = el('div', 'bubble ovb'); bub.id = 'ovb'; bub.setAttribute('aria-live', 'polite');
+      bub.append(el('p', 'bt', 'Нажмите «Реплей»: президент проживёт всю историю нефти за полминуты и отреагирует на каждый скачок.'), el('p', 'bm', ''));
+      right.append(bub);
+      left.append(box, note); grid.append(left, right);
+      view.append(grid);
       bindOv(c);
       setRange(OV.rng);
     } else drawOv();
@@ -391,6 +400,7 @@
         const dx = e.clientX - OV.drag.x;
         if (Math.abs(dx) > 4) { OV.drag.moved = true; c.classList.add('drag'); try { c.setPointerCapture(e.pointerId); } catch (_) {} }
         if (OV.drag.moved) {
+          stopRp();
           const span = OV.drag.t1 - OV.drag.t0, dt = -dx / g.iw * span;
           OV.t0 = OV.drag.t0 + dt; OV.t1 = OV.drag.t1 + dt; clampOv(); OV.rng = ''; OV.hover = null; drawOv(); return;
         }
@@ -411,7 +421,7 @@
     c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
     c.addEventListener('pointerleave', () => { if (!OV.drag) { OV.hover = null; drawOv(); } });
     c.addEventListener('wheel', e => {
-      e.preventDefault();
+      e.preventDefault(); stopRp();
       const g = geo(), frac = Math.max(0, Math.min(1, (e.clientX - g.r.left - g.l) / g.iw));
       zoomAt(frac, e.deltaY > 0 ? 1.18 : 1 / 1.18);
     }, { passive: false });
@@ -473,14 +483,15 @@
     const tt = timeTicks(OV.t0, OV.t1, Math.max(3, Math.floor(iw / (nar ? 78 : 96))));
     for (const t of tt.out) { const x = X(t); if (x < m.l + 18 || x > m.l + iw - 18) continue; h += '<line class="grid" x1="' + x + '" x2="' + x + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/><text class="tick" x="' + x + '" y="' + (Hh - 8) + '" text-anchor="middle">' + tickFmt(t, tt.step) + '</text>'; }
     let d = '', prev = null;
-    for (const [t, p] of vis) { d += (prev != null && t - prev <= gap ? 'L' : 'M') + X(t).toFixed(1) + ',' + Y(p).toFixed(1); prev = t; }
+    const upto = RP.on || RP.t ? RP.t : Infinity;
+    for (const [t, p] of vis) { if (t > upto) break; d += (prev != null && t - prev <= gap ? 'L' : 'M') + X(t).toFixed(1) + ',' + Y(p).toFixed(1); prev = t; }
     h += '<clipPath id="ovclip"><rect x="' + m.l + '" y="0" width="' + iw + '" height="' + (m.t + ih) + '"/></clipPath><path class="ln" clip-path="url(#ovclip)" d="' + d + '"/>';
     // фразы
     OV.marks = [];
     const r = inView.length > 150 ? 3.6 : inView.length > 50 ? 4.6 : 6;
-    for (const s of inView) { const p = priceAt(pts, s.ms); if (p == null) continue; const x = X(s.ms); if (x < m.l || x > m.l + iw) continue; OV.marks.push({ s, x, y: Y(p) }); }
+    for (const s of inView) { if (s.ms > upto) continue; const p = priceAt(pts, s.ms); if (p == null) continue; const x = X(s.ms); if (x < m.l || x > m.l + iw) continue; OV.marks.push({ s, x, y: Y(p) }); }
     // подписи к двум самым дорогим фразам в окне, без наложений
-    const big = [...OV.marks].sort((p1, p2) => Math.abs(p2.s.w) - Math.abs(p1.s.w)).slice(0, nar ? 1 : 2), boxes = [];
+    const big = upto < Infinity ? [] : [...OV.marks].sort((p1, p2) => Math.abs(p2.s.w) - Math.abs(p1.s.w)).slice(0, nar ? 1 : 2), boxes = [];
     for (const mk of big) {
       const q = quote(mk.s.p, nar ? 26 : 40), sub = dm(mk.s.ms) + ', ' + money(mk.s.w) + ' в сутки';
       const w = Math.max(q.length * 7, sub.length * 6.4), right = mk.x < m.l + iw * 0.55, ax = mk.x + (right ? 8 : -8), anc = right ? 'start' : 'end';
@@ -498,10 +509,12 @@
       h += '<text class="cl" x="' + ax + '" y="' + (up ? ly - 8 : ly) + '" text-anchor="' + anc + '">' + esc(q) + '</text>';
       h += '<text class="cls" x="' + ax + '" y="' + (up ? ly + 8 : ly + 16) + '" text-anchor="' + anc + '">' + esc(sub) + '</text>';
     }
-    for (const mk of OV.marks) h += '<circle class="qd" cx="' + mk.x.toFixed(1) + '" cy="' + mk.y.toFixed(1) + '" r="' + r + '"/>';
+    for (const mk of OV.marks) h += '<circle class="qd" cx="' + mk.x.toFixed(1) + '" cy="' + mk.y.toFixed(1) + '" r="' + (RP.cur === mk.s ? r + 4 : r) + '"/>';
+    if (upto < Infinity && upto >= OV.t0) { const pv = priceAt(pts, upto); if (pv != null) h += '<line class="xh" x1="' + X(upto) + '" x2="' + X(upto) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/><circle class="hd" cx="' + X(upto).toFixed(1) + '" cy="' + Y(pv).toFixed(1) + '" r="6.5"/>'; }
+    OV.lohi = [lo, hi];
     // курсор
     const tip = $('ovtip'); tip.hidden = true;
-    if (OV.hover) {
+    if (OV.hover && !RP.on) {
       const mk = nearMark(OV.hover.x, OV.hover.y, 12);
       if (mk) {
         h += '<circle class="hd" cx="' + mk.x + '" cy="' + mk.y + '" r="' + (r + 3) + '"/>';
@@ -518,11 +531,83 @@
       }
     }
     svg.innerHTML = h;
-    const first = vis.find(p => p[0] >= OV.t0) || vis[0], last = [...vis].reverse().find(p => p[0] <= OV.t1) || vis[vis.length - 1];
-    $('ovro').textContent = 'Brent ' + nf(last[1]) + ' $ на ' + when(last[0]) + '. За видимый период ' + sg(pct(first[1], last[1])) + '%, фраз: ' + inView.length + '.';
+    const first = vis.find(p => p[0] >= OV.t0) || vis[0], last = [...vis].reverse().find(p => p[0] <= Math.min(OV.t1, upto)) || vis[vis.length - 1];
+    $('ovro').textContent = 'Brent ' + nf(last[1]) + ' $ на ' + when(last[0]) + '. За видимый период ' + sg(pct(first[1], last[1])) + '%, фраз: ' + (upto < Infinity ? inView.filter(x => x.ms <= upto).length : inView.length) + '.';
     const src = OV.series && OV.series.h1.length ? OV.series.src + (pts === (OV.series && OV.series.m5) ? ', 5-минутные бары' : ', часовые бары') : 'пока ряд не загрузился, линия соединяет цены в моменты фраз';
     $('ovnote').textContent = 'Котировки: ' + src + '. Время московское. Точки фраз стоят на цене в момент публикации.';
   }
+  // ---------- реплей всей истории: ~24 секунды на видимый период, президент реагирует на скачки ----------
+  const RP = { on: false, t: 0, from: 0, to: 0, speed: 0, last: 0, hold: 0, list: [], k: 0, cur: null, pause: false, sigT: 0, actT: 0, tickT: 0, was: 0, p0: null };
+  const pz = () => CS.puppet;
+  function toggleRp() {
+    if (RP.on) { RP.on = false; btnRp(); return; }
+    const { pts } = pickSeries(); if (!pts.length) return;
+    if (!RP.t || RP.t >= RP.to) {
+      const first = pts[Math.max(0, lowerBound(pts, OV.t0))], lastP = pts[Math.min(pts.length - 1, lowerBound(pts, OV.t1 + 1) - 1)];
+      RP.from = Math.max(OV.t0, first ? first[0] : OV.t0); RP.to = Math.min(OV.t1, lastP ? lastP[0] : OV.t1);
+      RP.t = RP.from; RP.speed = (RP.to - RP.from) / 24000;
+      RP.list = stats().filter(x => x.ms >= RP.from && x.ms <= RP.to).sort((a, b) => a.ms - b.ms);
+      RP.k = 0; RP.cur = null; RP.pause = RP.list.length <= 25; RP.p0 = priceAt(pts, RP.from); RP.was = 0; RP.hold = 0;
+      pz().on(); pz().moodTo('calm'); pz().act('wave', true);
+    }
+    RP.on = true; RP.last = performance.now(); btnRp(); requestAnimationFrame(stepRp);
+  }
+  function stopRp() { if (!RP.on && !RP.t) return; RP.on = false; RP.t = 0; RP.cur = null; btnRp(); if (pz()) pz().hush(); }
+  function btnRp() { const b = $('ovpl'); if (b) b.textContent = RP.on ? '❚❚ Пауза' : (RP.t && RP.t < RP.to ? '▶ Дальше' : '▶ Реплей'); }
+  function sayRp(s) {
+    const b = $('ovb'); if (!b) return;
+    b.children[0].textContent = quote(s.p, 220);
+    b.children[1].textContent = when(s.ms) + '. Через 15 минут ' + sg(s.d) + '%, цена фразы ' + money(s.w) + ' в сутки.';
+  }
+  function stepRp(now) {
+    if (!RP.on || tab !== 'overview') return;
+    const dt = Math.min(100, now - RP.last); RP.last = now;
+    const { pts } = pickSeries();
+    if (now >= RP.hold && !(RP.pause && pz().speaking)) {
+      const prevT = RP.t; RP.t = Math.min(RP.to, RP.t + dt * RP.speed);
+      while (RP.k < RP.list.length && RP.list[RP.k].ms <= RP.t) {
+        const s = RP.list[RP.k++]; RP.cur = s;
+        if (RP.pause) { RP.t = Math.max(prevT, s.ms); RP.hold = now + 900; sayRp(s); pz().flash(); pz().speak(s.p.text_ru || s.p.text); break; }
+        if (now - RP.sigT > 900) { sayRp(s); RP.sigT = now; }
+      }
+    }
+    // реакция: насколько заметно цена сдвинулась за последние 1/40 видимого периода
+    const [lo, hi] = OV.lohi || [0, 1], R = Math.max(1e-6, hi - lo), win = (RP.to - RP.from) / 40;
+    const p = priceAt(pts, RP.t), pb = priceAt(pts, RP.t - win);
+    if (p != null && pb != null && now - RP.tickT > 200) {
+      RP.tickT = now;
+      const rel = (p - pb) / R, lr = RP.p0 != null ? (p - RP.p0) / R : 0, low = p < CS.FLOOR;
+      const up = rel >= 0.12, dn = rel <= -0.12, strong = Math.abs(rel) >= 0.25, sgn = up ? 1 : dn ? -1 : 0;
+      let md;
+      if (low) md = dn ? (strong ? 'shock' : 'nervous') : up ? 'pleased' : 'uneasy';
+      else md = up ? (strong ? 'shock' : 'nervous') : dn ? (strong ? 'joy' : 'pleased') : lr > 0.35 ? 'uneasy' : lr < -0.35 ? 'smug' : 'calm';
+      pz().ease(md);
+      if (sgn && sgn !== RP.was) pz().jolt(up ? 'up' : 'dn');
+      if (sgn && now - RP.actT > 2600 && !pz().speaking) {
+        const bad = (up && !low) || (dn && low);
+        const n = bad ? pick(strong ? ['wind', 'facepalm', 'phone', 'jump'] : ['wind', 'headshake', 'wipe', 'tie', 'pound'])
+                      : pick(strong ? ['cheer', 'dance', 'laugh', 'clap'] : ['nod', 'thumbs', 'fist', 'wink', 'brag']);
+        if (pz().act(n)) RP.actT = now;
+      }
+      RP.was = sgn;
+      const fr = (p - lo) / R; pz().scene(fr, p, RP.p0); pz().look(fr);
+      const md2 = pz().mood, head = low ? 'НЕФТЯНИКИ ТЕРПЯТ УБЫТКИ' : { shock: 'СРОЧНО: НЕФТЬ ВЗЛЕТЕЛА', nervous: 'НЕФТЬ ДОРОЖАЕТ', angry: 'НЕФТЬ ДОРОЖАЕТ', joy: 'НЕФТЬ РУХНУЛА', pleased: 'НЕФТЬ ДЕШЕВЕЕТ', uneasy: 'НЕФТЬ ДОРОЖЕ, ЧЕМ В НАЧАЛЕ', smug: 'НЕФТЬ ДЕШЕВЛЕ, ЧЕМ В НАЧАЛЕ' }[md2] || 'РЫНОК ЖДЁТ';
+      const d = mskD(RP.t);
+      pz().ticker('ОБЗОР', 'BRENT ' + nf(p) + ' $   •   ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()].toUpperCase() + ' ' + d.getUTCFullYear() + '   •   ' + head + (RP.p0 != null ? '   •   С НАЧАЛА ' + sg(pct(RP.p0, p)) + '%' : ''));
+    }
+    drawOv();
+    if (RP.t >= RP.to && now >= RP.hold) { RP.on = false; btnRp(); return; }
+    requestAnimationFrame(stepRp);
+  }
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  // телевизор с президентом переезжает в обзор и обратно в эфир
+  let tvHome = null;
+  function mountTV(toOverview) {
+    const tv = $('tv'); if (!tv) return;
+    if (toOverview) { if (!tvHome) tvHome = { parent: tv.parentNode, next: tv.nextElementSibling }; const r = $('ovr'); if (r && tv.parentNode !== r) r.append(tv); }
+    else if (tvHome && tv.parentNode !== tvHome.parent) tvHome.parent.insertBefore(tv, tvHome.next);
+  }
+  { const tvEl = $('tv'); if (tvEl) tvEl.addEventListener('click', e => { if (tab === 'overview') { e.stopImmediatePropagation(); toggleRp(); } }, true); }
   function placeTip(tip, x, y, W) {
     tip.hidden = false;
     const tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -539,8 +624,9 @@
     tab = t; document.body.dataset.tab = t; hideTip();
     for (const b of document.querySelectorAll('#tabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === t));
     for (const id of TABS) { const v = $('v-' + id); if (v) v.hidden = id !== t; }
-    if (t !== 'air') { CS.pause(); RENDER[t](); }
-    else requestAnimationFrame(() => CS.redraw());
+    if (t !== 'overview') { if (RP.on) { RP.on = false; btnRp(); } if (CS.puppet) CS.puppet.off(); }
+    if (t !== 'air') { CS.pause(); RENDER[t](); } else requestAnimationFrame(() => CS.redraw());
+    if (t === 'overview') mountTV(true); else if (t === 'air') mountTV(false);
     if (!fromHash) try { history.replaceState(null, '', t === 'air' ? (CS.current ? '#' + encodeURIComponent(CS.current) : location.pathname + location.search) : '#/' + t); } catch (_) {}
   }
   for (const b of document.querySelectorAll('#tabs [data-tab]')) b.addEventListener('click', () => go(b.dataset.tab));
