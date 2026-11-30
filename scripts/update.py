@@ -796,8 +796,9 @@ def main():
     for e in events:  # окна Yahoo с дырами один раз перезапрашиваем у Dukascopy
         pr = e.get('prices') or {}
         if e.get('state') == 'done' and pr.get('source') == 'yahoo' and not e.get('regap') \
-                and coverage(pr.get('values') or []) < 0.9:
+                and coverage(pr.get('values') or []) < 0.9 and time.time() - e.get('regap_t', 0) > 6 * 3600:
             e['state'] = 'pending'
+            e['regap_t'] = int(time.time())   # не чаще раза в 6 часов, иначе запуски крутятся вхолостую
     todo = [e for e in events if e.get('state') not in ('done', 'closed', 'failed')
             and parse(e['phrases'][0]['time']) <= now]
     # сначала ручные выступления, потом посты без котировок (свежие первыми), в конце — перезапрос окон с дырами
@@ -809,16 +810,16 @@ def main():
         if time.time() - T_START > BUDGET:
             note('время запуска вышло, остальное в следующий раз')
             break
-        before = ev.get('state')
+        before, had = ev.get('state'), bool(ev.get('prices'))
         update_prices(ev, now)
-        if ev.get('state') in ('done', 'closed') and before not in ('done', 'closed'):
-            stats['finished'] += 1
+        if ev.get('state') in ('done', 'closed') and before not in ('done', 'closed') and not had:
+            stats['finished'] += 1          # считаем только окна, у которых котировок ещё не было
     # сколько завершённых по времени окон ещё ждут котировок или перевода
     stats['backlog'] = sum(1 for e in events if e.get('state') not in ('done', 'closed', 'failed')
-                           and now - window_of(e)[2] >= DUKA_LAG)
+                           and not e.get('prices') and now - window_of(e)[2] >= DUKA_LAG)
     stats['untranslated'] = sum(1 for e in posts if not e['phrases'][0].get('text_ru'))
     prev = load_json(os.path.join(DATA, 'status.json'), {})
-    moved = stats['finished'] + stats['translated']
+    moved = stats['finished'] + (stats['translated'] if stats['untranslated'] else 0)
     stats['idle'] = 0 if moved else prev.get('idle', 0) + 1   # подряд запусков без продвижения
 
     events.sort(key=lambda e: e['phrases'][0]['time'], reverse=True)

@@ -597,6 +597,21 @@ svg text{stroke:var(--paper)}
 .mer{margin:6px 0 0;font:500 15px/1.45 var(--text);color:var(--ink)}
 .mer b{font:700 18px/1.2 var(--disp)}
 .men{margin:6px 0 0;font-size:12.5px;line-height:1.4;color:var(--mut)}
+/* site footer: what this is and where the numbers come from */
+.site-about{max-width:1440px;margin:10px auto 0;padding:0 max(4vw,calc(var(--cur) + 18px)) 56px}
+.site-about .card{background:var(--paper);color:var(--ink);border:var(--cut);border-radius:20px;box-shadow:var(--drop);padding:24px 28px 26px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px 48px}
+.site-about h2{font:700 clamp(22px,2.4vw,28px)/1.15 var(--disp);margin:0 0 10px;letter-spacing:-.01em}
+.site-about h3{font:700 16px/1.3 var(--disp);margin:18px 0 6px}
+.site-about .ab-src h3{margin-top:4px}
+.site-about p{margin:0;font:400 15.5px/1.6 var(--text);max-width:68ch}
+.site-about .ab-small{margin-top:16px;font-size:14px;color:var(--mut)}
+.site-about ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.site-about li{font:400 14.5px/1.45 var(--text);color:var(--mut);padding-left:16px;position:relative}
+.site-about li::before{content:'';position:absolute;left:0;top:.55em;width:7px;height:7px;background:var(--acc);border:1.5px solid var(--line);border-radius:50%}
+.site-about a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.site-about a:hover{text-decoration-color:var(--acc)}
+.site-about a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:3px}
+@media(max-width:860px){.site-about{padding:0 20px 40px}.site-about .card{grid-template-columns:minmax(0,1fr);padding:18px 18px 20px}.site-about .ab-src{margin-top:16px}}
 </style>
 </head>
 <body>
@@ -690,13 +705,42 @@ svg text{stroke:var(--paper)}
     </button>
 
   </section>
-<p class="about">Слева минутная цена нефти Brent. Справа собирательный президент: он произносит реальные слова Трампа (посты в Truth Social и выступления) и реагирует на то, как меняется цена. Президенту выгодна дешёвая нефть: дешевле бензин, ниже инфляция, довольнее избиратели. Поэтому падение цены его радует, а рост пугает. Но ниже 70 $ за баррель американским нефтяникам становится невыгодно бурить, поэтому при низкой цене он переживает, а дальнейшее падение его пугает. «Цена фразы» показывает, насколько изменились бы расходы мира на нефть за сутки, если бы цена через 15 минут после фразы удержалась: разница в цене, умноженная на мировой спрос около 102,5 млн баррелей в сутки (прогноз МЭА на 2026 год). Табло бензина — оценка для США: каждый доллар за баррель добавляет к галлону около 2,4 цента. Если цена долго не меняется (ночь, перерыв на бирже), президент скучает. Данные обновляются каждые 15 минут.</p>
 </main>
 <section class="view pane" id="v-overview" aria-label="Обзор: нефть и все фразы"></section>
 <section class="view pane" id="v-rating" hidden aria-label="Самые дорогие слова"></section>
 <section class="view pane" id="v-game" hidden aria-label="Угадай рынок"></section>
 <section class="view pane" id="v-words" hidden aria-label="Словарь рынка"></section>
 <section class="view pane" id="v-calendar" hidden aria-label="Календарь"></section>
+<footer class="site-about" id="about" aria-labelledby="about-h">
+  <div class="card">
+    <div class="ab-text">
+      <h2 id="about-h">Как это устроено</h2>
+      <p>«Цена слова» — сатира на настоящих данных. Слева минутный график нефти Brent, справа карикатурный президент. Он произносит настоящие слова Дональда Трампа — посты в Truth Social и выступления, — а потом вместе с вами смотрит, что делает рынок.</p>
+      <h3>Почему он радуется, когда нефть дешевеет</h3>
+      <p>Дешёвая нефть — это дешёвый бензин, низкая инфляция и довольные избиратели. Поэтому падение цены президента радует, а рост пугает. Но если баррель стоит меньше 70 $, американским нефтяникам становится невыгодно бурить, и тогда низкая цена его уже тревожит. Когда рынок стоит — ночью или в перерыв на бирже, — президент скучает.</p>
+      <h3>Цена фразы</h3>
+      <p>На сколько за сутки подорожала бы или подешевела вся нефть мира, если бы цена через 15 минут после фразы так и осталась. Считаем просто: изменение цены барреля умножаем на мировой спрос — около 102,5 млн баррелей в сутки по прогнозу МЭА на 2026 год. Это мысленный эксперимент, а не подсчёт реального ущерба: нефть движут не только слова.</p>
+      <h3>Бензин и ваш кошелёк</h3>
+      <p>Табло показывает примерную цену галлона бензина в США: каждый доллар за баррель добавляет к нему около 2,4 цента. Калькулятор «Сколько это стоило тебе» переводит тот же сдвиг в ваш месячный бензин в рублях по курсу ЦБ.</p>
+      <p class="ab-small">Новые посты и котировки подтягиваются сами каждые 15 минут. Переводы постов машинные.</p>
+    </div>
+    <div class="ab-src">
+      <h3>Источники</h3>
+      <ul>
+        <li><a href="https://ix.cnn.io/data/truth-social/truth_archive.json" target="_blank" rel="noopener">Архив постов Трампа в Truth Social</a> — CNN</li>
+        <li><a href="https://www.govinfo.gov/app/details/DCPD-202600220" target="_blank" rel="noopener">Стенограмма обращения 1 апреля 2026 года</a> — govinfo.gov</li>
+        <li><a href="https://www.dukascopy.com/swiss/english/marketwatch/historical/" target="_blank" rel="noopener">Минутные котировки Brent</a> — Dukascopy</li>
+        <li><a href="https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/bcousd" target="_blank" rel="noopener">Запасные минутные котировки BCO/USD</a> — HistData</li>
+        <li><a href="https://finance.yahoo.com/quote/BZ%3DF/" target="_blank" rel="noopener">Фьючерс Brent BZ=F: свежие и часовые котировки</a> — Yahoo Finance</li>
+        <li><a href="https://www.ogj.com/general-interest/economics-markets/news/55404447/iea-sees-oil-demand-decline-deepening-as-middle-east-disruptions-persist" target="_blank" rel="noopener">Прогноз МЭА: 102,45 млн баррелей в сутки в 2026 году</a> — Oil &amp; Gas Journal</li>
+        <li><a href="https://gasprices.aaa.com/?p=5267" target="_blank" rel="noopener">Средняя цена бензина в США 12 ноября 2026 года: 3,91 $ за галлон</a> — AAA</li>
+        <li><a href="https://www.cbr.ru/currency_base/daily/" target="_blank" rel="noopener">Официальный курс доллара</a> — Банк России</li>
+        <li><a href="https://github.com/pyatakovich-hash/cena-slova/blob/main/data/context.json" target="_blank" rel="noopener">События вокруг нефти на «Обзоре»</a> — список с источником у каждого события</li>
+        <li><a href="https://github.com/pyatakovich-hash/cena-slova" target="_blank" rel="noopener">Код и данные проекта</a> — GitHub</li>
+      </ul>
+    </div>
+  </div>
+</footer>
 <div class="vtip" id="vtip" hidden></div>
 <!--EMBED-->
 <script>
