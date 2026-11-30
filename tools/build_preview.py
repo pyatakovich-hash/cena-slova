@@ -10,6 +10,9 @@ html = open(os.path.join(ROOT, 'index.html')).read()
 dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 emb = ('<script id="cs-data" type="application/json">' + dump(ev) + '</script>\n'
        '<script id="cs-words" type="application/json">' + dump(words) + '</script>')
+bp = os.path.join(ROOT, 'data', 'brent.json')
+if os.path.exists(bp):
+    emb += '\n<script id="cs-brent" type="application/json">' + dump(json.load(open(bp))) + '</script>'
 html = html.replace('<!--EMBED-->', emb)
 for o in outs:
     open(o, 'w').write(html)

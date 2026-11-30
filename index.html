@@ -541,6 +541,21 @@ svg text{stroke:var(--paper)}
   .bubble::before{top:-21px;bottom:auto;border:18px solid transparent;border-bottom-color:var(--line);border-top:0}
   .bubble::after{top:-14px;bottom:auto;border:14px solid transparent;border-bottom-color:var(--paper);border-top:0}
 }
+/* overview */
+.ov{background:var(--paper);color:var(--ink);border:var(--cut);border-radius:20px;box-shadow:var(--drop);padding:14px 16px 10px}
+.ovbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-bottom:8px}
+.rng{display:flex;gap:6px;flex-wrap:wrap}
+.rng button{font:600 14px/1 var(--text);min-height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:2px 2px 0 var(--line);cursor:pointer}
+.rng button[aria-pressed=true]{background:var(--line);color:var(--paper)}
+.rng button:active{transform:translate(2px,2px);box-shadow:none}
+.rng button:focus-visible,.ovc:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.ovro{margin:0;font:600 15px/1.4 var(--text);font-variant-numeric:tabular-nums}
+.ovc{position:relative;height:clamp(320px,62vh,600px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.ovc.drag{cursor:grabbing}
+.ovc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ovtip{max-width:300px}
+.cl{fill:var(--ink);font:600 13px var(--text)}
+.cls{fill:var(--mut);font:12px var(--text)}
 </style>
 </head>
 <body>
@@ -552,7 +567,8 @@ svg text{stroke:var(--paper)}
     <button id="snd" class="tg" type="button" aria-pressed="true">Звук</button>
   </div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Разделы">
-  <button role="tab" type="button" data-tab="air" aria-selected="true">Эфир</button>
+  <button role="tab" type="button" data-tab="overview" aria-selected="true">Обзор</button>
+  <button role="tab" type="button" data-tab="air" aria-selected="false">Эфир</button>
   <button role="tab" type="button" data-tab="rating" aria-selected="false">Самые дорогие слова</button>
   <button role="tab" type="button" data-tab="game" aria-selected="false">Угадай рынок</button>
   <button role="tab" type="button" data-tab="words" aria-selected="false">Словарь рынка</button>
@@ -634,6 +650,7 @@ svg text{stroke:var(--paper)}
     <p class="about">Слева минутная цена нефти Brent. Справа собирательный президент: он произносит реальные слова Трампа (посты в Truth Social и выступления) и реагирует на то, как меняется цена. Президенту выгодна дешёвая нефть: дешевле бензин, ниже инфляция, довольнее избиратели. Поэтому падение цены его радует, а рост пугает. Но ниже 70 $ за баррель американским нефтяникам становится невыгодно бурить, поэтому при низкой цене он переживает, а дальнейшее падение его пугает. «Цена фразы» показывает, насколько изменились бы расходы мира на нефть за сутки, если бы цена через 15 минут после фразы удержалась: разница в цене, умноженная на мировой спрос около 102,5 млн баррелей в сутки (прогноз МЭА на 2026 год). Табло бензина — оценка для США: каждый доллар за баррель добавляет к галлону около 2,4 цента. Если цена долго не меняется (ночь, перерыв на бирже), президент скучает. Данные обновляются каждые 15 минут.</p>
   </section>
 </main>
+<section class="view pane" id="v-overview" aria-label="Обзор: нефть и все фразы"></section>
 <section class="view pane" id="v-rating" hidden aria-label="Самые дорогие слова"></section>
 <section class="view pane" id="v-game" hidden aria-label="Угадай рынок"></section>
 <section class="view pane" id="v-words" hidden aria-label="Словарь рынка"></section>

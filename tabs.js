@@ -6,7 +6,7 @@
   const $ = id => document.getElementById(id);
   const { nf, sg, dm, hm, cut, pct, money } = CS.fmt;
   const H = 15;            // реакцию считаем через 15 минут после фразы
-  const TABS = ['air', 'rating', 'game', 'words', 'calendar'];
+  const TABS = ['overview', 'air', 'rating', 'game', 'words', 'calendar'];
   const tip = $('vtip');
   const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
   const ru = p => (p.text_ru || '').trim();
@@ -302,9 +302,238 @@
     view.append(lg, cal, out, el('p', 'note', 'Всего ' + all + ' ' + plural(all, 'фраза', 'фразы', 'фраз') + ' за ' + days + ' ' + plural(days, 'день', 'дня', 'дней') + '. После ' + ups + ' из них нефть за 15 минут подорожала, после ' + (all - ups) + ' — подешевела или не изменилась.'));
   }
 
+
+  // ---------- 0. Обзор: вся нефть и все фразы, с масштабом как на бирже ----------
+  const RANGES = [['День', 864e5], ['Неделя', 7 * 864e5], ['Месяц', 30 * 864e5], ['3 месяца', 91 * 864e5], ['Всё', 0]];
+  const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  const MONF = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+  const OV = { series: null, t0: 0, t1: 0, rng: 'Всё', built: false, drag: null, hover: null, marks: [] };
+  function loadSeries() {
+    const emb = $('cs-brent');
+    if (emb) { try { setSeries(JSON.parse(emb.textContent)); } catch (e) {} return; }
+    fetch('data/brent.json?v=' + Math.floor(Date.now() / 9e5)).then(r => r.ok ? r.json() : null).then(j => { if (j) setSeries(j); }).catch(() => {});
+  }
+  function setSeries(j) {
+    const conv = a => (a || []).map(([m, p]) => [m * 6e4, p]);
+    OV.series = { h1: conv(j.h1), m5: conv(j.m5), src: j.source || 'Yahoo Finance, фьючерс Brent (BZ=F)' };
+    if (OV.built) { setRange(OV.rng); }
+  }
+  function fallbackSeries() {
+    // пока ряда нет — соединяем цены в моменты фраз
+    const pts = stats().map(s => [s.ms, s.a]).sort((a, b) => a[0] - b[0]);
+    return pts;
+  }
+  function extent() {
+    const h = OV.series && OV.series.h1.length ? OV.series.h1 : fallbackSeries();
+    const S = stats();
+    const lo = Math.min(h.length ? h[0][0] : Infinity, ...S.map(s => s.ms)), hi = Math.max(h.length ? h[h.length - 1][0] : 0, ...S.map(s => s.ms));
+    return [lo, hi];
+  }
+  function pickSeries() {
+    const span = OV.t1 - OV.t0, ser = OV.series;
+    if (ser && ser.m5.length && span <= 8 * 864e5 && ser.m5[0][0] <= OV.t0 + span * 0.05) return { pts: ser.m5, gap: 40 * 6e4 };
+    if (ser && ser.h1.length) return { pts: ser.h1, gap: 5 * 36e5 };
+    return { pts: fallbackSeries(), gap: Infinity };
+  }
+  function lowerBound(a, t) { let l = 0, h = a.length; while (l < h) { const m = (l + h) >> 1; if (a[m][0] < t) l = m + 1; else h = m; } return l; }
+  function priceAt(pts, t) { const i = lowerBound(pts, t + 1) - 1; return i >= 0 ? pts[i][1] : (pts[0] ? pts[0][1] : null); }
+  function setRange(name) {
+    OV.rng = name;
+    const [lo, hi] = extent(), r = RANGES.find(x => x[0] === name);
+    if (!r || !r[1]) { OV.t0 = lo - (hi - lo) * 0.01; OV.t1 = hi + (hi - lo) * 0.02; }
+    else { OV.t1 = hi + r[1] * 0.03; OV.t0 = OV.t1 - r[1]; }
+    drawOv();
+  }
+  function overview() {
+    const view = $('v-overview');
+    if (!OV.built) {
+      OV.built = true;
+      view.replaceChildren(el('h2', '', 'Нефть и слова президента'),
+        el('p', 'lead', 'Цена Brent с марта 2026 года. Розовые точки — фразы президента про нефть, войну и энергетику. Наведите на точку, чтобы прочитать фразу, нажмите — откроется эфир с минутным графиком и реакцией президента. График можно двигать мышью или пальцем, а колесом мыши — менять масштаб.'));
+      const box = el('div', 'ov'), bar = el('div', 'ovbar'), rng = el('div', 'rng');
+      rng.setAttribute('role', 'group'); rng.setAttribute('aria-label', 'Период');
+      for (const [name] of RANGES) {
+        const b = el('button', '', name); b.type = 'button'; b.dataset.r = name;
+        b.addEventListener('click', () => setRange(name));
+        rng.append(b);
+      }
+      const ro = el('p', 'ovro'); ro.id = 'ovro'; ro.setAttribute('aria-live', 'polite');
+      bar.append(rng, ro);
+      const c = el('div', 'ovc'); c.id = 'ovc'; c.tabIndex = 0;
+      c.setAttribute('aria-label', 'Обзорный график Brent. Стрелки двигают график, плюс и минус меняют масштаб.');
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'ovs';
+      const t = el('div', 'tip ovtip'); t.id = 'ovtip'; t.hidden = true;
+      c.append(svg, t); box.append(bar, c);
+      const note = el('p', 'note'); note.id = 'ovnote';
+      view.append(box, note);
+      bindOv(c);
+      setRange(OV.rng);
+    } else drawOv();
+  }
+  function zoomAt(frac, f) {
+    const [lo, hi] = extent(), full = (hi - lo) * 1.05, span = Math.min(full, Math.max(3 * 36e5, (OV.t1 - OV.t0) * f));
+    const at = OV.t0 + (OV.t1 - OV.t0) * frac;
+    OV.t0 = at - span * frac; OV.t1 = OV.t0 + span; clampOv(); OV.rng = ''; drawOv();
+  }
+  function clampOv() {
+    const [lo, hi] = extent(), span = OV.t1 - OV.t0, pad = span * 0.04;
+    if (OV.t0 < lo - pad) { OV.t0 = lo - pad; OV.t1 = OV.t0 + span; }
+    if (OV.t1 > hi + pad) { OV.t1 = hi + pad; OV.t0 = OV.t1 - span; }
+  }
+  function bindOv(c) {
+    const geo = () => { const r = c.getBoundingClientRect(); return { r, l: 8, iw: r.width - 8 - 58 }; };
+    c.addEventListener('pointerdown', e => {
+      OV.drag = { x: e.clientX, t0: OV.t0, t1: OV.t1, moved: false, id: e.pointerId };
+    });
+    c.addEventListener('pointermove', e => {
+      const g = geo(), x = e.clientX - g.r.left;
+      if (OV.drag && e.pointerId === OV.drag.id) {
+        const dx = e.clientX - OV.drag.x;
+        if (Math.abs(dx) > 4) { OV.drag.moved = true; c.classList.add('drag'); try { c.setPointerCapture(e.pointerId); } catch (_) {} }
+        if (OV.drag.moved) {
+          const span = OV.drag.t1 - OV.drag.t0, dt = -dx / g.iw * span;
+          OV.t0 = OV.drag.t0 + dt; OV.t1 = OV.drag.t1 + dt; clampOv(); OV.rng = ''; OV.hover = null; drawOv(); return;
+        }
+      }
+      if (e.pointerType === 'touch') return;
+      OV.hover = { x, y: e.clientY - g.r.top }; drawOv();
+    });
+    const end = e => {
+      if (!OV.drag) return;
+      const was = OV.drag.moved; OV.drag = null; c.classList.remove('drag');
+      if (!was && e.type === 'pointerup') {
+        const g = geo(), x = e.clientX - g.r.left, y = e.clientY - g.r.top;
+        const m = nearMark(x, y, e.pointerType === 'touch' ? 22 : 12);
+        if (m) openIn(m.s);
+        else if (e.pointerType === 'touch') { OV.hover = { x, y }; drawOv(); }
+      }
+    };
+    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+    c.addEventListener('pointerleave', () => { if (!OV.drag) { OV.hover = null; drawOv(); } });
+    c.addEventListener('wheel', e => {
+      e.preventDefault();
+      const g = geo(), frac = Math.max(0, Math.min(1, (e.clientX - g.r.left - g.l) / g.iw));
+      zoomAt(frac, e.deltaY > 0 ? 1.18 : 1 / 1.18);
+    }, { passive: false });
+    c.addEventListener('keydown', e => {
+      const span = OV.t1 - OV.t0;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const d = (e.key === 'ArrowLeft' ? -1 : 1) * span * 0.12; OV.t0 += d; OV.t1 += d; clampOv(); OV.rng = ''; drawOv(); e.preventDefault(); }
+      else if (e.key === '+' || e.key === '=') { zoomAt(0.5, 1 / 1.4); e.preventDefault(); }
+      else if (e.key === '-' || e.key === '_') { zoomAt(0.5, 1.4); e.preventDefault(); }
+    });
+    new ResizeObserver(() => { if (tab === 'overview') drawOv(); }).observe(c);
+  }
+  function nearMark(x, y, rad) {
+    let best = null, bd = rad * rad;
+    for (const m of OV.marks) { const d = (m.x - x) ** 2 + (m.y - y) ** 2; if (d < bd) { bd = d; best = m; } }
+    return best;
+  }
+  const mskD = ms => new Date(ms + 3 * 36e5);
+  function tickFmt(ms, step) {
+    const d = mskD(ms);
+    if (step >= 28 * 864e5) return MONF[d.getUTCMonth()] + (d.getUTCMonth() === 0 ? ' ' + d.getUTCFullYear() : '');
+    if (step >= 864e5) return d.getUTCDate() + ' ' + MON[d.getUTCMonth()];
+    const hm = String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+    return hm === '00:00' ? d.getUTCDate() + ' ' + MON[d.getUTCMonth()] : hm;
+  }
+  function timeTicks(t0, t1, maxN) {
+    const steps = [36e5, 3 * 36e5, 6 * 36e5, 12 * 36e5, 864e5, 2 * 864e5, 7 * 864e5, 14 * 864e5, 30 * 864e5, 91 * 864e5];
+    const step = steps.find(s => (t1 - t0) / s <= maxN) || steps[steps.length - 1], out = [];
+    if (step >= 30 * 864e5) {            // по месяцам: первое число месяца
+      const d = mskD(t0); let y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, k = Math.round(step / (30 * 864e5));
+      for (;;) { if (m > 11) { m -= 12; y++; } const t = Date.UTC(y, m, 1) - 3 * 36e5; if (t > t1) break; if (m % k === 0 || k === 1) out.push(t); m++; }
+    } else if (step >= 7 * 864e5) {      // по понедельникам
+      const d = mskD(t0), dow = (d.getUTCDay() + 6) % 7;
+      let t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow + 7) - 3 * 36e5;
+      for (; t <= t1; t += step) out.push(t);
+    } else {
+      const base = Date.UTC(2026, 0, 1) - 3 * 36e5;
+      for (let t = base + Math.ceil((t0 - base) / step) * step; t <= t1; t += step) out.push(t);
+    }
+    return { out, step };
+  }
+  function drawOv() {
+    const c = $('ovc'), svg = $('ovs');
+    if (!c || tab !== 'overview') return;
+    for (const b of document.querySelectorAll('.rng button')) b.setAttribute('aria-pressed', String(b.dataset.r === OV.rng));
+    const W = c.clientWidth, Hh = c.clientHeight; if (!W || !Hh) return;
+    const nar = W < 520, m = { l: 8, r: nar ? 46 : 58, t: 26, b: 30 }, iw = W - m.l - m.r, ih = Hh - m.t - m.b;
+    const { pts, gap } = pickSeries(), S = stats();
+    if (!pts.length) { svg.innerHTML = ''; $('ovro').textContent = 'Данные ещё загружаются.'; return; }
+    const i0 = Math.max(0, lowerBound(pts, OV.t0) - 1), i1 = Math.min(pts.length, lowerBound(pts, OV.t1) + 1), vis = pts.slice(i0, i1);
+    const inView = S.filter(s => s.ms >= OV.t0 && s.ms <= OV.t1);
+    const ys = vis.map(p => p[1]).concat(inView.map(s => priceAt(pts, s.ms)).filter(v => v != null));
+    let lo = Math.min(...ys), hi = Math.max(...ys); const pd = Math.max((hi - lo) * 0.1, 0.05); lo -= pd; hi += pd;
+    const X = t => m.l + (t - OV.t0) / (OV.t1 - OV.t0) * iw, Y = p => m.t + (hi - p) / (hi - lo) * ih;
+    let h = '';
+    const yt = (() => { const raw = (hi - lo) / (nar ? 4 : 6), p10 = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 5, 10].map(k => k * p10).find(k => k >= raw) || 10 * p10, o = []; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) o.push(+v.toFixed(6)); return { o, st }; })();
+    const dg = yt.st < 0.1 ? 2 : yt.st < 1 ? 1 : 0;
+    for (const p of yt.o) h += '<line class="grid" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(p) + '" y2="' + Y(p) + '"/><text class="tick" x="' + (W - 4) + '" y="' + (Y(p) + 4) + '" text-anchor="end">' + nf(p, dg) + '</text>';
+    h += '<line class="axis" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih) + '"/>';
+    const tt = timeTicks(OV.t0, OV.t1, Math.max(3, Math.floor(iw / (nar ? 78 : 96))));
+    for (const t of tt.out) { const x = X(t); if (x < m.l + 18 || x > m.l + iw - 18) continue; h += '<line class="grid" x1="' + x + '" x2="' + x + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/><text class="tick" x="' + x + '" y="' + (Hh - 8) + '" text-anchor="middle">' + tickFmt(t, tt.step) + '</text>'; }
+    let d = '', prev = null;
+    for (const [t, p] of vis) { d += (prev != null && t - prev <= gap ? 'L' : 'M') + X(t).toFixed(1) + ',' + Y(p).toFixed(1); prev = t; }
+    h += '<clipPath id="ovclip"><rect x="' + m.l + '" y="0" width="' + iw + '" height="' + (m.t + ih) + '"/></clipPath><path class="ln" clip-path="url(#ovclip)" d="' + d + '"/>';
+    // фразы
+    OV.marks = [];
+    const r = inView.length > 150 ? 3.6 : inView.length > 50 ? 4.6 : 6;
+    for (const s of inView) { const p = priceAt(pts, s.ms); if (p == null) continue; const x = X(s.ms); if (x < m.l || x > m.l + iw) continue; OV.marks.push({ s, x, y: Y(p) }); }
+    // подписи к двум самым дорогим фразам в окне, без наложений
+    const big = [...OV.marks].sort((p1, p2) => Math.abs(p2.s.w) - Math.abs(p1.s.w)).slice(0, nar ? 1 : 2), boxes = [];
+    for (const mk of big) {
+      const q = quote(mk.s.p, nar ? 26 : 40), sub = dm(mk.s.ms) + ', ' + money(mk.s.w) + ' в сутки';
+      const w = Math.max(q.length * 7, sub.length * 6.4), right = mk.x < m.l + iw * 0.55, ax = mk.x + (right ? 8 : -8), anc = right ? 'start' : 'end';
+      const x0 = right ? ax : ax - w, x1 = right ? ax + w : ax;
+      let placed = null;
+      for (const up of (mk.y > m.t + 70 ? [true, false] : [false, true])) {
+        const ly = up ? mk.y - 46 : mk.y + 46, y0 = (up ? ly - 8 : ly) - 13, y1 = (up ? ly + 8 : ly + 16) + 4;
+        if (y0 < 0 || y1 > m.t + ih) continue;
+        if (boxes.some(bx => x0 < bx[2] && x1 > bx[0] && y0 < bx[3] && y1 > bx[1])) continue;
+        placed = { up, ly }; boxes.push([x0, y0, x1, y1]); break;
+      }
+      if (!placed) continue;
+      const { up, ly } = placed;
+      h += '<line class="ql" x1="' + mk.x + '" x2="' + mk.x + '" y1="' + mk.y + '" y2="' + (up ? ly + 12 : ly - 16) + '"/>';
+      h += '<text class="cl" x="' + ax + '" y="' + (up ? ly - 8 : ly) + '" text-anchor="' + anc + '">' + esc(q) + '</text>';
+      h += '<text class="cls" x="' + ax + '" y="' + (up ? ly + 8 : ly + 16) + '" text-anchor="' + anc + '">' + esc(sub) + '</text>';
+    }
+    for (const mk of OV.marks) h += '<circle class="qd" cx="' + mk.x.toFixed(1) + '" cy="' + mk.y.toFixed(1) + '" r="' + r + '"/>';
+    // курсор
+    const tip = $('ovtip'); tip.hidden = true;
+    if (OV.hover) {
+      const mk = nearMark(OV.hover.x, OV.hover.y, 12);
+      if (mk) {
+        h += '<circle class="hd" cx="' + mk.x + '" cy="' + mk.y + '" r="' + (r + 3) + '"/>';
+        tip.replaceChildren(el('b', '', quote(mk.s.p, 150)), el('span', '', sg(mk.s.d) + '% за 15 минут, цена фразы ' + money(mk.s.w) + ' в сутки'), el('span', 'tm', when(mk.s.ms) + '. Нажмите, чтобы открыть эфир'));
+        placeTip(tip, mk.x, mk.y, W);
+      } else if (OV.hover.x >= m.l && OV.hover.x <= m.l + iw) {
+        const t = OV.t0 + (OV.hover.x - m.l) / iw * (OV.t1 - OV.t0), k = lowerBound(pts, t + 1) - 1;
+        if (k >= 0 && t - pts[k][0] <= gap) {
+          const [pt, pv] = pts[k], x = X(pt), y = Y(pv);
+          h += '<line class="xh" x1="' + x + '" x2="' + x + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/><circle class="hd" cx="' + x + '" cy="' + y + '" r="5"/>';
+          tip.replaceChildren(el('b', '', nf(pv) + ' $'), el('span', 'tm', when(pt)));
+          placeTip(tip, x, y, W);
+        }
+      }
+    }
+    svg.innerHTML = h;
+    const first = vis.find(p => p[0] >= OV.t0) || vis[0], last = [...vis].reverse().find(p => p[0] <= OV.t1) || vis[vis.length - 1];
+    $('ovro').textContent = 'Brent ' + nf(last[1]) + ' $ на ' + when(last[0]) + '. За видимый период ' + sg(pct(first[1], last[1])) + '%, фраз: ' + inView.length + '.';
+    const src = OV.series && OV.series.h1.length ? OV.series.src + (pts === (OV.series && OV.series.m5) ? ', 5-минутные бары' : ', часовые бары') : 'пока ряд не загрузился, линия соединяет цены в моменты фраз';
+    $('ovnote').textContent = 'Котировки: ' + src + '. Время московское. Точки фраз стоят на цене в момент публикации.';
+  }
+  function placeTip(tip, x, y, W) {
+    tip.hidden = false;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = x + 14; if (left + tw > W) left = x - tw - 14; if (left < 0) left = 0;
+    tip.style.left = left + 'px'; tip.style.top = Math.max(0, y - th - 12) + 'px';
+  }
+  const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
   // ---------- переключение вкладок ----------
-  const RENDER = { rating, game, words, calendar };
-  let tab = 'air';
+  const RENDER = { overview, rating, game, words, calendar };
+  let tab = 'overview';
   function go(t, fromHash) {
     if (!TABS.includes(t)) t = 'air';
     tab = t; document.body.dataset.tab = t; hideTip();
@@ -323,9 +552,10 @@
   const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)); if (h[0] === '/') go(h.slice(1), true); };
   addEventListener('hashchange', fromHash);
   document.addEventListener('cs:data', () => { statsKey = ''; if (tab === 'game' && G.rounds.length) return; if (tab !== 'air') RENDER[tab](); });
+  loadSeries();
   document.addEventListener('cs:words', () => { if (tab === 'words') words(); });
   let rz = 0;
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const s = $('gc'); if (tab === 'game' && s && G.rounds[G.k]) drawGame(s, series(G.rounds[G.k]), G.answered ? 1 : 0); }, 150); });
-  document.body.dataset.tab = 'air';
-  fromHash();
+  const h0 = decodeURIComponent(location.hash.slice(1));
+  if (h0 && h0[0] !== '/') go('air', true); else if (!h0) go('overview', true); else fromHash();
 })();
