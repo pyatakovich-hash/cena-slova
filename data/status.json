@@ -1,6 +1,6 @@
 {
- "run": "2026-11-30T11:11:31Z",
- "seconds": 33,
+ "run": "2026-11-30T11:12:43Z",
+ "seconds": 90,
  "events": 401,
  "states": {
   "done": 269,
@@ -29,17 +29,18 @@
   "ts-116290846597255331"
  ],
  "finished": 3,
+ "dukascopy_days": 1,
  "histdata_months": 6,
  "backlog": 5,
  "untranslated": 0,
  "idle": 0,
  "series": {
-  "h1": 4363,
-  "m5": 2234
+  "h1": 4303,
+  "m5": 2235
  },
  "usd_rub": 82.2732,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-117470376164503349: HTTPError: HTTP Error 503: Service Unavailable"
+  "dukascopy-day ts-117470376164503349: URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>"
  ]
 }
