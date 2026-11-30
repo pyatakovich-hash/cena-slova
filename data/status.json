@@ -1,11 +1,11 @@
 {
- "run": "2026-11-30T01:53:03Z",
- "seconds": 146,
+ "run": "2026-11-30T01:56:09Z",
+ "seconds": 37,
  "events": 401,
  "states": {
-  "done": 270,
+  "done": 269,
   "closed": 127,
-  "pending": 4
+  "pending": 5
  },
  "source_failures": {
   "dukascopy": 1,
@@ -19,7 +19,7 @@
  "cnn": "ok: 38238 постов в архиве, 449 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
- "yahoo_calls": 0,
+ "yahoo_calls": 1,
  "translated": 8,
  "updated": [
   "ts-117470376164503349",
@@ -28,14 +28,13 @@
   "ts-116404390855989138",
   "ts-116290846597255331"
  ],
- "finished": 4,
- "dukascopy_days": 3,
- "histdata_months": 5,
- "backlog": 4,
+ "finished": 3,
+ "histdata_months": 6,
+ "backlog": 5,
  "untranslated": 0,
  "idle": 0,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-117084962212047241: URLError: <urlopen error timed out>"
+  "dukascopy-day ts-117470376164503349: HTTPError: HTTP Error 503: Service Unavailable"
  ]
 }
