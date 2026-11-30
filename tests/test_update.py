@@ -60,6 +60,8 @@ def fake_get(url, timeout=40, tries=3, data=None, headers=None, backoff=1.5):
             raw = round(price(t) * 1000)
             buf += struct.pack('>3I2f', sec * 1000, raw, raw, 1.0, 1.0)
         return lzma.compress(buf, format=lzma.FORMAT_ALONE)
+    if 'cbr.ru' in url:
+        return '<?xml version="1.0" encoding="windows-1251"?><ValCurs Date="26.11.2026" name="Foreign Currency Market"><Valute ID="R01235"><NumCode>840</NumCode><CharCode>USD</CharCode><Nominal>1</Nominal><Name>Доллар США</Name><Value>81,2345</Value></Valute></ValCurs>'.encode('windows-1251')
     if 'yahoo' in url and 'interval=1h' in url or 'interval=5m' in url:
         q = dict(kv.split('=') for kv in url.split('?')[1].split('&'))
         a, b, st = int(q['period1']), int(q['period2']), 3600 if q['interval'] == '1h' else 300
@@ -114,4 +116,6 @@ assert 'endorse' not in json.dumps(out) and 'oil' in w['stop'] or True
 assert isinstance(w['words'], list) and isinstance(w['ru'], dict) and 'the' in w['stop'], w
 br = json.load(open(os.path.join(tmp, 'brent.json')))
 assert len(br['h1']) > 1000 and len(br['m5']) > 1000 and br['h1'][0][0] < br['h1'][-1][0], {k: len(v) for k, v in br.items() if isinstance(v, list)}
+rt = json.load(open(os.path.join(tmp, 'rates.json')))
+assert abs(rt['usd_rub'] - 81.2345) < 1e-9 and rt['date'] == '26.11.2026', rt
 print('ok: все проверки пройдены')

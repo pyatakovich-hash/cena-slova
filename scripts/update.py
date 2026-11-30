@@ -493,6 +493,27 @@ def update_series(now):
     stats['series'] = {k: len(out[k]) for k in ('h1', 'm5')}
 
 
+CBR_URL = 'https://www.cbr.ru/scripts/XML_daily.asp'
+
+
+def update_rates(now):
+    """data/rates.json: официальный курс доллара ЦБ РФ — для калькулятора «Сколько это стоило тебе»."""
+    path = os.path.join(DATA, 'rates.json')
+    old = load_json(path, {})
+    raw = get(CBR_URL, timeout=20, tries=2)
+    xml = (raw or b'').decode('windows-1251', 'replace')
+    m = re.search(r'<Valute ID="R01235">.*?<Nominal>(\d+)</Nominal>.*?<Value>([\d,]+)</Value>', xml, re.S)
+    d = re.search(r'<ValCurs Date="([\d.]+)"', xml)
+    if not m:
+        raise RuntimeError('в ответе ЦБ нет курса доллара')
+    rate = float(m.group(2).replace(',', '.')) / int(m.group(1))
+    out = {'usd_rub': round(rate, 4), 'date': d.group(1) if d else None, 'source': 'Банк России', 'updated': iso(now)}
+    if out != {**old, 'updated': out['updated']}:
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+    stats['usd_rub'] = out['usd_rub']
+
+
 def coverage(vals, a=0, b=None):
     part = vals[a:b]
     return sum(v is not None for v in part) / max(1, len(part))
@@ -805,6 +826,10 @@ def main():
         update_series(now)
     except Exception as e:
         note(f'brent: {type(e).__name__}: {e}')
+    try:
+        update_rates(now)
+    except Exception as e:
+        note(f'cbr: {type(e).__name__}: {e}')
     try:
         update_words(posts)
     except Exception as e:
