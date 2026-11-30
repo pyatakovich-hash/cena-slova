@@ -1,6 +1,6 @@
 {
- "run": "2026-11-30T10:58:07Z",
- "seconds": 127,
+ "run": "2026-11-30T11:00:55Z",
+ "seconds": 83,
  "events": 401,
  "states": {
   "done": 270,
@@ -29,18 +29,18 @@
   "ts-116290846597255331"
  ],
  "finished": 4,
- "dukascopy_days": 3,
- "histdata_months": 5,
+ "dukascopy_days": 2,
+ "histdata_months": 6,
  "backlog": 4,
  "untranslated": 0,
  "idle": 0,
  "series": {
-  "h1": 4362,
+  "h1": 4302,
   "m5": 2235
  },
  "usd_rub": 82.2732,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-117084962212047241: TimeoutError: The read operation timed out"
+  "dukascopy-day ts-117369363664701946: TimeoutError: The read operation timed out"
  ]
 }
