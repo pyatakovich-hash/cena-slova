@@ -536,7 +536,7 @@
     const src = OV.series && OV.series.h1.length ? OV.series.src + (pts === (OV.series && OV.series.m5) ? ', 5-минутные бары' : ', часовые бары') : 'пока ряд не загрузился, линия соединяет цены в моменты фраз';
     $('ovnote').textContent = 'Котировки: ' + src + '. Время московское. Точки фраз стоят на цене в момент публикации.';
   }
-  // ---------- реплей всей истории: ~24 секунды на видимый период, президент реагирует на скачки ----------
+  // ---------- реплей всей истории: от 36 секунд (день) до 90 (всё), президент реагирует на скачки ----------
   const RP = { on: false, t: 0, from: 0, to: 0, speed: 0, last: 0, hold: 0, list: [], k: 0, cur: null, pause: false, sigT: 0, actT: 0, tickT: 0, was: 0, p0: null };
   const pz = () => CS.puppet;
   function toggleRp() {
@@ -545,12 +545,19 @@
     if (!RP.t || RP.t >= RP.to) {
       const first = pts[Math.max(0, lowerBound(pts, OV.t0))], lastP = pts[Math.min(pts.length - 1, lowerBound(pts, OV.t1 + 1) - 1)];
       RP.from = Math.max(OV.t0, first ? first[0] : OV.t0); RP.to = Math.min(OV.t1, lastP ? lastP[0] : OV.t1);
-      RP.t = RP.from; RP.speed = (RP.to - RP.from) / 24000;
+      RP.t = RP.from; RP.speed = (RP.to - RP.from) / rpDuration();
       RP.list = stats().filter(x => x.ms >= RP.from && x.ms <= RP.to).sort((a, b) => a.ms - b.ms);
       RP.k = 0; RP.cur = null; RP.pause = RP.list.length <= 25; RP.p0 = priceAt(pts, RP.from); RP.was = 0; RP.hold = 0;
       pz().on(); pz().moodTo('calm'); pz().act('wave', true);
     }
     RP.on = true; RP.last = performance.now(); btnRp(); requestAnimationFrame(stepRp);
+  }
+  // длительность реплея: чем длиннее период, тем дольше, но не бесконечно
+  const RP_SEC = { 'День': 36, 'Неделя': 48, 'Месяц': 60, '3 месяца': 75, 'Всё': 90 };
+  function rpDuration() {
+    if (RP_SEC[OV.rng]) return RP_SEC[OV.rng] * 1000;
+    const days = Math.max(1, (OV.t1 - OV.t0) / 864e5);
+    return Math.min(90, Math.max(36, 36 + 54 * Math.log(days) / Math.log(270))) * 1000;
   }
   function stopRp() { if (!RP.on && !RP.t) return; RP.on = false; RP.t = 0; RP.cur = null; btnRp(); if (pz()) pz().hush(); }
   function btnRp() { const b = $('ovpl'); if (b) b.textContent = RP.on ? '❚❚ Пауза' : (RP.t && RP.t < RP.to ? '▶ Дальше' : '▶ Реплей'); }
