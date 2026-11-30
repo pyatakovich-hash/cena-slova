@@ -154,7 +154,7 @@
       const step = now => {
         const q = Math.min(1, (now - t0) / 1400); drawGame(svg, ser, q);
         const k = Math.floor(ser.at + (ser.pts.length - 1 - ser.at) * q), pk = ser.pts[Math.min(k, ser.pts.length - 1)];
-        if (S && pk != null) S.toneAt(0.5 + (pk - ser.a) / (2 * dev));
+        if (S && pk != null) S.toneAt(0.5 + (pk - ser.a) / (2 * dev), false, ok ? 'maj' : 'min');
         if (q < 1) requestAnimationFrame(step); else { if (S) { S.toneOff('game'); S.sfx(ok ? 'sparkle' : 'wahwah', ok ? .9 : .7); } done(); }
       };
       requestAnimationFrame(step);

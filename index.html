@@ -768,7 +768,7 @@ svg text{stroke:var(--paper)}
       <li>Цена фразы — на сколько за сутки подорожала бы или подешевела вся нефть мира, если бы цена через 15 минут после слов так и осталась. Спрос — 102,5 млн баррелей в сутки по прогнозу МЭА.</li>
       <li>Табло бензина и калькулятор переводят тот же сдвиг в цену галлона в США и в ваш месячный бензин в рублях.</li>
     </ul>
-    <p class="ab-src">Источники: посты — <a href="https://ix.cnn.io/data/truth-social/truth_archive.json" target="_blank" rel="noopener">CNN</a>, выступление — <a href="https://www.govinfo.gov/app/details/DCPD-202600220" target="_blank" rel="noopener">govinfo.gov</a>, котировки — <a href="https://www.dukascopy.com/swiss/english/marketwatch/historical/" target="_blank" rel="noopener">Dukascopy</a>, <a href="https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/bcousd" target="_blank" rel="noopener">HistData</a> и <a href="https://finance.yahoo.com/quote/BZ%3DF/" target="_blank" rel="noopener">Yahoo Finance</a>, спрос — <a href="https://www.ogj.com/general-interest/economics-markets/news/55404447/iea-sees-oil-demand-decline-deepening-as-middle-east-disruptions-persist" target="_blank" rel="noopener">МЭА</a>, бензин — <a href="https://gasprices.aaa.com/?p=5267" target="_blank" rel="noopener">AAA</a>, курс — <a href="https://www.cbr.ru/currency_base/daily/" target="_blank" rel="noopener">Банк России</a>, события — <a href="https://github.com/pyatakovich-hash/cena-slova/blob/main/data/context.json" target="_blank" rel="noopener">список с источниками</a>, звуки — <a href="https://github.com/Robj1925/free-sfx-library" target="_blank" rel="noopener">Free SFX Library</a> (CC0), код — <a href="https://github.com/pyatakovich-hash/cena-slova" target="_blank" rel="noopener">GitHub</a>. Данные обновляются каждые 15 минут, переводы машинные.</p>
+    <p class="ab-src">Источники: посты — <a href="https://ix.cnn.io/data/truth-social/truth_archive.json" target="_blank" rel="noopener">CNN</a>, выступление — <a href="https://www.govinfo.gov/app/details/DCPD-202600220" target="_blank" rel="noopener">govinfo.gov</a>, котировки — <a href="https://www.dukascopy.com/swiss/english/marketwatch/historical/" target="_blank" rel="noopener">Dukascopy</a>, <a href="https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/bcousd" target="_blank" rel="noopener">HistData</a> и <a href="https://finance.yahoo.com/quote/BZ%3DF/" target="_blank" rel="noopener">Yahoo Finance</a>, спрос — <a href="https://www.ogj.com/general-interest/economics-markets/news/55404447/iea-sees-oil-demand-decline-deepening-as-middle-east-disruptions-persist" target="_blank" rel="noopener">МЭА</a>, бензин — <a href="https://gasprices.aaa.com/?p=5267" target="_blank" rel="noopener">AAA</a>, курс — <a href="https://www.cbr.ru/currency_base/daily/" target="_blank" rel="noopener">Банк России</a>, события — <a href="https://github.com/pyatakovich-hash/cena-slova/blob/main/data/context.json" target="_blank" rel="noopener">список с источниками</a>, звуки — <a href="https://github.com/Robj1925/free-sfx-library" target="_blank" rel="noopener">Free SFX Library</a> (CC0), гитара — <a href="https://github.com/facebookincubator/Meta-open-sound" target="_blank" rel="noopener">Meta Open Sound</a> (CC0), код — <a href="https://github.com/pyatakovich-hash/cena-slova" target="_blank" rel="noopener">GitHub</a>. Данные обновляются каждые 15 минут, переводы машинные.</p>
   </div>
 </footer>
 <div class="vtip" id="vtip" hidden></div>
@@ -992,14 +992,14 @@ function voice(clip,phrase){
   const start=()=>{const b=BUF[clip.file];if(!b||speech!==sp)return false;const s=AC.createBufferSource();s.buffer=b;s.connect(master);s.start();cur=s;sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1;return true};
   if(!start()){sp.t0=now+30;sp.end=now+30.5;const fallback=setTimeout(()=>{if(speech===sp&&sp.t0>now+1){sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1}},700);(decodeAll()||Promise.resolve()).then(()=>{if(start())clearTimeout(fallback)})}
 }
-// звуковые эффекты и свисток, который рисует цену: настоящие записи CC0, список в audio/sfx/README.md
-const SFXN=['intro','pop','applause','gasp','wahwah','cash','sparkle','fanfare','whistle'],SBUF={},lastSfx={};
-let sfxBus=null,sfxLoading=null,toneSrc=null,toneGain=null,toneWant=null,toneHush=0;
+// звуковые эффекты и гитара, которая играет график: настоящие записи CC0, список в audio/sfx/README.md
+const GS=[['G2',43],['C3',48],['E3',52],['Gs3',56],['C4',60],['E4',64],['Gs4',68],['C5',72],['E5',76],['Gs5',80]];
+const SFXN=['intro','pop','applause','gasp','wahwah','cash','sparkle','fanfare',...GS.map(g=>'g-'+g[0])],SBUF={},lastSfx={};
+let sfxBus=null,sfxLoading=null,toneWant=null,toneHush=0,gTimer=0,gNext=0,gBeat=0,gFr=.5,gQuiet=false,gMode=null,gGain=null;
 function sfxLoad(){
   if(sfxLoading||!AC)return sfxLoading;
   sfxBus=AC.createGain();sfxBus.gain.value=.6;sfxBus.connect(master);
   sfxLoading=Promise.all(SFXN.map(n=>fetch('audio/sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{SBUF[n]=buf}).catch(()=>{})));
-  sfxLoading.then(()=>{if(toneWant)toneOn(toneWant)});
   return sfxLoading;
 }
 function sfx(n,g=1,gap=0){
@@ -1007,22 +1007,42 @@ function sfx(n,g=1,gap=0){
   const b=SBUF[n];if(!b){sfxLoad();return}
   const src=AC.createBufferSource(),v=AC.createGain();v.gain.value=g;src.buffer=b;src.connect(v);v.connect(sfxBus);src.start();
 }
-const TONE_P=1,TONE_G=.4;   // файл свистка — три одинаковых периода по 1 с, петля по среднему
+// одна нота гитары: ближайший сэмпл, сдвинутый на 0–2 полутона
+function gNote(midi,g,at){
+  let best=GS[0];for(const x of GS)if(Math.abs(x[1]-midi)<Math.abs(best[1]-midi))best=x;
+  const b=SBUF['g-'+best[0]];if(!b||!gGain)return;
+  const src=AC.createBufferSource(),v=AC.createGain();src.buffer=b;src.playbackRate.value=2**((midi-best[1])/12);
+  v.gain.setValueAtTime(g,at);v.gain.setTargetAtTime(0,at+.9,.25);src.connect(v);v.connect(gGain);src.start(at);src.stop(at+2.2);
+}
+// лад и темп — от настроения Трампа: доволен — мажор, нервничает — минор и быстрее
+const SCALE={maj:[0,2,4,7,9],min:[0,3,5,7,10]};
+function gFeel(){
+  const m=gMode||(['uneasy','nervous','angry','shock'].includes(mood)?'min':'maj');
+  const beat={shock:.17,nervous:.21,angry:.21,joy:.22,uneasy:.26,bored:.4}[gMode?'':mood]||.28;
+  return [m,beat];
+}
+function gTick(){
+  if(!AC||!gGain)return;
+  while(gNext<AC.currentTime+.15){
+    const [m,beat]=gFeel(),sc=SCALE[m],k=gBeat++%4;
+    const idx=Math.round(Math.max(0,Math.min(1,gFr))*9),midi=60+12*Math.floor(idx/5)+sc[idx%5];
+    if(!gQuiet&&performance.now()>=toneHush){
+      if(k===0)gNote(48,.42,gNext);else if(k===2)gNote(m==='min'?43:55,.3,gNext);
+      gNote(midi,k===0?.6:.45,gNext);
+    }
+    gNext+=beat;
+  }
+}
 function toneOn(owner){
-  toneWant=owner||'air';if(toneSrc||!soundOn()||!ac())return;
-  const b=SBUF.whistle;if(!b){sfxLoad();return}
-  toneGain=AC.createGain();toneGain.gain.value=0;toneGain.connect(sfxBus);
-  toneSrc=AC.createBufferSource();toneSrc.buffer=b;toneSrc.loop=true;toneSrc.loopStart=TONE_P;toneSrc.loopEnd=2*TONE_P;toneSrc.connect(toneGain);toneSrc.start(0,TONE_P);
+  toneWant=owner||'air';if(gGain||!soundOn()||!ac())return;
+  sfxLoad();gGain=AC.createGain();gGain.gain.value=.9;gGain.connect(sfxBus);
+  gNext=AC.currentTime+.05;gBeat=0;clearInterval(gTimer);gTimer=setInterval(gTick,40);
 }
-// fr: где цена между минимумом и максимумом графика (0..1), quiet: приглушить, пока Трамп говорит
-function toneAt(fr,quiet){
-  if(!toneSrc)return;const t=AC.currentTime,semi=-3+Math.max(0,Math.min(1,fr))*15;
-  toneSrc.playbackRate.setTargetAtTime(2**(semi/12),t,.05);
-  toneGain.gain.setTargetAtTime(quiet||performance.now()<toneHush?0:TONE_G,t,quiet?.05:.12);
-}
+// fr: где цена между минимумом и максимумом графика (0..1); quiet: тише, пока Трамп говорит; mode: 'maj'/'min' вместо настроения
+function toneAt(fr,quiet,mode){gFr=fr;gQuiet=!!quiet;gMode=mode||null}
 function toneOff(){
-  toneWant=null;if(!toneSrc)return;const s0=toneSrc,g=toneGain;toneSrc=toneGain=null;
-  g.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>{try{s0.stop()}catch(e){}},500);
+  toneWant=null;gMode=null;clearInterval(gTimer);gTimer=0;if(!gGain)return;const g=gGain;gGain=null;
+  g.gain.setTargetAtTime(0,AC.currentTime,.15);setTimeout(()=>{try{g.disconnect()}catch(e){}},1500);
 }
 function frame(now){
   let open=0;
@@ -1084,7 +1104,7 @@ function openEv(id,j){
 }
 const CS=window.CS={get events(){return EVS},get current(){return E&&E.id},words:null,DEMAND,FLOOR,fmt:{nf,sg,dm,hm,cut,pct,money},open:openEv,delta(){if(!E)return null;const w=worth();return w==null?null:w/DEMAND},
   pause(){if(playing){playing=false;updBtn()}if(cur){try{cur.stop()}catch(e){}cur=null}speech=null;toneOff()},redraw(){draw()},
-  sound:{on:()=>soundOn(),sfx:(n,g,gap)=>sfx(n,g,gap),toneOn:o=>toneOn(o||'ov'),toneAt:(fr,q)=>toneAt(fr,q),toneOff:o=>{if(!o||toneWant===o)toneOff()},hush:ms=>{toneHush=performance.now()+ms},get state(){return {bufs:Object.keys(SBUF).length,tone:!!toneSrc,want:toneWant,ac:AC&&AC.state,rate:toneSrc?+toneSrc.playbackRate.value.toFixed(3):null,gain:toneGain?+toneGain.gain.value.toFixed(3):null,last:Object.keys(lastSfx)}}},
+  sound:{on:()=>soundOn(),sfx:(n,g,gap)=>sfx(n,g,gap),toneOn:o=>toneOn(o||'ov'),toneAt:(fr,q,m)=>toneAt(fr,q,m),toneOff:o=>{if(!o||toneWant===o)toneOff()},hush:ms=>{toneHush=performance.now()+ms},get state(){return {bufs:Object.keys(SBUF).length,tone:!!gGain,want:toneWant,ac:AC&&AC.state,fr:+gFr.toFixed(2),quiet:gQuiet,mode:gFeel()[0],beat:gFeel()[1],last:Object.keys(lastSfx)}}},
   // управление президентом из других вкладок (обзорный реплей)
   puppet:{on(){EXT=true},off(){EXT=false;crawlKey='';crawl()},moodTo:m=>setMood(m),ease:m=>easeMood(m),act:(n,f)=>doAct(n,f),
     speak:t=>{if(soundOn())ac();speak(t)},flash:()=>flash(),jolt:d=>jolt(d),scene:(fr,v,a)=>scene(fr,v,a),look:fr=>lookAt(fr,-4),
