@@ -85,7 +85,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:ro
 #pres[data-mood=shock] .pu{transform:scale(.6)}
 #pres[data-mood=shock] #wr{opacity:1}
 #pres[data-mood=shock] #ck{opacity:.75}
-#pres[data-mood=shock] #hair{transform:translateY(-3px) scale(1.06)}
+#pres[data-mood=shock] #hair{transform:translateY(-2px)}
 #pres[data-mood=shock] #tie{transform:rotate(12deg)}
 #pres[data-mood=nervous] #sw1,#pres[data-mood=shock] #sw1,#pres[data-mood=shock] #sw2{opacity:1;animation:drip 1.5s ease-in infinite}
 #pres[data-mood=shock] #sw2{animation-delay:.6s}
@@ -419,6 +419,32 @@ body:not([data-tab=air]) .ctl{display:none}
 .mg button.d[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
 .mg .d.today{border-color:var(--acc)}
 @media(max-width:860px){.tabs{order:1;margin:0 -2px}.ctl{order:2}.rk{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.mg{grid-template-columns:repeat(7,minmax(0,40px))}.mg .d{width:auto;aspect-ratio:1;height:auto}.cal{gap:18px}.month{flex:1 1 280px}}
+/* quiff: bounces with the voice (JS), sways on headshake, stands up in shock, droops when bored, blown by the fan */
+#pres #quiff{transform-box:fill-box;transform-origin:42% 100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+#pres[data-mood=shock] #quiff{transform:scale(.86,1.28)}
+#pres[data-mood=joy] #quiff{transform:scale(1.04,1.08)}
+#pres[data-mood=bored] #quiff{transform:rotate(-17deg) scale(1.04,.72);transition:transform 1.2s ease}
+#pres.act-headshake #quiff{animation:qsway .43s ease-in-out .08s 3}
+@keyframes qsway{0%,100%{transform:rotate(0)}30%{transform:rotate(-12deg)}70%{transform:rotate(12deg)}}
+#pres.act-nod #quiff,#pres.act-jump #quiff,#pres.act-cheer #quiff,#pres.act-dance #quiff,#pres.act-laugh #quiff,#pres.act-pound #quiff{animation:qbounce .45s ease-in-out .05s 3}
+@keyframes qbounce{0%,100%{transform:none}35%{transform:scale(1.07,.84)}70%{transform:scale(.95,1.12)}}
+#pres #fan,#pres #wind{opacity:0}
+#pres.act-wind #fan{animation:k-wind-fan 3s ease-in-out both}
+@keyframes k-wind-fan{0%{opacity:0;transform:translateX(-60px)}10%,46%{opacity:1;transform:none}56%,100%{opacity:0;transform:translateX(-60px)}}
+#pres #fanB{transform-box:fill-box;transform-origin:center;animation:spin .14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#pres.act-wind #wind{animation:k-wind-lines 3s linear both}
+@keyframes k-wind-lines{0%,10%{opacity:0}14%,44%{opacity:.85}50%,100%{opacity:0}}
+#pres #wind path{stroke-dasharray:16 12;animation:gust .3s linear infinite}
+@keyframes gust{to{stroke-dashoffset:-28}}
+#pres.act-wind #quiff{animation:k-wind-quiff 3s ease-in-out both}
+@keyframes k-wind-quiff{0%{transform:none}14%{transform:rotate(30deg) skewX(-14deg) scale(1.04,.88)}20%{transform:rotate(36deg) skewX(-18deg) scale(1.06,.84)}26%{transform:rotate(29deg) skewX(-13deg) scale(1.04,.88)}32%{transform:rotate(37deg) skewX(-18deg) scale(1.06,.84)}38%{transform:rotate(30deg) skewX(-14deg) scale(1.04,.88)}46%{transform:rotate(33deg) skewX(-16deg) scale(1.05,.86)}58%{transform:rotate(28deg) skewX(-12deg) scale(1.04,.9)}66%{transform:rotate(14deg) skewX(-6deg)}74%{transform:rotate(18deg) skewX(-8deg)}82%{transform:rotate(4deg)}88%{transform:rotate(-5deg) scale(1,1.05)}94%{transform:rotate(2deg)}100%{transform:none}}
+#pres.act-wind #head{animation:k-wind-head 3s ease-in-out both}
+@keyframes k-wind-head{0%,10%{transform:none}20%,44%{transform:rotate(3deg)}56%,86%{transform:translateY(13px) rotate(6deg)}100%{transform:none}}
+#pres.act-wind #aR{animation:k-wind-aR 3s ease-in-out both}
+@keyframes k-wind-aR{0%,46%{transform:rotate(6deg)}58%{transform:rotate(-182deg) scale(1,1.14)}66%{transform:rotate(-187deg) scale(1,1.14)}74%{transform:rotate(-182deg) scale(1,1.14)}82%{transform:rotate(-187deg) scale(1,1.14)}94%,100%{transform:rotate(6deg)}}
+#pres.act-wind #fR{animation:k-wind-fR 3s ease-in-out both}
+@keyframes k-wind-fR{0%,46%{transform:rotate(0deg)}58%{transform:rotate(-20deg) scale(1,1.1)}66%{transform:rotate(-42deg) scale(1,1.1)}74%{transform:rotate(-20deg) scale(1,1.1)}82%{transform:rotate(-42deg) scale(1,1.1)}94%,100%{transform:rotate(0deg)}}
 @media(prefers-reduced-motion:reduce){#pres *{animation:none!important}}
 @media(max-width:860px){.right .tv{order:1}.right .bubble{order:2}.right .about{order:3}.bubble::after{top:-15px;bottom:auto;border:15px solid transparent;border-bottom-color:#fff;border-top:0}.stage{grid-template-columns:minmax(0,1fr)}#mf{height:clamp(260px,50vh,420px)}.right{width:100%;max-width:440px;margin-inline:auto}.top{justify-content:flex-start}select{width:100%}}
 /* ===== studio theme ===== */
@@ -564,6 +590,7 @@ svg text{stroke:var(--paper)}
 <g id="win" transform="translate(238,36)"><rect width="44" height="52" rx="4" fill="#a8dcf5" stroke="#184c6c" stroke-width="3"/><circle cx="34" cy="12" r="5" fill="#ffe08a"/><rect x="1.5" y="36" width="41" height="14.5" fill="#e3b86e"/><path d="M14,37 L20,21 L26,37" fill="none" stroke="#2b2f36" stroke-width="2.2"/><circle cx="31" cy="33" r="3.2" fill="#2b2f36"/><g id="beam"><rect x="6" y="19" width="28" height="4" rx="2" fill="#2b2f36"/><path d="M6,18 Q1,21 5,28 L8,27 Q6,22 8,19 Z" fill="#2b2f36"/><path d="M6,27 V40" stroke="#2b2f36" stroke-width="1.3"/></g></g>
 <g id="zzz"><text x="212" y="76">z</text><text x="222" y="60">z</text><text x="230" y="46">z</text></g>
 <g id="flashes" fill="#fff"><path d="M48,262 l4,-12 l4,12 l12,4 l-12,4 l-4,12 l-4,-12 l-12,-4 Z"/><path d="M270,248 l3,-10 l3,10 l10,3 l-10,3 l-3,10 l-3,-10 l-10,-3 Z"/><path d="M26,196 l3,-9 l3,9 l9,3 l-9,3 l-3,9 l-3,-9 l-9,-3 Z"/><path d="M292,186 l3,-9 l3,9 l9,3 l-9,3 l-3,9 l-3,-9 l-9,-3 Z"/></g>
+<g id="fan"><path d="M52,196 L52,236 M36,240 L68,240" stroke="#162640" stroke-width="5" stroke-linecap="round"/><circle cx="52" cy="174" r="25" fill="#d8f2ff" fill-opacity=".55" stroke="#162640" stroke-width="3"/><g id="fanB" fill="#fbfbf6" stroke="#162640" stroke-width="1.5"><path d="M52,174 Q46,154 52,152 Q60,154 52,174 Z"/><path d="M52,174 Q71,168 72,174 Q71,182 52,174 Z"/><path d="M52,174 Q58,194 52,196 Q44,194 52,174 Z"/><path d="M52,174 Q33,180 32,174 Q33,166 52,174 Z"/></g><circle cx="52" cy="174" r="4" fill="#ff2e7e" stroke="#162640" stroke-width="1.5"/><path d="M27,174 A25,25 0 0 1 77,174 M27,174 A25,25 0 0 0 77,174 M52,149 L52,199 M27,174 L77,174" fill="none" stroke="#162640" stroke-width="1" opacity=".35"/></g>
 <g id="fig">
 <path d="M54,340 L64,266 Q76,238 124,230 L196,230 Q244,238 256,266 L266,340 Z" fill="#22365a" stroke="#162640" stroke-width="2"/>
 <path d="M136,228 L160,282 L184,228 Z" fill="#fbfbf6"/>
@@ -593,7 +620,7 @@ svg text{stroke:var(--paper)}
   <g id="bags" fill="#e57c00"><path d="M119,144 Q136,172 153,144 Q136,157 119,144 Z"/><path d="M167,144 Q184,172 201,144 Q184,157 167,144 Z"/><path d="M124,160 Q136,170 148,160" fill="none" stroke="#b35400" stroke-width="1.6" stroke-linecap="round"/><path d="M172,160 Q184,170 196,160" fill="none" stroke="#b35400" stroke-width="1.6" stroke-linecap="round"/></g><g id="eyes"><g class="eye eL"><ellipse class="ew" cx="136" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="137" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M123,134 A13,12 0 0 1 149,134 Z" fill="#ff7800" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M124,138 Q136,124 148,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g><g class="eye eR"><ellipse class="ew" cx="184" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="185" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M171,134 A13,12 0 0 1 197,134 Z" fill="#ff7800" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M172,138 Q184,124 196,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g></g>
   
   <g id="wr" stroke="#b35400" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M134,93 Q160,87 186,93"/><path d="M140,101 Q160,96 180,101"/></g>
-  <g id="hair"><path d="M93,142 Q85,96 110,72 C104,48 128,30 156,30 C186,30 208,44 206,62 Q232,82 229,142 L221,130 Q219,106 205,97 Q181,87 151,90 Q121,93 109,109 Q102,124 101,142 Z" fill="#6b3f22" stroke="#4a2a14" stroke-width="2.5" stroke-linejoin="round"/><path d="M110,104 Q104,70 124,50 Q144,34 170,36 Q194,38 202,52 Q182,46 166,54 Q150,64 152,90 Q128,92 110,104 Z" fill="#83502c"/><path d="M118,100 Q112,68 134,48 M134,94 Q130,64 154,42 M150,90 Q150,62 176,44 M168,88 Q172,66 196,54 M186,90 Q196,74 210,70" fill="none" stroke="#4e2c17" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M124,84 Q124,58 146,44" fill="none" stroke="#a46a3f" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M95,128 Q93,148 100,162 L105,160 Q101,146 103,130 Z M227,128 Q229,148 222,162 L217,160 Q221,146 219,130 Z" fill="#6b3f22"/></g><g id="brL" fill="none" stroke-linecap="round"><path d="M114,112 Q132,102 150,110" stroke="#3f2310" stroke-width="13"/><path d="M114,112 Q132,102 150,110" stroke="#6b3f22" stroke-width="9"/></g>
+  <g id="hair"><path d="M93,142 Q86,84 126,64 Q160,50 198,62 Q234,80 229,142 L221,130 Q219,106 205,97 Q181,87 151,90 Q121,93 109,109 Q102,124 101,142 Z" fill="#6b3f22" stroke="#4a2a14" stroke-width="2.5" stroke-linejoin="round"/><path d="M95,128 Q93,148 100,162 L105,160 Q101,146 103,130 Z M227,128 Q229,148 222,162 L217,160 Q221,146 219,130 Z" fill="#6b3f22"/><g id="quiff"><g id="qs"><path d="M110,106 C98,70 108,30 146,20 C180,12 214,26 216,50 Q220,76 214,98 Q184,86 152,90 Q126,92 110,106 Z" fill="#6b3f22" stroke="#4a2a14" stroke-width="2.5" stroke-linejoin="round"/><path d="M114,102 Q104,64 128,38 Q150,20 182,22 Q206,26 212,42 Q190,34 172,44 Q152,58 154,90 Q132,92 114,102 Z" fill="#83502c"/><path d="M120,100 Q110,64 138,36 M138,94 Q132,58 162,28 M156,90 Q156,56 186,30 M174,88 Q180,58 206,40 M192,90 Q204,70 214,58" fill="none" stroke="#4e2c17" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M126,84 Q124,52 150,34" fill="none" stroke="#a46a3f" stroke-width="3.2" stroke-linecap="round" opacity=".85"/></g></g></g><g id="brL" fill="none" stroke-linecap="round"><path d="M114,112 Q132,102 150,110" stroke="#3f2310" stroke-width="13"/><path d="M114,112 Q132,102 150,110" stroke="#6b3f22" stroke-width="9"/></g>
   <g id="brR" fill="none" stroke-linecap="round"><path d="M170,110 Q188,102 206,112" stroke="#3f2310" stroke-width="13"/><path d="M170,110 Q188,102 206,112" stroke="#6b3f22" stroke-width="9"/></g>
   <path id="sw1" d="M232,82 Q240,95 232,101 Q224,95 232,82 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
   <path id="sw2" d="M88,80 Q96,93 88,99 Q80,93 88,80 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
@@ -606,6 +633,7 @@ svg text{stroke:var(--paper)}
 <path d="M66,288 L254,288 L266,340 L54,340 Z" fill="#8b5b37"/>
 <rect x="58" y="279" width="204" height="13" rx="3" fill="#a46e45"/>
 <g id="glassP"><rect x="232" y="254" width="17" height="26" rx="3" fill="#d8f2ff" fill-opacity=".9" stroke="#8fbcd0" stroke-width="1.5"/><rect x="233.5" y="265" width="14" height="13" rx="2" fill="#86c9ea" opacity=".75"/></g>
+<g id="wind" fill="none" stroke="#fbfbf6" stroke-width="3" stroke-linecap="round"><path d="M82,170 Q116,150 132,110"/><path d="M84,158 Q122,128 150,72"/><path d="M80,186 Q112,176 126,150"/><path d="M90,146 Q130,100 178,50"/></g>
 <g id="confetti"><rect x="155" y="-14" width="7" height="10" rx="1.5" fill="#fff" style="--t:2.51s;animation-delay:-1.76s"/><rect x="87" y="-14" width="7" height="10" rx="1.5" fill="#5ab8ff" style="--t:2.91s;animation-delay:-0.28s"/><rect x="117" y="-14" width="5" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.93s;animation-delay:-2.08s"/><rect x="50" y="-14" width="7" height="10" rx="1.5" fill="#fff" style="--t:2.72s;animation-delay:-1.85s"/><rect x="80" y="-14" width="7" height="9" rx="1.5" fill="#5ab8ff" style="--t:1.89s;animation-delay:-0.11s"/><rect x="265" y="-14" width="5" height="12" rx="1.5" fill="#ff2e7e" style="--t:2.89s;animation-delay:-0.98s"/><rect x="191" y="-14" width="5" height="12" rx="1.5" fill="#f0c75e" style="--t:2.70s;animation-delay:-1.50s"/><rect x="209" y="-14" width="5" height="10" rx="1.5" fill="#5ee0a0" style="--t:2.37s;animation-delay:-1.65s"/><rect x="278" y="-14" width="5" height="12" rx="1.5" fill="#5ee0a0" style="--t:2.24s;animation-delay:-0.69s"/><rect x="113" y="-14" width="5" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.87s;animation-delay:-1.20s"/><rect x="256" y="-14" width="6" height="10" rx="1.5" fill="#ff2e7e" style="--t:3.14s;animation-delay:-2.54s"/><rect x="40" y="-14" width="5" height="9" rx="1.5" fill="#ff2e7e" style="--t:2.46s;animation-delay:-2.94s"/><rect x="141" y="-14" width="6" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.68s;animation-delay:-2.34s"/><rect x="109" y="-14" width="6" height="9" rx="1.5" fill="#5ee0a0" style="--t:2.27s;animation-delay:-2.89s"/><rect x="234" y="-14" width="5" height="9" rx="1.5" fill="#f0c75e" style="--t:2.79s;animation-delay:-0.03s"/><rect x="159" y="-14" width="6" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.06s;animation-delay:-1.53s"/><rect x="227" y="-14" width="5" height="10" rx="1.5" fill="#fff" style="--t:1.96s;animation-delay:-1.26s"/><rect x="94" y="-14" width="5" height="10" rx="1.5" fill="#5ab8ff" style="--t:2.23s;animation-delay:-2.65s"/><rect x="93" y="-14" width="5" height="10" rx="1.5" fill="#5ab8ff" style="--t:2.70s;animation-delay:-0.30s"/><rect x="77" y="-14" width="5" height="10" rx="1.5" fill="#5ee0a0" style="--t:1.81s;animation-delay:-1.83s"/><rect x="252" y="-14" width="6" height="10" rx="1.5" fill="#ff2e7e" style="--t:1.90s;animation-delay:-0.63s"/><rect x="202" y="-14" width="5" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.32s;animation-delay:-1.87s"/><rect x="72" y="-14" width="7" height="10" rx="1.5" fill="#5ab8ff" style="--t:1.99s;animation-delay:-1.16s"/><rect x="200" y="-14" width="5" height="10" rx="1.5" fill="#f0c75e" style="--t:2.94s;animation-delay:-0.75s"/><rect x="88" y="-14" width="5" height="12" rx="1.5" fill="#5ab8ff" style="--t:2.08s;animation-delay:-2.85s"/><rect x="265" y="-14" width="6" height="12" rx="1.5" fill="#ff2e7e" style="--t:2.39s;animation-delay:-0.31s"/></g>
 <g transform="translate(160,318)"><circle r="17" fill="#2a6f98" stroke="#f0c75e" stroke-width="3"/><path d="M0,-9 L2.6,-2.8 L9,-2.8 L3.9,1.2 L5.8,7.6 L0,3.8 L-5.8,7.6 L-3.9,1.2 L-9,-2.8 L-2.6,-2.8 Z" fill="#f0c75e"/></g>
 </svg>
@@ -751,10 +779,10 @@ function scene(frac,v,a){
 }
 function flash(){pres.classList.remove('flash');void pres.getBoundingClientRect();pres.classList.add('flash');setTimeout(()=>pres.classList.remove('flash'),900)}
 let VOICE=null,BUF={},decoding=null,cur=null;
-const ACT={yawn:2200,pound:1700,thumbs:1500,cheer:1600,dance:2400,laugh:1800,brag:1800,wink:1100,relief:1900,wave:1600,glance:1400,point:1800,watch:2000,sip:2200,nod:1200,headshake:1300,fist:1400,clap:1600,wipe:2200,tie:1800,phone:2600,facepalm:1800,jump:900,shrug:1500};
+const ACT={wind:3000,yawn:2200,pound:1700,thumbs:1500,cheer:1600,dance:2400,laugh:1800,brag:1800,wink:1100,relief:1900,wave:1600,glance:1400,point:1800,watch:2000,sip:2200,nod:1200,headshake:1300,fist:1400,clap:1600,wipe:2200,tie:1800,phone:2600,facepalm:1800,jump:900,shrug:1500};
 const HEADONLY=new Set(['glance','nod','headshake','wink','yawn']),RMQ=matchMedia('(prefers-reduced-motion: reduce)');
 const IDLE={bored:['yawn','watch','yawn','glance'],angry:['pound','headshake','phone'],calm:['glance','watch','sip','point'],pleased:['nod','thumbs','wink','glance','fist'],joy:['dance','laugh','cheer','clap'],smug:['wink','brag','sip','watch'],uneasy:['tie','sip','glance','watch'],nervous:['wipe','tie','headshake','point'],shock:['facepalm','phone','wipe','headshake']};
-let act=null,actEnd=0,lastA={},nextIdle=performance.now()+2500,shockSeen=false,joySeen=false,lastMin=-1,stressAt=-99;
+let act=null,actEnd=0,lastA={},nextIdle=performance.now()+2500,windSeen=false,shockSeen=false,joySeen=false,lastMin=-1,stressAt=-99;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function stopAct(){if(act){pres.classList.remove('act-'+act);act=null}}
 function doAct(n,force){
@@ -777,7 +805,8 @@ function react(k){
   if(z>3||(low&&z<-3))stressAt=k;
   if(z>5){if(!shockSeen){shockSeen=true;doAct('jump',true)}else doAct(since<=6?pick(['facepalm','phone']):pick(['phone','wipe','headshake']))}
   else if(low&&z<-3)doAct(pick(['wipe','tie','phone','headshake','facepalm']));
-  else if(z>3&&!low)doAct(since<=6?pick(['pound','headshake','phone']):pick(['headshake','wipe','tie','point']));
+  else if(z>3&&!low&&!windSeen&&doAct('wind'))windSeen=true;
+  else if(z>3&&!low)doAct(since<=6?pick(['pound','wind','headshake','phone']):pick(['wind','headshake','wipe','tie','point']));
   else if(((z<-3&&!low)||(z>3&&low))&&k-stressAt<=6&&doAct('relief'))stressAt=-99;
   else if(z<-5){if(!joySeen){joySeen=true;doAct('cheer',true)}else doAct(pick(['dance','laugh','clap','cheer']))}
   else if(z<-3)doAct(pick(['nod','thumbs','fist','wink','brag']));
@@ -827,12 +856,16 @@ function voice(clip,phrase){
   const start=()=>{const b=BUF[clip.file];if(!b||speech!==sp)return false;const s=AC.createBufferSource();s.buffer=b;s.connect(master);s.start();cur=s;sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1;return true};
   if(!start()){sp.t0=now+30;sp.end=now+30.5;const fallback=setTimeout(()=>{if(speech===sp&&sp.t0>now+1){sp.t0=performance.now()/1000;sp.end=sp.t0+clip.dur+.1}},700);(decodeAll()||Promise.resolve()).then(()=>{if(start())clearTimeout(fallback)})}
 }
+let qsx=0,qsv=0;const qs=$('qs');
 function frame(now){
   let open=0;
   if(speech){if(now>=speech.end)speech=null;else{const t=now-speech.t0;for(const s of speech.syl)if(t>=s[0]&&t<=s[1]){open=Math.sin(Math.PI*Math.min(1,(t-s[0])/(s[1]-s[0])*1.1));break}}}
   let d=open*(mood==='shock'?17:12);if(!speech&&mood==='shock')d=14;if(!speech&&mood==='joy')d=8;if(!speech&&mood==='angry')d=4;
   if(!speech&&act==='yawn'){const q=1-(actEnd-performance.now())/ACT.yawn;d=18*Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(q-.12)/.7))))}
   jaw.style.transform='translateY('+d.toFixed(1)+'px)';
+  // чуб пружинит в такт слогам
+  const qt=speech&&speech.phrase?open:0;qsv+=(qt-qsx)*.2;qsv*=.8;qsx+=qsv;
+  if(Math.abs(qsx)>.002||qt)qs.setAttribute('transform','translate(150 104) rotate('+(qsx*4).toFixed(2)+') scale(1 '+(1+qsx*.1).toFixed(3)+') translate(-150 -104)');
   lip.setAttribute('d',LIPS[mood]||'M160,186 L160,186');lip.style.opacity=d>2?0:1;
   pres.classList.toggle('talk',!!(speech&&speech.phrase));pres.classList.toggle('arm',!!(speech&&speech.phrase));pres.classList.toggle('live',playing);
 }
@@ -885,7 +918,7 @@ function openEv(id,j){
 const CS=window.CS={get events(){return EVS},get current(){return E&&E.id},words:null,DEMAND,FLOOR,fmt:{nf,sg,dm,hm,cut,pct,money},open:openEv,
   pause(){if(playing){playing=false;updBtn()}if(cur){try{cur.stop()}catch(e){}cur=null}speech=null},redraw(){draw()}};
 sel.addEventListener('change',()=>{picked=true;const e=EVS.find(v=>v.id===sel.value);if(e){try{history.replaceState(null,'','#'+encodeURIComponent(e.id))}catch(_){}show(e)}});
-pl.addEventListener('click',()=>{if(!E||E.last<0)return;if(playing){playing=false;updBtn();return}if(soundOn())ac();if(play>=E.last){play=0;spoken=new Set()}hov=null;playing=true;lastT=0;shockSeen=false;joySeen=false;stressAt=-99;lastMin=Math.floor(play);doAct('wave',true);updBtn()});
+pl.addEventListener('click',()=>{if(!E||E.last<0)return;if(playing){playing=false;updBtn();return}if(soundOn())ac();if(play>=E.last){play=0;spoken=new Set()}hov=null;playing=true;lastT=0;shockSeen=false;windSeen=false;joySeen=false;stressAt=-99;lastMin=Math.floor(play);doAct('wave',true);updBtn()});
 snd.addEventListener('click',()=>{const on=!soundOn();snd.setAttribute('aria-pressed',String(on));snd.textContent=on?'Звук':'Без звука';if(on)ac();else if(cur){try{cur.stop()}catch(e){}cur=null}});
 $('tv').addEventListener('click',()=>{if(!E||!E.ph.length)return;if(soundOn())ac();const p=E.ph[focus];speak(p.text_ru||p.text)});
 mf.addEventListener('pointermove',ev=>{if(!geo||!E)return;const r=ms.getBoundingClientRect();let i=Math.round((ev.clientX-r.left-geo.m.l)/geo.iw*(E.N-1));i=Math.max(0,Math.min(Math.floor(Math.min(play,E.last)),i));const was=hov;hov=E.v[i]==null?null:i;if(hov!=null&&!speech){const m0=mood;setMood(moodAt(hov));if(mood!==m0&&hov!==was&&Math.random()<.6)react(hov)}draw()});
