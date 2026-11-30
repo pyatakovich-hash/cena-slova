@@ -1,6 +1,6 @@
 {
- "run": "2026-11-30T01:26:36Z",
- "seconds": 34,
+ "run": "2026-11-30T01:27:48Z",
+ "seconds": 47,
  "events": 401,
  "states": {
   "done": 269,
@@ -35,6 +35,6 @@
  "idle": 0,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-117470376164503349: HTTPError: HTTP Error 503: Service Unavailable"
+  "dukascopy-day ts-117470376164503349: TimeoutError: The read operation timed out"
  ]
 }
