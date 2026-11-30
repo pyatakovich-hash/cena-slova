@@ -61,7 +61,7 @@
     node.addEventListener('focus', () => showTip(node, lines()));
     node.addEventListener('blur', hideTip);
   }
-  const reaction = s => sg(s.d) + '% за 15 минут · цена фразы ' + money(s.w) + ' в сутки';
+  const reaction = s => sg(s.d) + '% за 15 минут, цена фразы ' + money(s.w) + ' в сутки';
   function openIn(s) { hideTip(); go('air'); CS.open(s.ev.id, s.j); scrollTo({ top: 0, behavior: 'smooth' }); }
   function postList(box, title, items) {
     box.replaceChildren();
@@ -71,7 +71,7 @@
     for (const s of items) {
       const li = el('li'), b = el('button');
       b.type = 'button';
-      b.append(el('span', 'q', quote(s.p, 170)), el('span', 'm', when(s.ms) + ' · ' + reaction(s)));
+      b.append(el('span', 'q', quote(s.p, 170)), el('span', 'm', when(s.ms) + '. ' + reaction(s)));
       b.addEventListener('click', () => openIn(s));
       li.append(b); ul.append(li);
     }
@@ -94,7 +94,7 @@
       el('p', 'lead', 'Цена фразы — на сколько за сутки подорожала бы или подешевела вся нефть мира, если бы цена через 15 минут после слов президента так и осталась. Считаем по каждой из ' + S.length + ' фраз с котировками.'));
     const hero = el('button', 'hero'); hero.type = 'button';
     const hl = el('div'); hl.append(el('div', 'hv', money(top.w)), el('div', 'hu', top.w > 0 ? 'в сутки: столько стоила миру самая дорогая фраза' : 'в сутки: столько миру сэкономила самая выгодная фраза'));
-    const hr = el('div'); hr.append(el('div', 'hq', quote(top.p, 220)), el('div', 'hm', when(top.ms) + ' · ' + sg(top.d) + '% за 15 минут · смотреть в эфире'));
+    const hr = el('div'); hr.append(el('div', 'hq', quote(top.p, 220)), el('div', 'hm', when(top.ms) + '. ' + sg(top.d) + '% за 15 минут. Нажмите, чтобы посмотреть в эфире'));
     hero.append(hl, hr); hero.addEventListener('click', () => openIn(top));
     const wrap = el('div', 'rk');
     for (const [list, cls, title] of [[up, 'up', 'После этих слов нефть дорожала'], [dn, 'dn', 'После этих — дешевела']]) {
@@ -135,7 +135,7 @@
     const s = G.rounds[G.k];
     const top = el('div', 'gtop'), dots = el('div', 'gdots');
     G.rounds.forEach((_, k) => { const i = el('i', k === G.k ? 'cur' : (G.marks[k] ? 'ok' : ''), G.marks[k] == null ? '' : (G.marks[k] ? '✓' : '✗')); dots.append(i); });
-    top.append(el('span', '', 'Фраза ' + (G.k + 1) + ' из ' + G.rounds.length + ' · ' + when(s.ms)), dots);
+    top.append(el('span', '', 'Фраза ' + (G.k + 1) + ' из ' + G.rounds.length + ', ' + when(s.ms)), dots);
     const t = el('p', 'gt', quote(s.p, 260)), en = el('p', 'gen', ru(s.p) ? '“' + cut((s.p.text || '').replace(/\s+/g, ' '), 140) + '”' : '');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'gc'; svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', 'Цена Brent за 30 минут до фразы');
@@ -154,7 +154,7 @@
       requestAnimationFrame(step);
       function done() {
         res.replaceChildren(document.createTextNode((ok ? 'Угадали! ' : 'Мимо. ') + 'Нефть ' + (s.d > 0 ? 'подорожала' : 'подешевела') + ' на ' + nf(Math.abs(s.d)) + '%'));
-        res.append(el('small', '', 'Цена фразы: ' + money(s.w) + ' в сутки для мира · ' + nf(s.a) + ' → ' + nf(s.b) + ' $ за баррель'));
+        res.append(el('small', '', 'Цена фразы: ' + money(s.w) + ' в сутки для мира. Brent: ' + nf(s.a) + ' → ' + nf(s.b) + ' $ за баррель'));
         const nx = el('button', 'gn', G.k + 1 < G.rounds.length ? 'Следующая фраза →' : 'Итог'); nx.type = 'button';
         const see = el('button', 'gn', 'Смотреть в эфире'); see.type = 'button'; see.style.background = 'transparent'; see.style.color = 'var(--ink)'; see.style.border = '1px solid var(--axis)';
         nx.addEventListener('click', () => { G.k++; G.answered = false; game(); });
@@ -228,7 +228,7 @@
     if (list.length < 3) { view.append(el('p', 'note', 'Пока слишком мало постов с котировками, словарь появится, когда данные соберутся.')); return; }
     list.sort((x, y) => x.d - y.d);
     const lg = el('div', 'legend'), gr = el('span', 'grad');
-    lg.append(el('span', '', 'нефть дешевела'), gr, el('span', '', 'дорожала'), el('span', '', '· насыщенный цвет — ±' + nf(CAP, 1) + '% и больше'));
+    lg.append(el('span', '', 'нефть дешевела'), gr, el('span', '', 'дорожала'), el('span', '', '(самый яркий цвет — от ±' + nf(CAP, 1) + '%)'));
     const cloud = el('div', 'cloud'), out = el('div');
     const nMax = Math.max(...list.map(x => x.n)), nMin = Math.min(...list.map(x => x.n));
     for (const it of list) {
@@ -237,7 +237,7 @@
       b.style.background = tint(it.d, 68);
       b.setAttribute('aria-pressed', String(chosen === it.w));
       b.setAttribute('aria-label', (dict[it.w] || it.w) + ': ' + it.n + ' постов, в среднем ' + sg(it.d) + '%');
-      hoverable(b, () => [[(dict[it.w] || it.w) + (dict[it.w] ? ' · ' + it.w : '')], [it.n + ' ' + plural(it.n, 'пост', 'поста', 'постов') + ', в среднем ' + sg(it.d) + '% за 15 минут'], ['подорожала после ' + it.a.filter(s => s.d > 0).length + ', подешевела после ' + it.a.filter(s => s.d < 0).length, 'tm']]);
+      hoverable(b, () => [[(dict[it.w] || it.w) + (dict[it.w] ? ' (' + it.w + ')' : '')], [it.n + ' ' + plural(it.n, 'пост', 'поста', 'постов') + ', в среднем ' + sg(it.d) + '% за 15 минут'], ['подорожала после ' + it.a.filter(s => s.d > 0).length + ', подешевела после ' + it.a.filter(s => s.d < 0).length, 'tm']]);
       b.addEventListener('click', () => {
         chosen = chosen === it.w ? null : it.w;
         for (const x of cloud.children) x.setAttribute('aria-pressed', String(x === b && chosen != null));
