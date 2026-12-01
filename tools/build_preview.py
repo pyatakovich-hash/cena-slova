@@ -18,6 +18,10 @@ for name, sid in (('context.json', 'cs-context'), ('rates.json', 'cs-rates')):
     if os.path.exists(fp):
         emb += '\n<script id="' + sid + '" type="application/json">' + dump(json.load(open(fp))) + '</script>'
 html = html.replace('<!--EMBED-->', emb)
+# превью — один файл: стили и скрипты встраиваем, чтобы его можно было открыть где угодно
+html = html.replace('<link rel="stylesheet" href="style.css">', '<style>\n' + open(os.path.join(ROOT, 'style.css')).read() + '</style>')
+for js in ('sound.js', 'app.js', 'tabs.js'):
+    html = html.replace('<script src="%s"></script>' % js, '<script>\n' + open(os.path.join(ROOT, js)).read().replace('</script', '<\\/script') + '</script>')
 for o in outs:
     open(o, 'w').write(html)
 print(len(ev['events']), 'events', [os.path.relpath(o, ROOT) for o in outs])
