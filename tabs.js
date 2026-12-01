@@ -4,14 +4,14 @@
   const CS = window.CS;
   if (!CS) return;
   const $ = id => document.getElementById(id);
-  const { nf, sg, dm, hm, cut, pct, money, tidy } = CS.fmt;
+  const { nf, sg, dm, hm, cut, pct, money, tidy, inQ } = CS.fmt;
   const H = 15;            // реакцию считаем через 15 минут после фразы
   const TABS = ['overview', 'air', 'rating', 'game', 'words', 'calendar'];
   const tip = $('vtip');
   const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
   const ru = p => tidy(p.text_ru);
   const orig = p => tidy(p.text).replace(/\s+/g, ' ');   // английский оригинал без ссылок
-  const quote = (p, n) => ru(p) ? '«' + cut(ru(p).replace(/\s+/g, ' '), n) + '»' : '“' + cut(orig(p), n) + '”';
+  const quote = (p, n) => ru(p) ? inQ(cut(ru(p).replace(/\s+/g, ' '), n)) : '“' + cut(orig(p), n) + '”';
   const when = ms => dm(ms) + ', ' + hm(ms) + ' МСК';
   const pad2 = n => String(n).padStart(2, '0');
   const mskD = ms => new Date(ms + 3 * 36e5);   // дата по Москве в полях UTC
@@ -220,7 +220,9 @@
   let chosen = null;
   function tokens(text, stop) {
     const out = new Set();
-    for (let w of (text || '').match(/[A-Za-z][A-Za-z'’-]*[A-Za-z]/g) || []) {
+    const clean = (text || '').replace(/\S*https?:\/\/\S+|\S+\.(?:com|org|net|gov)\S*/g, ' ')
+      .replace(/\b(?:united states|united kingdom|middle east|saudi arabia)\b/gi, m => m.replace(' ', '-'));   // как в update.py
+    for (let w of clean.match(/[A-Za-z][A-Za-z'’-]*[A-Za-z]/g) || []) {
       w = w.toLowerCase().replace(/’/g, "'"); if (w.endsWith("'s")) w = w.slice(0, -2);
       if (w.length < 3 || stop.has(w) || w.startsWith('http')) continue;
       out.add(w);

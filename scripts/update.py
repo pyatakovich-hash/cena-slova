@@ -698,14 +698,23 @@ should so some such than that the their theirs them then there these they this t
 us very via was way we well were what when where which while who whom why will with would yet you your
 don't won't can't it's that's we're we've they're i'm i've let's there's
 donald trump president j djt realdonaldtrump truth social www https http com html amp rt
-thank thanks today tonight day days week time year years big great very much lot lots all ever really'''.split())
+thank thanks today tonight day days week time year years big great very much lot lots all ever really
+attention matter going totally including total long want wants two completely done else far last others back place ago
+end fact full happen high highly nothing number numbers first soon take asked change coming doesn't everything getting
+give gone good longer able already bad best call know making start together absolutely based complete keep less let
+level lost major left better quickly fast working times york failing always thing without anything didn't everyone
+forward itself hard worse worst important please talking points therefore they've think three work actually asking away'''.split())
+# «Thank you for your attention to this matter!» — подпись в конце многих постов, а не тема
+PAIRS = re.compile(r'\b(?:united states|united kingdom|middle east|saudi arabia)\b', re.I)   # то же сочетание есть в tabs.js
 WORDS_MIN = 4       # слово должно встречаться хотя бы в стольких постах
 WORDS_MAX = 160     # сколько слов держать в словаре
 
 
 def tokens(text):
     out = set()
-    for w in re.findall(r"[A-Za-z][A-Za-z'’-]*[A-Za-z]", text or ''):
+    text = re.sub(r'\S*https?://\S+|\S+\.(?:com|org|net|gov)\S*', ' ', text or '')   # ссылки — не слова
+    text = PAIRS.sub(lambda m: m.group(0).replace(' ', '-'), text)                      # «United States» — одно слово
+    for w in re.findall(r"[A-Za-z][A-Za-z'’-]*[A-Za-z]", text):
         w = w.lower().replace('’', "'")
         if w.endswith("'s"):
             w = w[:-2]

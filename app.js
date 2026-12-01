@@ -24,6 +24,8 @@ const tidy = s => {
   const m = t ? null : (s || '').match(/https?:\/\/(?:www\.)?([^/\s]+)/);
   return t || (m ? m[1] : '');
 };
+// цитата в «ёлочках»; кавычки внутри становятся „лапками“, чтобы не было «««
+const inQ = t => '«' + t.replace(/«/g, '„').replace(/»/g, '“') + '»';
 const SRC = {
   histdata: 'HistData, CFD на Brent (BCO/USD)',
   dukascopy: 'Dukascopy, CFD на Brent',
@@ -369,7 +371,7 @@ function bubble(j) {
   if (!p) return;
   const ru = tidy(p.text_ru),
     en = tidy(p.text);
-  $('bt').textContent = ru ? '«' + cut(ru, 230) + '»' : '“' + cut(en, 230) + '”';
+  $('bt').textContent = ru ? inQ(cut(ru, 230)) : '“' + cut(en, 230) + '”';
   $('bub').querySelector('.bsc').scrollTop = 0;
   $('be').textContent = ru && en ? '“' + cut(en, 160) + '”' : '';
   $('be').hidden = !(ru && en);
@@ -984,7 +986,7 @@ const CS = (window.CS = {
   words: null,
   DEMAND,
   FLOOR,
-  fmt: { nf, sg, dm, hm, cut, pct, money, tidy },
+  fmt: { nf, sg, dm, hm, cut, pct, money, tidy, inQ },
   open: openEv,
   delta() {
     if (!E) return null;
