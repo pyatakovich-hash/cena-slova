@@ -5,7 +5,7 @@
   Не переименовывайте id групп (head, hair, jaw, lip, brL, brR, aR, fR, aL, fL, tie и другие):
   по ним сайт двигает рот, брови, руки и включает эмоции.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" id="pres" viewBox="0 0 320 340" role="img" aria-label="Карикатурный собирательный президент у трибуны" data-mood="calm">
+<svg xmlns="http://www.w3.org/2000/svg" id="pres" viewBox="0 0 320 340" role="img" aria-label="Трамп у трибуны" data-mood="calm">
 <style>
 #pres #head{transform-box:view-box;transform-origin:160px 234px}
 #pres #brL,#pres #brR,#pres .ew,#pres .pu{transform-box:fill-box;transform-origin:center;transition:transform .25s ease}
@@ -285,7 +285,20 @@
 @keyframes k-wind-aR{0%,46%{transform:rotate(6deg)}58%{transform:rotate(-182deg) scale(1,1.14)}66%{transform:rotate(-187deg) scale(1,1.14)}74%{transform:rotate(-182deg) scale(1,1.14)}82%{transform:rotate(-187deg) scale(1,1.14)}94%,100%{transform:rotate(6deg)}}
 #pres.act-wind #fR{animation:k-wind-fR 3s ease-in-out both}
 @keyframes k-wind-fR{0%,46%{transform:rotate(0deg)}58%{transform:rotate(-20deg) scale(1,1.1)}66%{transform:rotate(-42deg) scale(1,1.1)}74%{transform:rotate(-20deg) scale(1,1.1)}82%{transform:rotate(-42deg) scale(1,1.1)}94%,100%{transform:rotate(0deg)}}
+#pres.jolt-up #head{animation:jolt-up .5s ease-out}
+#pres.jolt-dn #head{animation:jolt-dn .5s ease-out}
+@keyframes jolt-up{0%{transform:none}22%{transform:translateY(-7px) rotate(-3deg) scale(1.03)}50%{transform:translateY(2px) rotate(2deg)}100%{transform:none}}
+@keyframes jolt-dn{0%{transform:none}30%{transform:translateY(4px) rotate(3deg)}60%{transform:translateY(-2px)}100%{transform:none}}
+#pres.jolt-up .ew{transform:scale(1.28)}
+#pres.jolt-up #brL,#pres.jolt-up #brR{transform:translateY(-10px)}
 @media(prefers-reduced-motion:reduce){#pres *{animation:none!important}}
+@keyframes scareIn{0%{transform:scale(.15) rotate(-14deg);opacity:0}16%{transform:scale(1.22) rotate(5deg);opacity:1}24%{transform:scale(1) rotate(-3deg)}30%{transform:translate(-7px,3px)}36%{transform:translate(7px,-4px)}42%{transform:translate(-5px,2px)}48%{transform:translate(4px,-2px)}56%{transform:none}84%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.06)}}
+@keyframes tvShook{20%{transform:translate(-5px,2px) rotate(-1deg)}40%{transform:translate(5px,-3px) rotate(1deg)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
+@keyframes ovPop{0%{transform:scale(2.6);opacity:0}45%{opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes enP{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:none}}
+@keyframes enG{from{transform:scaleY(0)}to{transform:none}}
+@keyframes enL{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ring{0%{transform:scale(1);opacity:.95}100%{transform:scale(2.6);opacity:0}}
 </style>
 <defs><pattern id="tieP" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="12" height="12" fill="#173f69"/><rect width="4.5" height="12" fill="#ff2e7e"/></pattern></defs>
 <rect width="320" height="340" fill="#2a6f98"/>

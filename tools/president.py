@@ -1,6 +1,6 @@
 """Картинка президента: выгрузить в отдельный SVG и загрузить правку обратно в сайт.
 
-    python3 tools/president.py export            # index.html -> president.svg (со стилями, открывается в браузере)
+    python3 tools/president.py export            # index.html + style.css -> president.svg (со стилями, открывается в браузере)
     python3 tools/president.py import my.svg     # отредактированный SVG -> index.html
 
 Рисунок живёт внутри index.html (тег <svg id="pres">), потому что его двигает JavaScript страницы.
@@ -28,7 +28,7 @@ HEADER = '''<!--
 def export():
     html = open(INDEX, encoding='utf-8').read()
     svg = SVG_RE.search(html).group(0)
-    css = [ln for ln in html.splitlines()
+    css = [ln for ln in open(os.path.join(ROOT, 'style.css'), encoding='utf-8').read().splitlines()
            if ln.startswith('#pres') or ln.startswith('@keyframes')
            or ln.startswith('@media(prefers-reduced-motion:reduce){#pres')]
     root = re.match(r'<svg id="pres"[^>]*>', svg).group(0)
