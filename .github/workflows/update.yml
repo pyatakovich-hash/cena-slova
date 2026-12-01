@@ -1,6 +1,8 @@
 name: Обновление данных
 
 on:
+  # GitHub запускает расписание на бесплатных репозиториях раз в несколько часов, поэтому основной ритм —
+  # задача next в конце каждого запуска: ждёт 13 минут и запускает следующий. Расписание — страховка, если цепочка оборвётся.
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
@@ -16,6 +18,8 @@ jobs:
   data:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      continued: ${{ steps.cont.outputs.continued }}
     permissions:
       contents: write
       actions: write
@@ -49,7 +53,8 @@ jobs:
           done
           exit 1
 
-      - name: Продолжить, если остались необработанные посты
+      - name: Продолжить сразу, если остались необработанные посты
+        id: cont
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -60,11 +65,26 @@ jobs:
           left = s.get('backlog', 0) + (s.get('untranslated', 0) if s.get('untranslated', 0) >= 10 else 0)
           print('yes' if left > 0 and s.get('idle', 0) < 4 else 'no')
           " 2>/dev/null || echo no)
-          if [ "$next" = yes ]; then
-            gh workflow run update.yml --ref main -R "$GITHUB_REPOSITORY" && echo "Запущено продолжение"
+          if [ "$next" = yes ] && gh workflow run update.yml --ref main -R "$GITHUB_REPOSITORY"; then
+            echo "Запущено продолжение"; echo "continued=yes" >> "$GITHUB_OUTPUT"
           else
-            echo "Продолжение не нужно"
+            echo "Продолжение сразу не нужно"
           fi
+
+  next:
+    needs: data
+    if: always() && needs.data.outputs.continued != 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: write
+    steps:
+      - name: Через 13 минут запустить следующее обновление
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 780
+          gh workflow run update.yml --ref main -R "$GITHUB_REPOSITORY"
 
   deploy:
     needs: data
