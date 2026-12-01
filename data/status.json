@@ -1,10 +1,11 @@
 {
- "run": "2026-12-01T00:10:03Z",
- "seconds": 109,
+ "run": "2026-12-01T04:57:06Z",
+ "seconds": 112,
  "events": 401,
  "states": {
   "done": 270,
-  "closed": 131
+  "closed": 127,
+  "pending": 4
  },
  "source_failures": {
   "dukascopy": 1,
@@ -12,9 +13,10 @@
   "histdata": 0
  },
  "translator_failures": {
-  "google": 0
+  "google": 3,
+  "mymemory": 0
  },
- "with_prices": 289,
+ "with_prices": 288,
  "cnn": "ok: 38242 постов в архиве, 450 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
@@ -23,24 +25,26 @@
  "updated": [
   "ts-117470376164503349",
   "ts-117369363664701946",
-  "ts-117084962212047241",
   "ts-117039604712486897",
   "ts-116404390855989138",
   "ts-116290846597255331"
  ],
- "finished": 8,
- "dukascopy_days": 11,
- "histdata_months": 4,
- "backlog": 0,
+ "finished": 4,
+ "dukascopy_days": 2,
+ "histdata_months": 6,
+ "backlog": 3,
  "untranslated": 0,
  "idle": 0,
  "series": {
-  "h1": 4374,
-  "m5": 2226
+  "h1": 4319,
+  "m5": 2214
  },
  "usd_rub": 82.3692,
  "words": 160,
  "errors": [
-  "dukascopy-day ts-116290846597255331: URLError: <urlopen error timed out>"
+  "перевод google: HTTPError: HTTP Error 429: Too Many Requests",
+  "перевод google: HTTPError: HTTP Error 429: Too Many Requests",
+  "перевод google: HTTPError: HTTP Error 429: Too Many Requests",
+  "dukascopy-day ts-117369363664701946: URLError: <urlopen error timed out>"
  ]
 }
