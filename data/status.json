@@ -1,11 +1,11 @@
 {
- "run": "2026-12-01T05:01:38Z",
- "seconds": 65,
+ "run": "2026-12-01T05:03:23Z",
+ "seconds": 78,
  "events": 401,
  "states": {
-  "done": 269,
-  "closed": 127,
-  "pending": 5
+  "done": 270,
+  "closed": 130,
+  "pending": 1
  },
  "source_failures": {
   "dukascopy": 1,
@@ -13,37 +13,38 @@
   "histdata": 0
  },
  "translator_failures": {
-  "google": 3,
-  "mymemory": 0
+  "google": 1,
+  "mymemory": 1
  },
- "with_prices": 288,
+ "with_prices": 289,
  "cnn": "ok: 38242 постов в архиве, 450 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
- "yahoo_calls": 3,
- "translated": 8,
+ "yahoo_calls": 2,
+ "translated": 0,
  "updated": [
   "ts-117470376164503349",
   "ts-117369363664701946",
+  "ts-117084962212047241",
   "ts-117039604712486897",
   "ts-116404390855989138",
   "ts-116290846597255331"
  ],
- "finished": 3,
- "histdata_months": 6,
- "backlog": 3,
- "untranslated": 0,
+ "finished": 7,
+ "dukascopy_days": 8,
+ "histdata_months": 5,
+ "backlog": 1,
+ "untranslated": 8,
  "idle": 0,
  "series": {
-  "h1": 4319,
-  "m5": 2209
+  "h1": 4379,
+  "m5": 2213
  },
  "usd_rub": 82.3692,
  "words": 160,
  "errors": [
   "перевод google: HTTPError: HTTP Error 429: Too Many Requests",
-  "перевод google: HTTPError: HTTP Error 429: Too Many Requests",
-  "перевод google: HTTPError: HTTP Error 429: Too Many Requests",
-  "dukascopy-day ts-117470376164503349: HTTPError: HTTP Error 503: Service Unavailable"
+  "перевод mymemory: HTTPError: HTTP Error 429: Too Many Requests",
+  "dukascopy-day ts-116660696782546784: URLError: <urlopen error [Errno 104] Connection reset by peer>"
  ]
 }
