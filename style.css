@@ -671,3 +671,15 @@ svg text{stroke:var(--paper)}
 @keyframes enL{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes ring{0%{transform:scale(1);opacity:.95}100%{transform:scale(2.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.ovc .pop,.ovc .en-p,.ovc .en-g,.ovc .en-l,.ovc .ring{animation:none}}
+/* phones: the other overview views need the whole width, so Trump and his phrase move under the chart in one row */
+@media(max-width:600px){
+  .ovgrid.altv{grid-template-rows:auto 12px auto 12px auto auto}
+  .ovgrid.altv::after{grid-column:1/-1}
+  .ovgrid.altv .ovc{grid-column:1/-1}
+  .ovgrid.altv>.ovr{grid-column:1/-1;grid-row:5;flex-direction:row;align-items:flex-end;gap:16px}
+  .ovgrid.altv .ovr .tv{order:0;flex:0 0 38%}
+  .ovgrid.altv .ovr .bubble{order:1;flex:1 1 0;height:auto;min-height:96px;max-height:190px;align-self:stretch}
+  .ovgrid.altv .ovr .bubble::before{left:-15px;top:auto;bottom:24px;margin:0;border:12px solid transparent;border-right-color:var(--line);border-left:0}
+  .ovgrid.altv .ovr .bubble::after{left:-10px;top:auto;bottom:27px;margin:0;border:9px solid transparent;border-right-color:var(--paper);border-left:0}
+  .ovgrid.altv .ovbelow{grid-row:6}
+}

@@ -813,6 +813,7 @@
     if (pl) pl.hidden = false;
     if (tg) tg.hidden = id !== 'price';
     $('ovc').classList.toggle('alt', id !== 'price');
+    const grid = document.querySelector('.ovgrid'); if (grid) grid.classList.toggle('altv', id !== 'price');   // на телефоне эти виды во всю ширину
     renderExplain();
     drawOv();
   }
@@ -842,14 +843,14 @@
   const ALT = {
     // наложение: все реакции с общей точкой «момент фразы»
     stack(g) {
-      const { W, Hh, m, iw, ih, S, ent, cur, tip, dl, axisY } = g;
+      const { W, Hh, m, iw, ih, S, ent, cur, nar, tip, dl, axisY } = g;
       let h = '', ro = '';
       const F = -30, T = 90, ser = S.map(s => ({ s, r: relSeries(s, F, T) }));
       const all = ser.flatMap(x => x.r.filter(v => v != null)), lo0 = qtl(all, 0.02), hi0 = qtl(all, 0.98), pad = Math.max(0.05, (hi0 - lo0) * 0.08);
       const lo = Math.min(lo0, -0.1) - pad, hi = Math.max(hi0, 0.1) + pad;
       const X = k => m.l + (k - F) / (T - F) * iw, Y = v => m.t + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * ih;
       h += axisY(lo, hi, Y, v => sg(v, Math.abs(hi - lo) < 1 ? 2 : 1) + '%');
-      for (const k of [-30, -15, 0, 15, 30, 60, 90]) h += '<text class="tick" x="' + X(k) + '" y="' + (Hh - 10) + '" text-anchor="middle">' + (k === 0 ? 'фраза' : (k > 0 ? '+' : '−') + Math.abs(k) + ' мин') + '</text>';
+      for (const k of nar ? [-30, 0, 30, 60, 90] : [-30, -15, 0, 15, 30, 60, 90]) h += '<text class="tick" x="' + X(k) + '" y="' + (Hh - 10) + '" text-anchor="middle">' + (k === 0 ? 'фраза' : (k > 0 ? '+' : '−') + Math.abs(k) + ' мин') + '</text>';
       h += '<line class="axis" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/><line class="ql" x1="' + X(0) + '" x2="' + X(0) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/>';
       h += '<rect x="' + X(0) + '" y="' + m.t + '" width="' + (X(15) - X(0)) + '" height="' + ih + '" class="spb"/>';
       const hv = OV.hover ? Math.round(F + (OV.hover.x - m.l) / iw * (T - F)) : null;
