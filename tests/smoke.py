@@ -1,14 +1,15 @@
 """Проверка сайта в браузере: все вкладки и виды открываются без ошибок, реплеи и звук запускаются.
 
     python3 tools/build_preview.py && python3 -m http.server 8766 &
-    python3 tests/smoke.py                      # проверка
+    python3 tests/smoke.py                      # проверка настоящего сайта (index.html) и превью (_preview.html)
     python3 tests/smoke.py --snapshot out.json  # плюс снимок содержимого графиков, чтобы сравнить до и после правок
     python3 tests/smoke.py --shots /tmp/shots   # плюс скриншоты на ПК и телефоне
 """
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 
-URL = 'http://127.0.0.1:8766/_preview.html'
+BASE = 'http://127.0.0.1:8766/'
+PAGES = ['index.html', '_preview.html']   # сайт грузит данные отдельными запросами, превью — встроенными
 VIEWS = ['price', 'stack', 'topics', 'clock', 'week', 'sum', 'wall', 'test']
 RANGES = ['День', 'Неделя', 'Месяц', '3 месяца', 'Всё']
 TABS = ['overview', 'air', 'rating', 'game', 'words', 'calendar']
@@ -17,6 +18,11 @@ SEED = "(()=>{let s=42;Math.random=()=>((s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0)
 
 
 async def main(snapshot=None, shots=None):
+    for page in PAGES:
+        await check(BASE + page, snapshot if page == PAGES[-1] else None, shots if page == PAGES[-1] else None)
+
+
+async def check(URL, snapshot=None, shots=None):
     errors, snap = [], {}
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
@@ -68,7 +74,7 @@ async def main(snapshot=None, shots=None):
     for e in errors:
         print('ОШИБКА', e)
     assert not errors, f'{len(errors)} ошибок в консоли'
-    print(f'ok: {len(snap)} снимков, ошибок нет')
+    print(f'ok {URL.rsplit("/", 1)[-1]}: {len(snap)} снимков, ошибок нет')
 
 
 if __name__ == '__main__':

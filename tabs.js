@@ -571,6 +571,8 @@
     const { pts, gap } = pickSeries(), S = stats();
     if (!pts.length) { svg.innerHTML = ''; $('ovro').textContent = 'Данные ещё загружаются.'; return; }
     const i0 = Math.max(0, lowerBound(pts, OV.t0) - 1), i1 = Math.min(pts.length, lowerBound(pts, OV.t1) + 1), vis = pts.slice(i0, i1);
+    // пока котировки грузятся, окно периода может не задеть ни одной точки — тогда ждём следующей отрисовки
+    if (!vis.length) { svg.innerHTML = ''; $('ovro').textContent = 'Данные ещё загружаются.'; return; }
     const inView = S.filter(s => s.ms >= OV.t0 && s.ms <= OV.t1);
     const ys = vis.map(p => p[1]).concat(inView.map(s => priceAt(pts, s.ms)).filter(v => v != null));
     let lo = Math.min(...ys), hi = Math.max(...ys); const pd = Math.max((hi - lo) * 0.1, 0.05); lo -= pd; hi += pd;
