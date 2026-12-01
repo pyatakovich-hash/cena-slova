@@ -108,7 +108,7 @@ function readout(){
   const w=worth();
   ro.textContent=(parts.length?(E.sp?'С начала речи: ':'После фразы: ')+parts.join(', '):a==null?'В момент фразы рынок был закрыт':'Данные после фразы ещё собираются')+(w!=null?'. Цена фразы: '+money(w)+' в сутки для мира':'');
 }
-let moodT=0;const STRONG=new Set(['shock','joy','angry']);
+let moodT=0;
 function setMood(md){if(md!==mood){mood=md;moodT=performance.now();pres.dataset.mood=md;crawl();if(playing||EXT){if(md==='shock')sfx('gasp',.8,5000);else if(md==='joy')sfx('applause',.5,6000)}}}
 const JUMPY=new Set(['nervous','angry','shock','pleased','joy']);
 function easeMood(md){const t=performance.now()-moodT;if(md===mood)return;if(t>2400||(JUMPY.has(md)&&t>(JUMPY.has(mood)?1500:600)))setMood(md)}
@@ -180,7 +180,7 @@ function react(k){
   else if(s.dn&&s.strong){if(!joySeen){joySeen=true;doAct('cheer',true)}else doAct(pick(['dance','laugh','clap','cheer']))}
   else if(s.dn)doAct(pick(['nod','thumbs','fist','wink','brag']));
   else if(low&&Math.random()<.3)doAct(pick(['wipe','tie','watch','glance']));
-  else if(since>=3&&since<=5&&Math.abs(z)<1)doAct('shrug');
+  else if(since>=3&&since<=5&&Math.abs(zAt(k))<1)doAct('shrug');
   else if(mood==='smug'&&Math.random()<.25)doAct(pick(['wink','brag','sip']));
   else if(Math.random()<.12)doAct(pick(['glance','point']));
 }

@@ -573,7 +573,6 @@ svg text{stroke:var(--paper)}
 .cxl{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4;opacity:.35}
 .cxd{fill:var(--line);stroke:var(--paper);stroke-width:2}
 .cxd.on{fill:var(--gold);stroke:var(--line)}
-.cxt{fill:var(--mut);font:600 11px var(--text)}
 .ovtg{font:600 14px/1 var(--text);min-height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);box-shadow:2px 2px 0 var(--line);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .ovtg i{width:10px;height:10px;background:var(--line);transform:rotate(45deg);display:inline-block}
 .ovtg[aria-pressed=false]{color:var(--mut);box-shadow:none}
