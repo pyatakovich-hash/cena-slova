@@ -18,6 +18,12 @@ const nf = (v, d = 2) => v.toLocaleString('ru-RU', { minimumFractionDigits: d, m
 const sg = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), d);
 const pct = (a, b) => (b / a - 1) * 100;
 const cut = (s, n) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s);
+// ссылки внутри постов в пузыре и подписях не читаются: убираем их, а пост из одной ссылки показываем доменом
+const tidy = s => {
+  const t = (s || '').replace(/\s*https?:\/\/\S+/g, '').replace(/[\s:–—-]+$/, '').trim();
+  const m = t ? null : (s || '').match(/https?:\/\/(?:www\.)?([^/\s]+)/);
+  return t || (m ? m[1] : '');
+};
 const SRC = {
   histdata: 'HistData, CFD на Brent (BCO/USD)',
   dukascopy: 'Dukascopy, CFD на Brent',
@@ -361,8 +367,8 @@ function showTip() {
 function bubble(j) {
   const p = E.ph[j];
   if (!p) return;
-  const ru = p.text_ru && p.text_ru.trim(),
-    en = (p.text || '').trim();
+  const ru = tidy(p.text_ru),
+    en = tidy(p.text);
   $('bt').textContent = ru ? '«' + cut(ru, 230) + '»' : '“' + cut(en, 230) + '”';
   $('bub').querySelector('.bsc').scrollTop = 0;
   $('be').textContent = ru && en ? '“' + cut(en, 160) + '”' : '';
@@ -898,7 +904,7 @@ function show(ev) {
 }
 function label(e) {
   const t = Date.parse(e.phrases[0].time),
-    txt = e.title || e.phrases[0].text_ru || e.phrases[0].text || '';
+    txt = e.title || tidy(e.phrases[0].text_ru || e.phrases[0].text);
   return dm(t) + ', ' + hm(t) + ': ' + cut(txt.replace(/\s+/g, ' '), 52);
 }
 async function load(first) {
@@ -978,7 +984,7 @@ const CS = (window.CS = {
   words: null,
   DEMAND,
   FLOOR,
-  fmt: { nf, sg, dm, hm, cut, pct, money },
+  fmt: { nf, sg, dm, hm, cut, pct, money, tidy },
   open: openEv,
   delta() {
     if (!E) return null;

@@ -4,13 +4,14 @@
   const CS = window.CS;
   if (!CS) return;
   const $ = id => document.getElementById(id);
-  const { nf, sg, dm, hm, cut, pct, money } = CS.fmt;
+  const { nf, sg, dm, hm, cut, pct, money, tidy } = CS.fmt;
   const H = 15;            // реакцию считаем через 15 минут после фразы
   const TABS = ['overview', 'air', 'rating', 'game', 'words', 'calendar'];
   const tip = $('vtip');
   const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
-  const ru = p => (p.text_ru || '').trim();
-  const quote = (p, n) => ru(p) ? '«' + cut(ru(p).replace(/\s+/g, ' '), n) + '»' : '“' + cut((p.text || '').replace(/\s+/g, ' '), n) + '”';
+  const ru = p => tidy(p.text_ru);
+  const orig = p => tidy(p.text).replace(/\s+/g, ' ');   // английский оригинал без ссылок
+  const quote = (p, n) => ru(p) ? '«' + cut(ru(p).replace(/\s+/g, ' '), n) + '»' : '“' + cut(orig(p), n) + '”';
   const when = ms => dm(ms) + ', ' + hm(ms) + ' МСК';
   const pad2 = n => String(n).padStart(2, '0');
   const mskD = ms => new Date(ms + 3 * 36e5);   // дата по Москве в полях UTC
@@ -139,7 +140,7 @@
     const top = el('div', 'gtop'), dots = el('div', 'gdots');
     G.rounds.forEach((_, k) => { const i = el('i', k === G.k ? 'cur' : (G.marks[k] ? 'ok' : ''), G.marks[k] == null ? '' : (G.marks[k] ? '✓' : '✗')); dots.append(i); });
     top.append(el('span', '', 'Фраза ' + (G.k + 1) + ' из ' + G.rounds.length + ', ' + when(s.ms)), dots);
-    const t = el('p', 'gt', quote(s.p, 260)), en = el('p', 'gen', ru(s.p) ? '“' + cut((s.p.text || '').replace(/\s+/g, ' '), 140) + '”' : '');
+    const t = el('p', 'gt', quote(s.p, 260)), en = el('p', 'gen', ru(s.p) ? '“' + cut(orig(s.p), 140) + '”' : '');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.id = 'gc'; svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', 'Цена Brent за 30 минут до фразы');
     const btns = el('div', 'gbtns'), bu = el('button', 'gu', 'Подорожает ↑'), bd = el('button', 'gd', 'Подешевеет ↓');
@@ -992,7 +993,7 @@
         h += '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + hh + '" rx="10" fill="#0b1e2b" stroke="' + (s === cur ? 'var(--acc)' : 'var(--line)') + '" stroke-width="' + (s === cur ? 4 : 2) + '"/>';
         h += '<line x1="' + gx(30) + '" x2="' + gx(30) + '" y1="' + (y0 + 38) + '" y2="' + (y0 + hh - 6) + '" style="stroke:var(--acc)" stroke-width="1.5"/>';
         h += '<path d="' + seriesPath(r, gx, gy) + '" fill="none" style="stroke:' + (s.d >= 0 ? '#ff8a7a' : '#7fb8ff') + '" stroke-width="2"/>';
-        h += '<text x="' + (x0 + 10) + '" y="' + (y0 + 17) + '" style="fill:#fbfbf6;stroke:none;font:600 12px var(--text)">' + esc(cut((s.p.text_ru || s.p.text || '').replace(/\s+/g, ' '), Math.floor(w / 7.2))) + '</text>';
+        h += '<text x="' + (x0 + 10) + '" y="' + (y0 + 17) + '" style="fill:#fbfbf6;stroke:none;font:600 12px var(--text)">' + esc(cut((ru(s.p) || orig(s.p)).replace(/\s+/g, ' '), Math.floor(w / 7.2))) + '</text>';
         h += '<text x="' + (x0 + 10) + '" y="' + (y0 + 32) + '" style="fill:#f0c75e;stroke:none;font:700 12px var(--text)">' + esc(money(s.w)) + ' · ' + dm(s.ms) + '</text></g>';
         OV.hits.push({ s, x: x0, y: y0, w, h: hh, lines: [[quote(s.p, 160)], [sg(s.d) + '% за 15 минут, цена фразы ' + money(s.w) + ' в сутки'], [when(s.ms) + '. Нажмите, чтобы открыть эфир', 'tm']] });
       });
