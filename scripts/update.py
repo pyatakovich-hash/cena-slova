@@ -749,9 +749,9 @@ def main():
     os.makedirs(DATA, exist_ok=True)
     path = os.path.join(DATA, 'events.json')
     state = load_json(path, {'events': []})
-    known = {e['id']: e for e in state.get('events', [])
-             if not (e.get('type') == 'post' and (re.match(r'RT\b', e['phrases'][0].get('text', ''))
-                                                  or not relevant(e['phrases'][0].get('text', ''))))}
+    # тему поста проверяем только по полному тексту из архива CNN: в файле текст обрезан,
+    # и раньше длинные посты отсеивались при загрузке, а потом добавлялись заново без котировок — каждый запуск
+    known = {e['id']: e for e in state.get('events', [])}
 
     manual = load_json(os.path.join(DATA, 'manual.json'), {'events': []}).get('events', [])
     for m in manual:
@@ -765,12 +765,20 @@ def main():
         known[m['id']] = merged
 
     try:
-        for p in fetch_posts():
+        fresh = fetch_posts()
+        for p in fresh:
             if p['id'] in known:
                 old = known[p['id']]
                 old['phrases'][0]['text'] = p['phrases'][0]['text']
             else:
                 known[p['id']] = p
+        # посты, которые архив больше не считает темой (поменялся фильтр), убираем — но только если архив пришёл целиком
+        ids = {p['id'] for p in fresh}
+        stored = [k for k, e in known.items() if e.get('type') == 'post']
+        if len(ids) >= 0.5 * min(len(stored), MAX_POSTS):
+            for k in stored:
+                if k not in ids:
+                    del known[k]
     except Exception as e:
         stats['cnn'] = f'ошибка: {type(e).__name__}: {e}'
         note(f'cnn: {type(e).__name__}: {e}')

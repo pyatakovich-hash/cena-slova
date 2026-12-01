@@ -24,6 +24,8 @@ posts = [
     {'id': 1006, 'created_at': '2026-11-21T14:00:00Z', 'content': 'OPEC must lower prices immediately!'},
     {'id': 1007, 'created_at': '2026-11-26T12:00:00Z', 'content': 'RT @someone Great energy at the rally!'},
     {'id': 1008, 'created_at': '2026-11-26T12:05:00Z', 'content': 'RT: https://truthsocial.com/users/x/statuses/1 Iran oil'},
+    # длинный пост: слово по теме стоит дальше, чем текст обрезается при сохранении
+    {'id': 1010, 'created_at': '2026-11-24T16:00:00Z', 'content': 'We are doing great things for the country. ' * 30 + 'And Iran will pay for the oil.'},
     {'id': 1009, 'created_at': '2026-11-26T12:10:00Z', 'content': 'It is my Great Honor to endorse John Smith. He will Unleash American Energy Dominance. Drill, Baby, Drill! He has my Complete and Total Endorsement!'},
 ]
 calls = []
@@ -82,7 +84,8 @@ out = json.load(open(os.path.join(tmp, 'events.json')))
 ev = {e['id']: e for e in out['events']}
 st = json.load(open(os.path.join(tmp, 'status.json')))
 print('ids', sorted(ev), 'states', st['states'], 'errors', st['errors'])
-assert set(ev) == {'manual-2026-04-01-address', 'ts-1001', 'ts-1003', 'ts-1005', 'ts-1006'}, ev.keys()
+assert set(ev) == {'manual-2026-04-01-address', 'ts-1001', 'ts-1003', 'ts-1005', 'ts-1006', 'ts-1010'}, ev.keys()
+assert ev['ts-1010']['state'] == 'done' and len(ev['ts-1010']['phrases'][0]['text']) < len(posts[-2]['content'])
 e = ev['ts-1003']; v = e['prices']['values']
 assert e['state'] == 'done' and e['prices']['source'] == 'dukascopy', (e.get('state'), e['prices']['source'])
 assert e['prices']['start'] == '2026-11-25T15:00:00Z' and len(v) == 30 + 91
@@ -106,6 +109,10 @@ assert len(m['prices']['values']) == 30 + 19 + 91
 
 # второй запуск: готовые события повторно не качаются, свежее обновляется
 calls.clear(); U.stats['updated'] = []; U.main()
+ev2 = {e['id']: e for e in json.load(open(os.path.join(tmp, 'events.json')))['events']}
+st2 = json.load(open(os.path.join(tmp, 'status.json')))
+assert ev2['ts-1010']['state'] == 'done' and ev2['ts-1010']['tries'] == 1, 'длинный пост пересоздан заново'
+assert st2['finished'] == 0 and st2['backlog'] == 0, (st2['finished'], st2['backlog'])
 assert not any('period1=%d' % (int(dt.datetime(2026, 11, 25, 15, 0, tzinfo=UTC).timestamp()) - 180) in c for c in calls), 'ts-1003 скачан повторно'
 assert any('yahoo' in c for c in calls)
 assert ev['ts-1001']['phrases'][0]['text_ru'] == 'ПЕРЕВОД: готово' and ev['ts-1001']['phrases'][0]['tr'] == 'google'
