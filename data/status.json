@@ -1,6 +1,6 @@
 {
- "run": "2026-12-03T13:27:31Z",
- "seconds": 4,
+ "run": "2026-12-03T13:41:10Z",
+ "seconds": 40,
  "events": 401,
  "states": {
   "pending": 1,
@@ -8,31 +8,32 @@
   "closed": 131
  },
  "source_failures": {
-  "dukascopy": 0,
+  "dukascopy": 1,
   "yahoo": 0,
   "histdata": 0
  },
- "translator_failures": {
-  "google": 0
- },
+ "translator_failures": {},
  "with_prices": 289,
  "cnn": "ok: 38254 постов в архиве, 452 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
- "yahoo_calls": 3,
- "translated": 1,
+ "yahoo_calls": 4,
+ "translated": 0,
  "updated": [
-  "ts-117722534629698996"
+  "ts-117722534629698996",
+  "ts-117713111977092816"
  ],
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 231,
+ "idle": 232,
  "series": {
-  "h1": 4434,
+  "h1": 4374,
   "m5": 2150
  },
  "usd_rub": 83.0426,
  "words": 160,
- "errors": []
+ "errors": [
+  "dukascopy-day ts-117713111977092816: TimeoutError: The read operation timed out"
+ ]
 }
