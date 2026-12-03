@@ -1,6 +1,6 @@
 {
- "run": "2026-12-03T00:23:23Z",
- "seconds": 2,
+ "run": "2026-12-03T00:36:49Z",
+ "seconds": 3,
  "events": 401,
  "states": {
   "done": 270,
@@ -13,7 +13,7 @@
  },
  "translator_failures": {},
  "with_prices": 289,
- "cnn": "ok: 38251 постов в архиве, 451 по теме с 2026-02-28",
+ "cnn": "ok: 38252 постов в архиве, 451 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
  "yahoo_calls": 2,
@@ -22,10 +22,10 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 173,
+ "idle": 174,
  "series": {
   "h1": 4420,
-  "m5": 2168
+  "m5": 2166
  },
  "usd_rub": 83.0426,
  "words": 160,
