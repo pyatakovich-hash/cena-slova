@@ -1,13 +1,13 @@
 {
- "run": "2026-12-04T13:48:05Z",
- "seconds": 3,
+ "run": "2026-12-04T14:01:36Z",
+ "seconds": 10,
  "events": 401,
  "states": {
   "done": 270,
   "closed": 131
  },
  "source_failures": {
-  "dukascopy": 0,
+  "dukascopy": 1,
   "yahoo": 0,
   "histdata": 0
  },
@@ -16,18 +16,22 @@
  "cnn": "ok: 38273 постов в архиве, 452 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
- "yahoo_calls": 2,
+ "yahoo_calls": 3,
  "translated": 0,
- "updated": [],
+ "updated": [
+  "ts-117713111977092816"
+ ],
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 338,
+ "idle": 339,
  "series": {
   "h1": 4457,
   "m5": 2127
  },
  "usd_rub": 82.838,
  "words": 160,
- "errors": []
+ "errors": [
+  "dukascopy-day ts-117713111977092816: HTTPError: HTTP Error 503: Service Unavailable"
+ ]
 }
