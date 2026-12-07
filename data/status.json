@@ -1,5 +1,5 @@
 {
- "run": "2026-12-07T06:23:51Z",
+ "run": "2026-12-07T06:37:21Z",
  "seconds": 3,
  "events": 401,
  "states": {
@@ -22,10 +22,10 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 22,
+ "idle": 23,
  "series": {
-  "h1": 4411,
-  "m5": 2103
+  "h1": 4472,
+  "m5": 2109
  },
  "usd_rub": 83.3782,
  "words": 160,
