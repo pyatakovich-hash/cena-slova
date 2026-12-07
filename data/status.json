@@ -1,6 +1,6 @@
 {
- "run": "2026-12-07T00:44:49Z",
- "seconds": 3,
+ "run": "2026-12-07T00:58:19Z",
+ "seconds": 44,
  "events": 401,
  "states": {
   "pending": 1,
@@ -8,7 +8,7 @@
   "closed": 131
  },
  "source_failures": {
-  "dukascopy": 0,
+  "dukascopy": 1,
   "yahoo": 0,
   "histdata": 0
  },
@@ -21,14 +21,16 @@
  "translated": 0,
  "updated": [],
  "finished": 0,
- "backlog": 0,
+ "backlog": 1,
  "untranslated": 0,
- "idle": 600,
+ "idle": 601,
  "series": {
   "h1": 4467,
-  "m5": 2129
+  "m5": 2130
  },
  "usd_rub": 83.3782,
  "words": 160,
- "errors": []
+ "errors": [
+  "dukascopy-day ts-117741482683789719: URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>"
+ ]
 }
