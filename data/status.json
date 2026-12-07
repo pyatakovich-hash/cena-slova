@@ -1,6 +1,6 @@
 {
- "run": "2026-12-07T01:26:25Z",
- "seconds": 15,
+ "run": "2026-12-07T01:40:11Z",
+ "seconds": 2,
  "events": 401,
  "states": {
   "closed": 132,
@@ -16,14 +16,13 @@
  "cnn": "ok: 38326 постов в архиве, 453 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
- "yahoo_calls": 3,
+ "yahoo_calls": 2,
  "translated": 0,
  "updated": [],
- "finished": 1,
- "dukascopy_days": 1,
+ "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 0,
+ "idle": 1,
  "series": {
   "h1": 4468,
   "m5": 2131
