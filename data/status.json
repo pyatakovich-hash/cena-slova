@@ -1,6 +1,6 @@
 {
- "run": "2026-12-10T02:51:48Z",
- "seconds": 4,
+ "run": "2026-12-10T03:05:32Z",
+ "seconds": 3,
  "events": 401,
  "states": {
   "pending": 1,
@@ -19,13 +19,15 @@
  "dukascopy_missing": 0,
  "yahoo_calls": 3,
  "translated": 0,
- "updated": [],
+ "updated": [
+  "ts-117759062229698118"
+ ],
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 284,
+ "idle": 285,
  "series": {
-  "h1": 4479,
+  "h1": 4538,
   "m5": 2113
  },
  "usd_rub": 82.7961,
