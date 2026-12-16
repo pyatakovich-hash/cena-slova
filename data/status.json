@@ -1,6 +1,6 @@
 {
- "run": "2026-12-16T16:29:56Z",
- "seconds": 4,
+ "run": "2026-12-16T16:43:33Z",
+ "seconds": 3,
  "events": 401,
  "states": {
   "done": 269,
@@ -22,7 +22,7 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 984,
+ "idle": 985,
  "series": {
   "h1": 4644,
   "m5": 2576
