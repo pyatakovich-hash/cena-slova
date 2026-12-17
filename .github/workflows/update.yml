@@ -7,7 +7,7 @@ on:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
   push:
-    branches: [main, redesign]   # redesign — только чтобы обновить предпросмотр /redesign/
+    branches: [main]   # предпросмотр /redesign/ обновляется при каждом запуске на main: окружение github-pages принимает деплой только из main
     paths-ignore: ['data/events.json', 'data/status.json']
 
 concurrency:

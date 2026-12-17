@@ -1,73 +1,96 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="obsidian">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Цена слова</title>
-<meta name="claude:search" content="Газетная полоса о нефти Brent и постах Трампа: большой график цены с марта 2026 года, точки постов и громкие события войны с Ираном. Справа карикатурный Трамп у трибуны реагирует на движение цены, реплей прокручивает период. Дата-журналистика, интерактивный график.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%276%27 fill=%27%23ff7800%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>Цена слова — нефть Brent и посты Трампа</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 17 23%27%3E%3Cpath d=%27M8.5 .5S.8 10.2.8 15.1a7.7 7.7 0 0 0 15.4 0C16.2 10.2 8.5.5 8.5.5Z%27 fill=%27%2308090b%27 stroke=%27%23ffb45e%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="main.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..900;1,14..32,400..600&family=JetBrains+Mono:wght@500;600&display=swap">
+<script>try{const t=localStorage.getItem('cs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="glass-base.css">
+<link rel="stylesheet" href="glass.css">
 <link rel="stylesheet" href="trump.css">
 </head>
 <body>
-<header class="mast">
-  <div class="wrap mrow">
-    <a class="logo" href="./">Цена слова</a>
-    <p class="issue" id="issue">Нефть и слова · 2026</p>
-    <div class="mctl">
-      <button id="snd" class="chip" type="button" aria-pressed="true" title="Голос Трампа">Звук</button>
+<div class="backdrop" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="nav" id="nav">
+  <div class="nav-in glass">
+    <a class="brand" href="#top"><svg class="drop" viewBox="0 0 17 23" aria-hidden="true"><path d="M8.5 .5S.8 10.2.8 15.1a7.7 7.7 0 0 0 15.4 0C16.2 10.2 8.5.5 8.5.5Z"/></svg><span>Цена слова</span></a>
+    <nav class="links" aria-label="Страница">
+      <a href="#chart">График</a><a href="#trump">Трамп</a><a href="#sections">Разделы</a><a href="#method">Как считали</a>
+    </nav>
+    <div class="tools">
+      <div class="themes" role="radiogroup" aria-label="Оформление">
+        <button type="button" role="radio" data-th="obsidian" title="Обсидиан" aria-label="Обсидиан"></button>
+        <button type="button" role="radio" data-th="ice" title="Лёд" aria-label="Лёд"></button>
+        <button type="button" role="radio" data-th="amber" title="Янтарь" aria-label="Янтарь"></button>
+      </div>
+      <button id="snd" class="chip icon" type="button" aria-pressed="true" title="Голос Трампа" aria-label="Голос Трампа"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w1" d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path class="w2" d="M18 6.5a7.8 7.8 0 0 1 0 11"/></svg></button>
       <details class="more" id="more">
         <summary class="chip">Ещё</summary>
-        <nav class="menu" aria-label="Другие разделы">
+        <nav class="menu glass" aria-label="Другие разделы">
           <a href="lab.html#/air">Одна фраза по минутам</a>
           <a href="lab.html#/rating">Самые дорогие слова</a>
           <a href="lab.html#/game">Угадай рынок</a>
           <a href="lab.html#/words">Словарь рынка</a>
           <a href="lab.html#/calendar">Календарь постов</a>
           <a href="lab.html#/overview">Другие виды графика</a>
-          <a href="#method">Как это читать</a>
+          <a href="#method">Как считали</a>
         </nav>
       </details>
     </div>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="lede">
-    <p class="kick" id="kick">Нефть Brent и посты Трампа о войне с Ираном, 2026</p>
-    <h1 id="hl">Цена слова</h1>
+<section class="hero" id="top">
+  <canvas id="oil" aria-hidden="true"></canvas>
+  <div class="hero-in wrap">
+    <p class="kick" id="kick">Нефть Brent и посты Трампа о войне с Ираном · 2026</p>
+    <h1 class="title">Цена слова</h1>
+    <h2 class="sub" id="hl">Мальчик, который кричал „волки“</h2>
     <p class="dek" id="dek">Загружаю котировки…</p>
-  </section>
+    <div class="kpis" aria-label="Главные цифры">
+      <div class="kpi glass main"><span class="kl">Brent сейчас</span><b class="num" id="nowP">—</b><span class="ks" id="nowC"></span></div>
+      <div class="kpi glass"><span class="kl">Постов о нефти</span><b class="num" id="kN">—</b><span class="ks">с 28 февраля 2026</span></div>
+      <div class="kpi glass"><span class="kl">Сдвиг за 15 минут после поста</span><b class="num" id="kR">—</b><span class="ks" id="kRb">&nbsp;</span></div>
+      <div class="kpi glass"><span class="kl">Настоящие волки, март</span><b class="num" id="kW">—</b><span class="ks">рост барреля за три дня</span></div>
+    </div>
+    <div class="ctas"><a class="cta" href="#chart">Смотреть график<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a><button class="ghost" id="cta" type="button"><span class="tri" aria-hidden="true"></span><span class="ct">Реплей с Трампом</span></button></div>
+  </div>
+</section>
 
-  <section class="page">
-    <figure class="chart">
+<main class="wrap">
+  <section class="stage" id="chart" aria-label="График Brent и Трамп">
+    <figure class="chart glass" data-reveal>
       <div class="chead">
-        <div class="now"><b id="nowP">—</b><span id="nowC"></span></div>
+        <div class="ttl"><h3>Brent</h3><span>$ за баррель · время московское · <span id="issue"></span></span></div>
         <div class="cbtns">
           <div class="seg" id="seg" role="group" aria-label="Период">
+            <span class="thumb" aria-hidden="true"></span>
             <button type="button" data-r="week">Неделя</button>
             <button type="button" data-r="month">Месяц</button>
             <button type="button" data-r="q">3 месяца</button>
             <button type="button" data-r="all" aria-pressed="true">Всё</button>
           </div>
-          <button class="play" id="play" type="button">▶ Реплей</button>
+          <button class="play" id="play" type="button" aria-label="Реплей: пуск и пауза">▶ Реплей</button>
         </div>
       </div>
       <div class="plot" id="plot" tabindex="0" aria-label="График цены Brent. Стрелки двигают график, плюс и минус меняют масштаб.">
         <svg id="svg" role="img" aria-label="Цена Brent и посты Трампа"></svg>
-        <div class="tip" id="tip" hidden></div>
+        <div class="tip glass" id="tip" hidden></div>
       </div>
-      <figcaption class="cap"><span class="g"><span class="k kp"></span>пост Трампа</span><span class="g"><span class="k kr"></span>сдвиг нефти за 15 минут после поста</span><span class="g"><span class="k kn"></span>громкое событие</span><span id="src">Brent, $ за баррель, время московское</span></figcaption>
+      <figcaption class="cap"><span class="g"><span class="k kp"></span>пост Трампа</span><span class="g"><span class="k kn"></span>громкое событие</span><span class="g"><span class="k kr"></span>сдвиг нефти за 15 минут после поста</span><span class="g hint">колесо или щипок — масштаб, перетаскивание — сдвиг</span></figcaption>
     </figure>
 
-    <aside class="side" aria-label="Трамп">
-      <div class="bubble" id="bub" aria-live="polite">
+    <aside class="side" id="trump" aria-label="Трамп">
+      <div class="quote glass" id="bub" aria-live="polite" data-reveal>
         <div class="bin"><p class="bq" id="bq"></p><p class="bmeta" id="bmeta"></p></div>
       </div>
-      <button class="panel" id="panel" type="button" aria-label="Повторить фразу">
+      <button class="panel glass" id="panel" type="button" aria-label="Повторить фразу" data-reveal>
 <svg id="pres" viewBox="0 0 320 340" role="img" aria-label="Трамп у трибуны" data-mood="calm">
 <defs><pattern id="tieP" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="12" height="12" fill="#173f69"/><rect width="4.5" height="12" fill="#ff2e7e"/></pattern></defs>
 <rect class="bg" width="320" height="340"/>
@@ -122,8 +145,20 @@
     </aside>
   </section>
 
-  <footer class="method" id="method">
-    <h2>Как это читать</h2>
+  <section class="sections" id="sections" aria-labelledby="sec-h">
+    <h2 id="sec-h" data-reveal>Разделы</h2>
+    <div class="tiles">
+      <a class="tile glass" href="lab.html#/air" data-reveal><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-6 3 12 3-9 2 3h5"/></svg><b>Одна фраза по минутам</b><span>Цена за полчаса до поста и час после, минута за минутой</span></a>
+      <a class="tile glass" href="lab.html#/rating" data-reveal><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><b>Самые дорогие слова</b><span>Фразы, после которых нефть сдвинулась сильнее всего</span></a>
+      <a class="tile glass" href="lab.html#/game" data-reveal><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/></svg><b>Угадай рынок</b><span>Прочитай пост и угадай, куда пойдёт Brent</span></a>
+      <a class="tile glass" href="lab.html#/words" data-reveal><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 1 7.5 18H19v3H7.5"/></svg><b>Словарь рынка</b><span>Какие слова чаще стоят рядом с ростом и падением</span></a>
+      <a class="tile glass" href="lab.html#/calendar" data-reveal><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><b>Календарь постов</b><span>Все 400 постов по дням: когда Трамп писал о нефти</span></a>
+      <a class="tile glass" href="lab.html#/overview" data-reveal><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M5 15l4-5 4 3 6-7"/><circle cx="19" cy="6" r="1.4"/></svg><b>Другие виды графика</b><span>Те же данные: распределения, сравнение с обычными 15 минутами</span></a>
+    </div>
+  </section>
+
+  <footer class="method glass" id="method" data-reveal>
+    <h2>Как считали</h2>
     <div class="mt">
       <p>Это басня про мальчика, который кричал «волки», только на настоящих данных. Мальчик — Трамп, его крики — посты о нефти, Иране и Ормузском проливе. Деревня — рынок нефти, и цена Brent показывает, бежит ли деревня на крик.</p>
       <p>Чёрная линия — цена барреля Brent в долларах с конца февраля 2026 года. Оранжевые точки — посты Трампа. Вертикальный пунктир — настоящие волки: удары по Ирану, закрытие и открытие Ормуза, перемирие. Под графиком «сейсмограф»: на каждый пост один штрих, его высота показывает, насколько цена сдвинулась за 15 минут после поста. Горизонтальный пунктир «обычно» — сколько цена в среднем проходит за соседние 15 минут в те же дни, когда постов не было.</p>
@@ -135,5 +170,6 @@
 </main>
 <script src="trump.js"></script>
 <script src="main.js"></script>
+<script src="oil.js"></script>
 </body>
 </html>

@@ -1,32 +1,52 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="obsidian">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Цена слова</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%276%27 fill=%27%23ff2e7e%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#08090b">
+<title>Цена слова — разделы</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 17 23%27%3E%3Cpath d=%27M8.5 .5S.8 10.2.8 15.1a7.7 7.7 0 0 0 15.4 0C16.2 10.2 8.5.5 8.5.5Z%27 fill=%27%2308090b%27 stroke=%27%23ffb45e%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..900;1,14..32,400..600&family=JetBrains+Mono:wght@500;600&display=swap">
+<script>try{const t=localStorage.getItem('cs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="glass-base.css">
+<link rel="stylesheet" href="glass-lab.css">
 </head>
 <body>
-<header class="top">
-  <h1 class="mark"><a href="./" style="color:inherit;text-decoration:none"><i></i>Цена слова</a></h1>
+<div class="backdrop" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="nav" id="nav">
+  <div class="nav-in glass">
+    <a class="brand" href="./"><svg class="drop" viewBox="0 0 17 23" aria-hidden="true"><path d="M8.5 .5S.8 10.2.8 15.1a7.7 7.7 0 0 0 15.4 0C16.2 10.2 8.5.5 8.5.5Z"/></svg><span>Цена слова</span></a>
+    <nav class="links" aria-label="Главная">
+      <a href="./#chart">График</a><a href="./#trump">Трамп</a><a href="#about">Как считали</a>
+    </nav>
+    <div class="tools">
+      <div class="themes" role="radiogroup" aria-label="Оформление">
+        <button type="button" role="radio" data-th="obsidian" title="Обсидиан" aria-label="Обсидиан"></button>
+        <button type="button" role="radio" data-th="ice" title="Лёд" aria-label="Лёд"></button>
+        <button type="button" role="radio" data-th="amber" title="Янтарь" aria-label="Янтарь"></button>
+      </div>
+      <button id="snd" class="tg chip" type="button" aria-pressed="true" title="Голос Трампа">Звук</button>
+    </div>
+  </div>
+</header>
+<div class="top">
+  <h1 class="sr">Цена слова — разделы</h1>
+  <nav class="tabs seg" id="tabs" role="tablist" aria-label="Разделы">
+    <button role="tab" type="button" data-tab="overview" aria-selected="true">Виды графика</button>
+    <button role="tab" type="button" data-tab="air" aria-selected="false">Фраза по минутам</button>
+    <button role="tab" type="button" data-tab="rating" aria-selected="false">Самые дорогие слова</button>
+    <button role="tab" type="button" data-tab="game" aria-selected="false">Угадай рынок</button>
+    <button role="tab" type="button" data-tab="words" aria-selected="false">Словарь рынка</button>
+    <button role="tab" type="button" data-tab="calendar" aria-selected="false">Календарь постов</button>
+  </nav>
   <div class="ctl">
     <select id="ev" aria-label="Заявление"></select>
     <button id="pl" class="btn" type="button">▶ Реплей</button>
-    <button id="snd" class="tg" type="button" aria-pressed="true">Звук</button>
   </div>
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Разделы">
-  <button role="tab" type="button" data-tab="overview" aria-selected="true">Обзор</button>
-  <button role="tab" type="button" data-tab="air" aria-selected="false">Эфир</button>
-  <button role="tab" type="button" data-tab="rating" aria-selected="false">Самые дорогие слова</button>
-  <button role="tab" type="button" data-tab="game" aria-selected="false">Угадай рынок</button>
-  <button role="tab" type="button" data-tab="words" aria-selected="false">Словарь рынка</button>
-  <button role="tab" type="button" data-tab="calendar" aria-selected="false">Календарь</button>
-</nav>
-</header>
+</div>
 <main class="stage view" id="v-air">
   <section aria-label="График нефти">
     <p class="meta" id="meta">Загружаю данные…</p>
@@ -110,7 +130,7 @@
 <section class="view pane" id="v-calendar" hidden aria-label="Календарь"></section>
 <footer class="site-about" id="about" aria-labelledby="about-h">
   <div class="card">
-    <h2 id="about-h">Как это устроено</h2>
+    <h2 id="about-h">Как считали</h2>
     <p>Трамп произносит свои настоящие слова — посты в Truth Social и выступления, — а график Brent показывает, что после этого сделал рынок.</p>
     <ul class="ab-list">
       <li>Дешёвая нефть Трампу выгодна: дешевле бензин, довольнее избиратели. Поэтому падение цены его радует, а рост пугает. Но ниже 70 $ за баррель тревожит уже и падение: американским нефтяникам становится невыгодно бурить.</li>
@@ -125,5 +145,6 @@
 <script src="sound.js"></script>
 <script src="app.js"></script>
 <script src="tabs.js"></script>
+<script src="oil.js"></script>
 </body>
 </html>
