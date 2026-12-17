@@ -8,7 +8,6 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, '_local')
 os.makedirs(OUT, exist_ok=True)
 rd = lambda p: open(os.path.join(ROOT, p), encoding='utf-8').read()
 dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-html = rd('index.html')
 emb = ''
 for p in ('data/brent.json', 'data/events.json', 'data/context.json'):
     emb += '<script type="application/json" data-src="%s">%s</script>\n' % (p, dump(json.loads(rd(p))))
@@ -16,10 +15,12 @@ voice = json.loads(rd('audio/voice.json'))
 for c in voice['clips']:
     c['file'] = 'data:audio/mpeg;base64,' + base64.b64encode(open(os.path.join(ROOT, c['file']), 'rb').read()).decode()
 emb += '<script type="application/json" data-src="audio/voice.json">%s</script>\n' % dump(voice)
-for css in ('main.css', 'trump.css'):
-    html = html.replace('<link rel="stylesheet" href="%s">' % css, '<style>\n' + rd(css) + '</style>')
-html = html.replace('<script src="trump.js"></script>', emb + '<script>\n' + rd('trump.js').replace('</script', '<\\/script') + '</script>')
-html = html.replace('<script src="main.js"></script>', '<script>\n' + rd('main.js').replace('</script', '<\\/script') + '</script>')
-open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
+for page in ('index.html', 'dark.html'):     # dark.html — тёмная версия главной
+    html = rd(page)
+    for css in ('main.css', 'dark.css', 'trump.css'):
+        html = html.replace('<link rel="stylesheet" href="%s">' % css, '<style>\n' + rd(css) + '</style>')
+    html = html.replace('<script src="trump.js"></script>', emb + '<script>\n' + rd('trump.js').replace('</script', '<\\/script') + '</script>')
+    html = html.replace('<script src="main.js"></script>', '<script>\n' + rd('main.js').replace('</script', '<\\/script') + '</script>')
+    open(os.path.join(OUT, page), 'w', encoding='utf-8').write(html)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'build_preview.py'), os.path.join(ROOT, 'data', 'events.json'), os.path.join(OUT, 'lab.html')], check=True)
 print('готово:', OUT)

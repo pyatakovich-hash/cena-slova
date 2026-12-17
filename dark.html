@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цена слова · тёмная версия</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%276%27 fill=%27%23ff7800%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;1,400&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="dark.css">
+<link rel="stylesheet" href="trump.css">
+</head>
+<body>
+<header class="mast">
+  <div class="wrap mrow">
+    <a class="logo" href="./"><svg class="drop" viewBox="0 0 17 23" aria-hidden="true"><path d="M8.5 0.5C8.5 0.5 0.8 10.2 0.8 15.1a7.7 7.7 0 0 0 15.4 0C16.2 10.2 8.5 0.5 8.5 0.5Z"/></svg>Цена слова</a>
+    <p class="issue" id="issue">Нефть и слова · 2026</p>
+    <div class="mctl">
+      <button id="snd" class="chip" type="button" aria-pressed="true" title="Голос Трампа">Звук</button>
+      <details class="more" id="more">
+        <summary class="chip">Ещё</summary>
+        <nav class="menu" aria-label="Другие разделы">
+          <a href="lab.html#/air">Одна фраза по минутам</a>
+          <a href="lab.html#/rating">Самые дорогие слова</a>
+          <a href="lab.html#/game">Угадай рынок</a>
+          <a href="lab.html#/words">Словарь рынка</a>
+          <a href="lab.html#/calendar">Календарь постов</a>
+          <a href="lab.html#/overview">Другие виды графика</a>
+          <a href="#method">Как это читать</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+  <div class="lede">
+    <p class="kick" id="kick">Нефть Brent и посты Трампа о войне с Ираном, 2026</p>
+    <h1 id="hl">Цена слова</h1>
+    <p class="dek" id="dek">Загружаю котировки…</p>
+    <button class="cta" id="cta" type="button"><span class="tri" aria-hidden="true"></span><span class="ct">Смотреть реплей</span></button>
+  </div>
+    <aside class="side" aria-label="Трамп">
+      <div class="bubble" id="bub" aria-live="polite">
+        <div class="bin"><p class="bq" id="bq"></p><p class="bmeta" id="bmeta"></p></div>
+      </div>
+      <button class="panel" id="panel" type="button" aria-label="Повторить фразу">
+<svg id="pres" viewBox="0 0 320 340" role="img" aria-label="Трамп у трибуны" data-mood="calm">
+<defs><pattern id="tieP" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="12" height="12" fill="#173f69"/><rect width="4.5" height="12" fill="#ff2e7e"/></pattern></defs>
+<rect class="bg" width="320" height="340"/>
+<circle class="halo" cx="160" cy="150" r="128"/>
+<rect id="tint" width="320" height="340" fill="#000" opacity="0"/>
+<g id="fig">
+<path d="M54,340 L64,266 Q76,238 124,230 L196,230 Q244,238 256,266 L266,340 Z" fill="#22365a" stroke="#162640" stroke-width="2"/>
+<path d="M136,228 L160,282 L184,228 Z" fill="#fbfbf6"/>
+<g id="tie"><path d="M150,236 L170,236 L167,251 L153,251 Z" fill="#173f69"/><path d="M153,251 L143,302 L160,320 L177,302 L167,251 Z" fill="url(#tieP)"/></g>
+<path d="M136,228 L148,247 L160,236 Z M184,228 L172,247 L160,236 Z" fill="#fff" stroke="#d5dbe0" stroke-width="1.5"/>
+<path d="M136,229 L110,248 L128,258 L118,268 L158,306 L160,286 Z" fill="#314d78"/>
+<path d="M184,229 L210,248 L192,258 L202,268 L162,306 L160,286 Z" fill="#314d78"/>
+<circle cx="222" cy="258" r="5" fill="#ff2e7e" stroke="#fff" stroke-width="1.6"/>
+<g id="head">
+  <rect x="140" y="200" width="40" height="34" fill="#e06900"/>
+  <g fill="#ff7800" stroke="#b35400" stroke-width="2"><ellipse cx="98" cy="150" rx="13" ry="19"/><ellipse cx="222" cy="150" rx="13" ry="19"/></g>
+  <path d="M96,142 Q92,152 99,160 M224,142 Q228,152 221,160" stroke="#b35400" stroke-width="2" fill="none"/>
+  <path d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178 Z" fill="#ff7800"/>
+  <path d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178" fill="none" stroke="#b35400" stroke-width="2"/><path class="rage" d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178 Z" fill="#ff1a00"/>
+  <path d="M106,178 L214,178 L212,206 Q160,232 108,206 Z" fill="#4b1818"/>
+  <ellipse cx="160" cy="204" rx="26" ry="9" fill="#d0546a"/>
+  <rect x="118" y="178" width="84" height="9" rx="2" fill="#fff"/>
+  <g id="jaw">
+    <path d="M100,176.5 L220,176.5 L220,178 Q224,212 196,224 Q160,238 124,224 Q96,212 100,178 Z" fill="#ff7800"/>
+    <path d="M100,178 Q96,212 124,224 Q160,238 196,224 Q224,212 220,178" fill="none" stroke="#b35400" stroke-width="2"/><path class="rage" d="M100,176.5 L220,176.5 L220,178 Q224,212 196,224 Q160,238 124,224 Q96,212 100,178 Z" fill="#ff1a00"/>
+    <path id="lip" d="M128,184 Q160,194 192,184" fill="none" stroke="#7a2e2e" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g id="steam" fill="#fff"><circle cx="88" cy="138" r="6" style="animation-delay:-0s"/><circle cx="84" cy="130" r="5" style="animation-delay:-0.4s"/><circle cx="90" cy="124" r="4" style="animation-delay:-0.8s"/><circle cx="232" cy="138" r="6" style="animation-delay:-0.2s"/><circle cx="236" cy="130" r="5" style="animation-delay:-0.6s"/><circle cx="230" cy="124" r="4" style="animation-delay:-1.0s"/></g><g id="puff"><ellipse cx="198" cy="192" rx="11" ry="7" fill="#fff" opacity=".9"/><ellipse cx="216" cy="185" rx="8" ry="5.5" fill="#fff" opacity=".75"/><ellipse cx="230" cy="180" rx="5" ry="3.5" fill="#fff" opacity=".6"/></g>
+  <ellipse cx="160" cy="160" rx="12.5" ry="10" fill="#ff9a3d" stroke="#b35400" stroke-width="2"/>
+  <ellipse cx="156" cy="156" rx="3.6" ry="2.4" fill="#fff" opacity=".45"/>
+  <g id="ck" fill="#ff3d3d"><circle cx="116" cy="168" r="12"/><circle cx="204" cy="168" r="12"/></g>
+  <g id="bags" fill="#e57c00"><path d="M119,144 Q136,172 153,144 Q136,157 119,144 Z"/><path d="M167,144 Q184,172 201,144 Q184,157 167,144 Z"/><path d="M124,160 Q136,170 148,160" fill="none" stroke="#b35400" stroke-width="1.6" stroke-linecap="round"/><path d="M172,160 Q184,170 196,160" fill="none" stroke="#b35400" stroke-width="1.6" stroke-linecap="round"/></g><g id="eyes"><g class="eye eL"><ellipse class="ew" cx="136" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="137" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M123,134 A13,12 0 0 1 149,134 Z" fill="#ff7800" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M124,138 Q136,124 148,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g><g class="eye eR"><ellipse class="ew" cx="184" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="185" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M171,134 A13,12 0 0 1 197,134 Z" fill="#ff7800" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M172,138 Q184,124 196,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g></g>
+  
+  <g id="wr" stroke="#b35400" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M134,93 Q160,87 186,93"/><path d="M140,101 Q160,96 180,101"/></g>
+  <g id="hair"><path d="M93.0012 144.999C103.001 104.999 66.3349 46.3341 93.0015 33.001C115.668 23.6678 142 56.0001 198.001 61.5012C222.001 73.501 232.335 100.168 229.001 141.501L221.001 132.999C219.668 116.999 214.335 105.999 205.001 99.9991C189.001 93.3325 171.001 90.9991 151.001 92.999C131.001 94.999 117.001 101.333 109.001 111.999C104.335 121.999 101.668 132.999 101.001 144.999H93.0012Z" fill="#fffa6d" stroke="#ccc746" stroke-width="2.5" stroke-linejoin="round"/><path d="M107.002 106.988C115.535 88.5592 134.472 79.4336 163.813 79.6111C190.449 81.0447 208.183 90.5589 217.014 108.154C205.287 98.4788 188.762 93.3346 167.437 92.7208C144.761 92.7351 124.615 97.4908 107.002 106.988Z" fill="#efea52"/><path d="M121,72 Q118,86 110,104" fill="none" stroke="#3f2310" stroke-width="2.5" stroke-linecap="round"/><path d="M100.111 53.3099C103.978 66.5299 113.842 75.2599 129.701 79.5M104.524 44.1786C108.979 57.868 120.604 68.0063 139.399 74.5936M93.4 70.7321C99.7375 80.8629 110.073 86.5946 124.407 87.9272M112.987 40.8168C117.441 54.5062 128.773 64.4098 146.981 70.5276" fill="none" stroke="#e4df51" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M140,76 Q166,68 190,74" fill="none" stroke="#cdc54c" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M95,128 Q93,148 100,162 L105,160 Q101,146 103,130 Z M227,128 Q229,148 222,162 L217,160 Q221,146 219,130 Z" fill="#fffa6d"/></g><g id="brL" fill="none" stroke-linecap="round"><path d="M114,112 Q132,102 150,110" stroke="#cbc746" stroke-width="13"/><path d="M114,112 Q132,102 150,110" stroke="#fffa6d" stroke-width="9"/></g>
+  <g id="brR" fill="none" stroke-linecap="round"><path d="M170,110 Q188,102 206,112" stroke="#cbc746" stroke-width="13"/><path d="M170,110 Q188,102 206,112" stroke="#fffa6d" stroke-width="9"/></g>
+  <path id="sw1" d="M232,82 Q240,95 232,101 Q224,95 232,82 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
+  <path id="sw2" d="M88,80 Q96,93 88,99 Q80,93 88,80 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
+</g>
+<g transform="translate(76,262)"><g id="aL"><rect x="-13" y="-10" width="26" height="74" rx="13" fill="#22365a" stroke="#162640" stroke-width="2"/><g transform="translate(0,60)"><g id="fL"><rect x="-12" y="-8" width="24" height="58" rx="12" fill="#22365a" stroke="#162640" stroke-width="2"/><rect x="-12.5" y="33" width="25" height="7" fill="#f0c75e"/><circle cx="0" cy="36.5" r="5" fill="#fff" stroke="#c9a84a" stroke-width="1.5"/><rect x="-11.5" y="46" width="23" height="9" rx="2" fill="#fbfbf6"/><g id="hL"><ellipse cx="0" cy="70" rx="13" ry="15" fill="#ff7800" stroke="#b35400" stroke-width="2"/><ellipse cx="11" cy="62" rx="5" ry="8.5" transform="rotate(-25 11 62)" fill="#ff7800" stroke="#b35400" stroke-width="2"/><g id="phoneH"><rect x="-6.5" y="50" width="13" height="40" rx="6.5" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/><ellipse cx="0" cy="52" rx="9" ry="6" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/><ellipse cx="0" cy="88" rx="9" ry="6" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/></g></g></g></g></g></g>
+<g transform="translate(244,262)"><g id="aR"><rect x="-13" y="-10" width="26" height="74" rx="13" fill="#22365a" stroke="#162640" stroke-width="2"/><g transform="translate(0,60)"><g id="fR"><rect x="-12" y="-8" width="24" height="58" rx="12" fill="#22365a" stroke="#162640" stroke-width="2"/><rect x="-11.5" y="46" width="23" height="9" rx="2" fill="#fbfbf6"/><g id="hR"><g id="mitR"><ellipse cx="0" cy="70" rx="13" ry="15" fill="#ff7800" stroke="#b35400" stroke-width="2"/><ellipse cx="-11" cy="62" rx="5" ry="8.5" transform="rotate(25 -11 62)" fill="#ff7800" stroke="#b35400" stroke-width="2"/></g><g id="thumbH"><rect x="-5" y="-12" width="10" height="24" rx="5" transform="translate(4,84) rotate(-14)" fill="#ff7800" stroke="#b35400" stroke-width="2"/><circle cx="0" cy="68" r="14" fill="#ff7800" stroke="#b35400" stroke-width="2"/><path d="M-9,64 H7 M-9,70 H7 M-8,76 H6" stroke="#b35400" stroke-width="1.4" stroke-linecap="round"/></g><g id="glassH"><rect x="-10" y="54" width="20" height="28" rx="3" fill="#d8f2ff" fill-opacity=".9" stroke="#8fbcd0" stroke-width="1.5"/><rect x="-8.5" y="66" width="17" height="14" rx="2" fill="#86c9ea" opacity=".75"/></g><path id="hanky" d="M-18,58 Q-6,49 5,56 Q15,49 20,60 Q23,76 12,88 Q1,81 -9,90 Q-21,79 -18,58 Z" fill="#fff" stroke="#c9d1d6" stroke-width="1.5"/></g></g></g></g></g>
+</g>
+<path d="M146,288 L138,262 M174,288 L182,262" stroke="#2b2f36" stroke-width="4" stroke-linecap="round"/>
+<g fill="#2b2f36"><ellipse cx="137" cy="256" rx="6" ry="9"/><ellipse cx="183" cy="256" rx="6" ry="9"/></g>
+<path d="M66,288 L254,288 L266,340 L54,340 Z" fill="#8b5b37"/>
+<rect x="58" y="279" width="204" height="13" rx="3" fill="#a46e45"/>
+<g id="glassP"><rect x="232" y="254" width="17" height="26" rx="3" fill="#d8f2ff" fill-opacity=".9" stroke="#8fbcd0" stroke-width="1.5"/><rect x="233.5" y="265" width="14" height="13" rx="2" fill="#86c9ea" opacity=".75"/></g>
+<g transform="translate(160,318)"><circle r="17" fill="#22365a" stroke="#f0c75e" stroke-width="3"/><path d="M0,-9 L2.6,-2.8 L9,-2.8 L3.9,1.2 L5.8,7.6 L0,3.8 L-5.8,7.6 L-3.9,1.2 L-9,-2.8 L-2.6,-2.8 Z" fill="#f0c75e"/></g>
+</svg>
+        <span class="chyron" aria-hidden="true"><b id="ctag">Новости</b><span class="cw"><span id="ctx"></span></span></span>
+      </button>
+    </aside>
+  </section>
+  <section class="page">
+    <figure class="chart">
+      <div class="chead">
+        <div class="now"><span class="brand">Brent</span><b id="nowP">—</b><span id="nowC"></span></div>
+        <div class="cbtns">
+          <div class="seg" id="seg" role="group" aria-label="Период">
+            <button type="button" data-r="week">Неделя</button>
+            <button type="button" data-r="month">Месяц</button>
+            <button type="button" data-r="q">3 месяца</button>
+            <button type="button" data-r="all" aria-pressed="true">Всё</button>
+          </div>
+          <button class="play" id="play" type="button" aria-label="Реплей: пуск и пауза">▶ Реплей</button>
+        </div>
+      </div>
+      <div class="plot" id="plot" tabindex="0" aria-label="График цены Brent. Стрелки двигают график, плюс и минус меняют масштаб.">
+        <svg id="svg" role="img" aria-label="Цена Brent и посты Трампа"></svg>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <figcaption class="cap"><span class="g"><span class="k kp"></span>пост Трампа</span><span class="g"><span class="k kr"></span>сдвиг нефти за 15 минут после поста</span><span class="g"><span class="k kn"></span>громкое событие</span><span id="src">Brent, $ за баррель, время московское</span></figcaption>
+    </figure>
+
+  </section>
+
+  <footer class="method" id="method">
+    <h2>Как это читать</h2>
+    <div class="mt">
+      <p>Это басня про мальчика, который кричал «волки», только на настоящих данных. Мальчик — Трамп, его крики — посты о нефти, Иране и Ормузском проливе. Деревня — рынок нефти, и цена Brent показывает, бежит ли деревня на крик.</p>
+      <p>Чёрная линия — цена барреля Brent в долларах с конца февраля 2026 года. Оранжевые точки — посты Трампа. Вертикальный пунктир — настоящие волки: удары по Ирану, закрытие и открытие Ормуза, перемирие. Под графиком «сейсмограф»: на каждый пост один штрих, его высота показывает, насколько цена сдвинулась за 15 минут после поста. Горизонтальный пунктир «обычно» — сколько цена в среднем проходит за соседние 15 минут в те же дни, когда постов не было.</p>
+      <p>Что видно. Штрихи почти все на уровне пунктира: после постов рынок движется как обычно. Большие скачки линии стоят у настоящих событий. И за полчаса до поста цена двигалась не меньше, чем за полчаса после: крик ничего не добавляет к тому, что на рынке и так происходит. Деревня не бежит на крик. Деревня бежит на волка.</p>
+      <p class="how">Как считали: 400 постов Трампа в Truth Social с 28 февраля 2026 года и минутные котировки Brent. Реакция — изменение цены за 15 минут после публикации, посты при закрытой бирже не считаются. «Обычные 15 минут» — сдвиги цены в те же дни, но без поста: за полчаса до него и через 45–75 минут после. График показывает, что происходило с ценой рядом со словами, но не доказывает, что её двигали именно слова.</p>
+    </div>
+    <p class="srcs">Источники: посты — <a href="https://ix.cnn.io/data/truth-social/truth_archive.json">архив CNN</a>, выступление 1 апреля — <a href="https://www.govinfo.gov/app/details/DCPD-202600220">govinfo.gov</a>, котировки — <a href="https://www.dukascopy.com/swiss/english/marketwatch/historical/">Dukascopy</a>, <a href="https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/bcousd">HistData</a> и <a href="https://finance.yahoo.com/quote/BZ%3DF/">Yahoo Finance</a>, события — <a href="https://github.com/pyatakovich-hash/cena-slova/blob/main/data/context.json">список с источниками</a>, код — <a href="https://github.com/pyatakovich-hash/cena-slova">GitHub</a>. Данные обновляются каждые 15 минут, переводы машинные.</p>
+  </footer>
+</main>
+<script src="trump.js"></script>
+<script src="main.js"></script>
+<script>
+(() => {
+  const hl = document.getElementById('hl'), play = document.getElementById('play'), cta = document.getElementById('cta');
+  const tint = () => { const t = hl.textContent, m = t.match(/^(.*?)(„[^“]+“|«[^»]+»)(.*)$/); if (!m || hl.querySelector('.w')) return;
+    const w = document.createElement('span'); w.className = 'w'; w.textContent = m[2]; hl.replaceChildren(m[1], w, m[3]); };
+  new MutationObserver(tint).observe(hl, { childList: true, characterData: true, subtree: true }); tint();
+  const sync = () => { const on = /Пауза/.test(play.textContent), more = /Дальше/.test(play.textContent);
+    cta.querySelector('.ct').textContent = on ? 'Пауза' : more ? 'Смотреть дальше' : 'Смотреть реплей';
+    cta.classList.toggle('on', on); document.body.classList.toggle('rp', on); };
+  new MutationObserver(sync).observe(play, { childList: true, characterData: true, subtree: true });
+  cta.addEventListener('click', () => { const was = /Пауза/.test(play.textContent); play.click();
+    if (!was) document.querySelector('.chart').scrollIntoView({ behavior: 'smooth', block: 'end' }); });
+})();
+</script>
+</body>
+</html>
