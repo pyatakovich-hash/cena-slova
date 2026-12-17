@@ -14,7 +14,7 @@ const GS = [
   ['Gs5', 80]
 ];
 const TK = ['kick', 'kick2', 'hat', 'open', 'clap', 'crash', 'rim', 'bass', 'sub', 'pluck'].map(n => 't-' + n);
-const SFXN = ['intro', 'pop', 'applause', 'gasp', 'wahwah', 'cash', 'sparkle', 'fanfare', 'scare', ...GS.map(g => 'g-' + g[0]), ...TK],
+const SFXN = ['intro', 'pop', 'applause', 'gasp', 'wahwah', 'cash', 'sparkle', 'fanfare', ...GS.map(g => 'g-' + g[0]), ...TK],
   SBUF = {},
   lastSfx = {};
 let music = (() => {

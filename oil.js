@@ -153,6 +153,31 @@ void main(){
     addEventListener('pointermove', e => { mouseT = [e.clientX / innerWidth, e.clientY / innerHeight]; if (reduce.matches) frame(performance.now(), true); }, { passive: true });
   }
 
+  /* ---------- сказка: нефтепровод слева заполняется по мере чтения, узлы глав загораются ---------- */
+  const story = document.querySelector('.story'), pipe = story && story.querySelector('.pipe');
+  let P = null;
+  function layPipe() {
+    if (!pipe) return;
+    const chs = [...story.querySelectorAll('.ch')];
+    // offsetTop не учитывает сдвиг из анимации появления, поэтому узлы стоят на своих местах с самого начала
+    const nodes = chs.map(c => { const n = c.querySelector('.ch-n'); return n.offsetTop + n.offsetHeight / 2; });
+    const p0 = nodes[0], p1 = story.offsetHeight;
+    pipe.style.setProperty('--p0', p0 + 'px'); pipe.style.setProperty('--ph', Math.max(0, p1 - p0) + 'px');
+    P = { p0, len: p1 - p0, chs, nodes };
+  }
+  function fillPipe() {
+    if (!P) return;
+    const a = innerHeight * 0.55 - story.getBoundingClientRect().top, f = Math.max(0, Math.min(P.len, a - P.p0));
+    pipe.style.setProperty('--f', f.toFixed(1) + 'px');
+    pipe.style.setProperty('--po', f > 0 && f < P.len ? '1' : '0');
+    P.chs.forEach((c, i) => c.classList.toggle('on', a >= P.nodes[i] - 2));
+  }
+  if (pipe) {
+    layPipe();
+    new ResizeObserver(() => { layPipe(); fillPipe(); }).observe(story);
+    document.fonts && document.fonts.ready.then(() => { layPipe(); fillPipe(); });
+  }
+
   /* ---------- прокрутка: навигация компактнее, блики и переливы смещаются ---------- */
   const nav = $('nav');
   let ticking = false;
@@ -163,6 +188,7 @@ void main(){
       const y = scrollY;
       if (nav) nav.classList.toggle('compact', y > 40);
       root.style.setProperty('--sy', Math.min(3, y / innerHeight).toFixed(3));
+      fillPipe();
       if (reduce.matches && gl) frame(performance.now(), true);
     });
   }

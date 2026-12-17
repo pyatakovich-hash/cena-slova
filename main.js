@@ -14,7 +14,7 @@
   const hm = ms => { const d = mk(ms); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
   const dm = ms => { const d = mk(ms); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
   const tidy = s => (s || '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
-  const inQ = t => '«' + t.replace(/«/g, '“').replace(/»/g, '”') + '»';
+  const inQ = t => '“' + t.replace(/[«“]/g, '‘').replace(/[»”]/g, '’') + '”';   // только верхние кавычки, внутренние — одиночные
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
@@ -463,9 +463,25 @@
   }
   function leave() { hov = null; tip.hidden = true; const g = $('hov'); if (g) g.innerHTML = ''; }
 
+  // цитата живёт в блоке постоянной высоты (её задаёт рисунок Трампа), поэтому длинный пост не сдвигает график:
+  // кегль уменьшается по шагу в 0,5 px, пока текст не влезет; если не влез и на минимуме, блок прокручивается
+  const bin = $('bub').querySelector('.bin');
+  function fitQuote() {
+    const bq = $('bq');
+    bq.style.fontSize = '';
+    bin.scrollTop = 0;
+    if (!bin.clientHeight) return;
+    let fs = parseFloat(getComputedStyle(bq).fontSize);
+    const min = innerWidth <= 700 ? 12 : 14;
+    while (bin.scrollHeight > bin.clientHeight + 1 && fs > min) { fs = Math.max(min, fs - 0.5); bq.style.fontSize = fs + 'px'; }
+  }
+  let fitW = 0;
+  new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== fitW) { fitW = w; fitQuote(); } }).observe(bin);
+  if (document.fonts) document.fonts.ready.then(fitQuote);
+
   function say(p, voice = true) {
     hot = p;
-    $('bq').textContent = inQ(p.ru);
+    $('bq').textContent = p.ru.replace(/«/g, '“').replace(/»/g, '”');   // кавычку-украшение рисует CSS
     const meta = $('bmeta');
     meta.replaceChildren();
     meta.append(dm(p.ms) + ', ' + hm(p.ms) + (p.type === 'speech' ? ' · выступление' : ' · Truth Social') + ' · ');
@@ -481,7 +497,7 @@
       o.href = p.url; o.target = '_blank'; o.rel = 'noopener'; o.textContent = 'оригинал';
       meta.append(' · ', o);
     }
-    $('bub').querySelector('.bin').scrollTop = 0;
+    fitQuote();
     if (!RP.on) Trump.mood(p.r == null ? 'calm' : p.r <= -0.3 ? 'joy' : p.r < -0.08 ? 'pleased' : p.r >= 0.3 ? 'shock' : p.r > 0.08 ? 'nervous' : 'calm');
     if (voice) Trump.speak(p.ru);
   }
@@ -564,10 +580,10 @@
   document.addEventListener('click', e => { const m = $('more'); if (m.open && !m.contains(e.target)) m.open = false; });
 
   /* ---------- реплей ---------- */
-  // длительность: неделя 40 с … весь период 90 с, между ними по логарифму длины
+  // длительность: неделя 55 с … весь период 120 с, между ними по логарифму длины
   function dur() {
     const span = OV.t1 - OV.t0, a = Math.log(7 * D), b = Math.log(300 * D);
-    return (40 + clamp((Math.log(span) - a) / (b - a), 0, 1) * 50) * 1000;
+    return (55 + clamp((Math.log(span) - a) / (b - a), 0, 1) * 65) * 1000;
   }
   function speakable() {
     const P = POSTS.filter(p => p.ms >= OV.t0 && p.ms <= OV.t1);
@@ -613,7 +629,7 @@
       const prev = RP.t;
       RP.t = Math.min(OV.t1, RP.t + (span / dur()) * 1000 * dt);
       const p = POSTS.find(q => RP.say.has(q) && !RP.done.has(q) && q.ms > prev - 1 && q.ms <= RP.t);
-      if (p) { RP.t = p.ms; RP.done.add(p); say(p); RP.wait = ts + 700; }
+      if (p) { RP.t = p.ms; RP.done.add(p); say(p); RP.wait = ts + 1000; }
       const e = NEWS.find(q => !RP.news.has(q) && q.ms > prev - 1 && q.ms <= RP.t);
       if (e) { RP.news.add(e); chyron(e); }
     }

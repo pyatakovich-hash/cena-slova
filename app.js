@@ -25,7 +25,7 @@ const tidy = s => {
   return t || (m ? m[1] : '');
 };
 // цитата в «ёлочках»; кавычки внутри становятся “верхними лапками”, чтобы не было «««
-const inQ = t => '«' + t.replace(/«/g, '“').replace(/»/g, '”') + '»';
+const inQ = t => '“' + t.replace(/[«“]/g, '‘').replace(/[»”]/g, '’') + '”';   // только верхние кавычки, внутренние — одиночные
 const SRC = {
   histdata: 'HistData, CFD на Brent (BCO/USD)',
   dukascopy: 'Dukascopy, CFD на Brent',
@@ -506,30 +506,6 @@ function scene(frac, v, a) {
     } else $('fuelD').textContent = '1 $ за баррель ≈ 2,4 ¢ за галлон';
   }
 }
-let scareT = -1e9;
-function scare() {
-  const t = performance.now(),
-    el = document.getElementById('scare'),
-    tv = document.getElementById('tv');
-  if (!el || t - scareT < 12000) return false;
-  scareT = t;
-  el.classList.remove('on');
-  tv.classList.remove('shook');
-  void el.offsetWidth;
-  el.classList.add('on');
-  tv.classList.add('shook');
-  sfx('scare', 1);
-  setTimeout(() => {
-    el.classList.remove('on');
-    tv.classList.remove('shook');
-  }, 1150);
-  setTimeout(() => {
-    setMood('shock');
-    doAct('jump', true);
-    sfx('gasp', 0.8);
-  }, 280);
-  return true;
-}
 function flash() {
   pres.classList.remove('flash');
   void pres.getBoundingClientRect();
@@ -636,7 +612,6 @@ function react(k) {
     return;
   }
   if ((s.up && !low) || (s.dn && low)) stressAt = k;
-  if (s.strong && (s.up || s.dn) && scare()) return;
   if (s.up && s.strong && !low) {
     if (!shockSeen) {
       shockSeen = true;
@@ -1040,7 +1015,6 @@ const CS = (window.CS = {
   },
   // управление президентом из других вкладок (обзорный реплей)
   puppet: {
-    scare: () => scare(),
     on() {
       EXT = true;
     },

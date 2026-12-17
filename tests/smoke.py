@@ -57,7 +57,6 @@ async def check(URL, snapshot=None, shots=None):
         await pg.click('#mus'); await pg.wait_for_timeout(300)
         assert (await pg.evaluate('CS.sound.state'))['style'] == 'guitar'
         await pg.click('#mus'); await pg.click('#pl')
-        assert await pg.evaluate('CS.puppet.scare()'), 'скример не сработал'
         await pg.click('[data-tab="game"]'); await pg.wait_for_timeout(300); await pg.click('.gu'); await pg.wait_for_timeout(2000)
 
         if shots:

@@ -719,7 +719,6 @@
       else md = up ? (strong ? 'shock' : 'nervous') : dn ? (strong ? 'joy' : 'pleased') : lr > 0.35 ? 'uneasy' : lr < -0.35 ? 'smug' : 'calm';
       pz().ease(md);
       if (sgn && sgn !== RP.was) pz().jolt(up ? 'up' : 'dn');
-      if (strong && sgn && sgn !== RP.was && !pz().speaking && pz().scare && pz().scare()) RP.actT = now;   // чёрный лебедь врывается в телевизор
       if (sgn && now - RP.actT > 2600 && !pz().speaking) {
         const bad = (up && !low) || (dn && low);
         const n = bad ? pick(strong ? ['wind', 'facepalm', 'phone', 'jump'] : ['wind', 'headshake', 'wipe', 'tie', 'pound'])
