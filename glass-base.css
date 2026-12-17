@@ -1,0 +1,127 @@
+/* «Цена слова» — Liquid Glass × Oil. Общая часть дизайн-системы для главной и разделов: токены трёх состояний,
+   рецепт стекла, фон с переливами, плавающая навигация, кнопки-чипы и переключатель тем. */
+
+@property --rim-a{syntax:'<angle>';inherits:false;initial-value:210deg}
+
+html:root,html[data-theme=obsidian]{color-scheme:dark;
+  --bg:#08090b;--s1:#111419;--s2:#252a32;--ink:#f5f5f7;--mut:#969da8;--cool:#8caeff;--oil:#ffb45e;
+  --line:#f5f5f7;--post:#ffb45e;--event:#8caeff;--up:#ff8a7a;--dn:#8caeff;
+  --gl1:rgba(255,255,255,.075);--gl2:rgba(255,255,255,.025);--glsolid:rgba(17,20,25,.86);
+  --rim1:rgba(255,255,255,.55);--rim2:rgba(255,255,255,.05);--rim3:rgba(140,174,255,.38);
+  --hi1:rgba(255,255,255,.12);--hi2:rgba(140,174,255,.10);--glare:rgba(255,255,255,.07);
+  --sh:rgba(0,0,0,.55);--grid:rgba(245,245,247,.07);--axis:rgba(245,245,247,.28);
+  --area0:rgba(140,174,255,.22);--area1:rgba(140,174,255,0);--glowc:rgba(140,174,255,.55);
+  --lens0:rgba(255,255,255,.16);--lens1:rgba(255,255,255,.14);--lensbg:rgba(8,9,11,.84);
+  --blob1:rgba(140,174,255,.16);--blob2:rgba(255,180,94,.10);--blob3:rgba(170,120,255,.09);
+  --btn:#f5f5f7;--btnink:#08090b;--panelbg:radial-gradient(120% 90% at 50% 30%,#1a1e26 0%,#0c0e12 70%)}
+html[data-theme=ice]{color-scheme:light;
+  --bg:#f4f5f7;--s1:#ffffff;--s2:#dce2ea;--ink:#101216;--mut:#68717d;--cool:#007aff;--oil:#101216;
+  --line:#101216;--post:#101216;--event:#007aff;--up:#d93a3f;--dn:#007aff;
+  --gl1:rgba(255,255,255,.72);--gl2:rgba(255,255,255,.42);--glsolid:rgba(255,255,255,.94);
+  --rim1:rgba(255,255,255,1);--rim2:rgba(16,18,22,.06);--rim3:rgba(0,122,255,.22);
+  --hi1:rgba(255,255,255,.9);--hi2:rgba(0,122,255,.06);--glare:rgba(255,255,255,.65);
+  --sh:rgba(40,55,80,.16);--grid:rgba(16,18,22,.07);--axis:rgba(16,18,22,.3);
+  --area0:rgba(16,18,22,.12);--area1:rgba(16,18,22,0);--glowc:rgba(0,122,255,.22);
+  --lens0:rgba(255,255,255,.7);--lens1:rgba(16,18,22,.10);--lensbg:rgba(250,251,253,.92);
+  --blob1:rgba(0,122,255,.10);--blob2:rgba(16,18,22,.05);--blob3:rgba(140,174,255,.14);
+  --btn:#101216;--btnink:#ffffff;--panelbg:radial-gradient(120% 90% at 50% 30%,#ffffff 0%,#e7ecf3 75%)}
+html[data-theme=amber]{color-scheme:dark;
+  --bg:#110d09;--s1:#21170f;--s2:#50351f;--ink:#fff3e1;--mut:#c2a98a;--cool:#ffc477;--oil:#d99a4e;
+  --line:#fff3e1;--post:#ffc477;--event:#d99a4e;--up:#ff8f6b;--dn:#9cc3ff;
+  --gl1:rgba(255,220,170,.08);--gl2:rgba(255,200,140,.025);--glsolid:rgba(33,23,15,.88);
+  --rim1:rgba(255,226,180,.6);--rim2:rgba(255,226,180,.05);--rim3:rgba(217,154,78,.5);
+  --hi1:rgba(255,230,190,.14);--hi2:rgba(217,154,78,.14);--glare:rgba(255,214,160,.08);
+  --sh:rgba(0,0,0,.6);--grid:rgba(255,243,225,.07);--axis:rgba(255,243,225,.28);
+  --area0:rgba(255,196,119,.26);--area1:rgba(255,196,119,0);--glowc:rgba(255,196,119,.55);
+  --lens0:rgba(255,230,190,.18);--lens1:rgba(255,230,190,.16);--lensbg:rgba(17,13,9,.86);
+  --blob1:rgba(217,154,78,.16);--blob2:rgba(255,196,119,.08);--blob3:rgba(120,60,20,.25);
+  --btn:#ffc477;--btnink:#110d09;--panelbg:radial-gradient(120% 90% at 50% 30%,#2b1d12 0%,#140f0a 72%)}
+
+:root{--sans:-apple-system,'SF Pro Display','SF Pro Text',Inter,'Manrope',system-ui,sans-serif;--mono:'JetBrains Mono','SF Mono',ui-monospace,monospace;
+  --r:28px;--r2:20px;--fast:.2s;--dur:.4s;--ease:cubic-bezier(.2,.8,.2,1);--sy:0}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);font-feature-settings:'cv11','ss01';overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background var(--dur),color var(--dur)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left),4.5vw);max-width:1760px}
+.num{font-variant-numeric:tabular-nums lining-nums;font-feature-settings:'tnum','lnum','ss01'}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* фон страницы: нефтяные переливы, медленно плывут и сдвигаются при прокрутке */
+.backdrop{position:fixed;inset:-10vh -10vw;z-index:-1;pointer-events:none;overflow:hidden}
+.backdrop i{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(60px);opacity:.9;will-change:transform}
+.backdrop i:nth-child(1){left:-12vmax;top:18vh;background:radial-gradient(closest-side,var(--blob1),transparent);transform:translate3d(0,calc(var(--sy)*-14vh),0);animation:drift1 34s ease-in-out infinite alternate}
+.backdrop i:nth-child(2){right:-18vmax;top:60vh;background:radial-gradient(closest-side,var(--blob2),transparent);transform:translate3d(0,calc(var(--sy)*-24vh),0);animation:drift2 27s ease-in-out infinite alternate}
+.backdrop i:nth-child(3){left:30vw;top:120vh;background:radial-gradient(closest-side,var(--blob3),transparent);transform:translate3d(0,calc(var(--sy)*-30vh),0);animation:drift3 40s ease-in-out infinite alternate}
+@keyframes drift1{to{translate:8vw 6vh}}@keyframes drift2{to{translate:-10vw -4vh}}@keyframes drift3{to{translate:-6vw -10vh}}
+
+/* стекло */
+.glass{position:relative;isolation:isolate;border-radius:var(--r);
+  background:radial-gradient(90% 70% at var(--mx,30%) var(--my,-10%),var(--glare),transparent 60%),linear-gradient(180deg,var(--gl1),var(--gl2));
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  box-shadow:inset 0 1px 0 var(--hi1),inset 0 -1px 0 rgba(255,255,255,.03),0 1px 2px rgba(0,0,0,.12),0 18px 40px -18px var(--sh),0 50px 110px -50px var(--sh)}
+.glass::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1px;pointer-events:none;
+  background:conic-gradient(from var(--rim-a) at 50% 50%,var(--rim1),var(--rim2) 22%,var(--rim3) 48%,var(--rim2) 74%,var(--rim1));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;transition:--rim-a .6s var(--ease)}
+.glass::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(55% 38% at calc(0% + var(--sy)*20%) 0%,var(--hi1),transparent 70%),radial-gradient(45% 32% at calc(100% - var(--sy)*20%) 100%,var(--hi2),transparent 70%);opacity:.75}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--glsolid)}}
+
+/* плавающая навигация */
+.nav{position:fixed;top:max(14px,env(safe-area-inset-top));left:0;right:0;z-index:50;padding-inline:max(12px,4.5vw);pointer-events:none;transition:top var(--dur) var(--ease)}
+.nav-in{pointer-events:auto;margin:0 auto;max-width:1760px;display:flex;align-items:center;gap:16px;padding:10px 10px 10px 20px;border-radius:999px;transition:padding var(--dur) var(--ease),max-width var(--dur) var(--ease)}
+.nav-in.glass{background-color:color-mix(in srgb,var(--bg) 52%,transparent)}
+.nav.compact{top:max(8px,env(safe-area-inset-top))}
+.nav.compact .nav-in{padding:6px 6px 6px 16px;max-width:1080px}
+.brand{display:inline-flex;align-items:center;gap:10px;font:800 19px/1 var(--sans);letter-spacing:-.035em;text-decoration:none;white-space:nowrap}
+.drop{width:15px;height:20px;fill:var(--ink);transition:fill var(--dur)}
+.links{display:flex;gap:2px;margin-left:auto}
+.links a{font:500 14.5px var(--sans);text-decoration:none;padding:9px 14px;border-radius:999px;color:var(--mut);transition:color var(--fast),background var(--fast)}
+.links a:hover{color:var(--ink);background:var(--gl1)}
+.tools{display:flex;align-items:center;gap:8px}
+.themes{display:flex;gap:6px;padding:5px;border-radius:999px;background:var(--gl2);box-shadow:inset 0 0 0 1px var(--rim2)}
+.themes button{width:22px;height:22px;border-radius:50%;border:0;padding:0;cursor:pointer;transition:transform var(--fast) var(--ease),box-shadow var(--fast)}
+.themes [data-th=obsidian]{background:radial-gradient(circle at 35% 30%,#4a5160,#08090b 70%)}
+.themes [data-th=ice]{background:radial-gradient(circle at 35% 30%,#fff,#cfd8e4 75%)}
+.themes [data-th=amber]{background:radial-gradient(circle at 35% 30%,#ffc477,#50351f 75%)}
+.themes button:hover{transform:scale(1.12)}
+.themes button[aria-checked=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;min-width:40px;padding:0 16px;border:0;border-radius:999px;background:var(--gl1);box-shadow:inset 0 0 0 1px var(--rim2),inset 0 1px 0 var(--hi1);font:600 14px var(--sans);cursor:pointer;list-style:none;white-space:nowrap;transition:background var(--fast),transform var(--fast) var(--ease)}
+.chip.icon{padding:0}
+.chip:hover{background:var(--gl1);box-shadow:inset 0 0 0 1px var(--rim3),inset 0 1px 0 var(--hi1)}
+.chip:active,.cta:active,.ghost:active,.seg button:active,.play:active,.tile:active{transform:scale(.96)}
+.chip::-webkit-details-marker{display:none}
+#snd[aria-pressed=false] .w1,#snd[aria-pressed=false] .w2{opacity:0}
+#snd[aria-pressed=false]{color:var(--mut)}
+.more{position:relative}
+.more[open] summary{background:var(--btn);color:var(--btnink)}
+.menu{position:absolute;right:0;top:calc(100% + 10px);display:flex;flex-direction:column;min-width:270px;padding:8px;border-radius:22px;animation:pop var(--fast) var(--ease)}
+.menu a{position:relative;font:500 15px var(--sans);text-decoration:none;padding:11px 14px;border-radius:14px}
+.menu a:hover,.menu a:focus-visible{background:var(--gl1);outline:none}
+.menu a:last-child{margin-top:4px;color:var(--mut)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+
+/* сегменты как в iOS: стеклянная подложка переезжает под выбранную кнопку (периоды графика, вкладки разделов) */
+.seg{position:relative;display:flex;padding:4px;border-radius:999px;background:var(--gl2);box-shadow:inset 0 0 0 1px var(--rim2),inset 0 1px 3px rgba(0,0,0,.18)}
+.seg button{position:relative;z-index:1;min-height:36px;padding:0 15px;background:none;border:0;border-radius:999px;font:550 14px var(--sans);color:var(--mut);cursor:pointer;transition:color var(--fast)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{color:var(--ink)}
+.thumb{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:linear-gradient(180deg,var(--gl1),var(--gl2)),var(--s2);box-shadow:inset 0 1px 0 var(--hi1),inset 0 0 0 1px var(--rim2),0 4px 14px -4px var(--sh);transition:left .35s var(--ease),width .35s var(--ease),opacity var(--fast);opacity:0}
+[data-theme=ice] .thumb{background:#fff}
+.seg button[aria-selected=true]{color:var(--ink)}
+
+/* навигация на планшете и телефоне */
+@media (max-width:1180px){.links{display:none}.tools{margin-left:auto}}
+@media (max-width:700px){
+  .nav{padding-inline:10px}
+  .nav-in{padding:6px 6px 6px 14px;gap:8px}
+  .brand span{font-size:17px}
+  .themes{padding:4px;gap:4px}
+  .themes button{width:20px;height:20px}
+  .chip{min-height:38px;min-width:38px;padding:0 13px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}

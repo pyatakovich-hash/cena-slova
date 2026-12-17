@@ -96,6 +96,11 @@
       nf(avg) + '%, ' + (k < 0.85 ? 'даже меньше, чем в соседние 15 минут без постов' : k <= 1.2 ? 'почти как в соседние 15 минут без постов' : 'немногим больше, чем в соседние 15 минут без постов') +
       '. А когда приходили настоящие волки — удары по нефтяным объектам Ирана, закрытый Ормуз, — баррель за три дня прыгал на ', B(Math.round(rise) + ' $'), '.');
     G0.base = base;
+    const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+    set('kN', String(n));
+    set('kR', nf(avg) + '%');
+    set('kRb', 'в соседние 15 минут без поста — ' + nf(base) + '%');
+    set('kW', '+' + Math.round(rise) + ' $');
     const L = S[S.length - 1], P = priceAt(L[0] - D), ch = P ? (L[1] / P - 1) * 100 : null;
     $('nowP').textContent = nf(L[1]) + ' $';
     const c = $('nowC');
@@ -174,7 +179,10 @@
     const x = t => m.l + ((t - t0) / span) * iw, y = v => m.t + (1 - (v - lo) / (hi - lo)) * ih;
     const xT = x, yT = y, upto = RP.t != null ? RP.t : t1, xp = x(clamp(upto, t0, t1));
     G = { x, y, m, iw, ih, lo, hi, narrow, lane };
-    let s = '<defs><clipPath id="cp"><rect x="' + m.l + '" y="0" width="' + Math.max(0, xp - m.l) + '" height="' + Hh + '"/></clipPath>' +
+    let s = '<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ga0"/><stop offset="1" class="ga1"/></linearGradient>' +
+      '<filter id="glow" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>' +
+      '<radialGradient id="lensG" cx=".32" cy=".26" r=".85"><stop offset="0" class="lg0"/><stop offset=".42" class="lgm"/><stop offset=".86" class="lgm"/><stop offset="1" class="lg1"/></radialGradient>' +
+      '<clipPath id="cp"><rect x="' + m.l + '" y="0" width="' + Math.max(0, xp - m.l) + '" height="' + Hh + '"/></clipPath>' +
       '<clipPath id="cpa"><rect x="' + m.l + '" y="0" width="' + iw + '" height="' + Hh + '"/></clipPath></defs>';
     // сетка и шкала цены справа
     for (const v of yt) s += '<line class="gl" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + yT(v).toFixed(1) + '" y2="' + yT(v).toFixed(1) + '"/>' +
@@ -191,13 +199,14 @@
     for (const e of NEWS.slice().sort((a, b) => b.top - a.top)) {
       if (e.ms < t0 || e.ms > t1) continue;
       const X = xT(e.ms), shown = e.ms <= upto;
-      s += '<line class="evl" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + (m.t - 30) + '" y2="' + (m.t + ih) + '" opacity="' + (shown ? 0.7 : 0.15) + '"/>';
+      s += '<line class="evl" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + (m.t - 30) + '" y2="' + (m.t + ih) + '" opacity="' + (shown ? 0.8 : 0.15) + '"/>' +
+        (shown ? '<path class="evm" d="M' + X.toFixed(1) + ',' + (m.t - 7) + 'l4.5,4.5l-4.5,4.5l-4.5,-4.5z"/>' : '');
       const w = e.short.length * 6.9 + 14;
       const fit = r => rows[r].every(([a, b]) => X + w < a || X > b) && X + w < m.l + iw + m.r;
       const r = fit(0) ? 0 : fit(1) ? 1 : -1;
       if (r < 0) continue;
       rows[r].push([X - 2, X + w]);
-      if (shown) s += '<text class="evt" x="' + (X + 4).toFixed(1) + '" y="' + (m.t - 30 + 10 + r * 14) + '">' + esc(e.short) + '</text>';
+      if (shown) s += '<text class="evt" x="' + (X + 4).toFixed(1) + '" y="' + (m.t - 30 + 6 + r * 14) + '">' + esc(e.short) + '</text>';
     }
     // линия цены: разрывы на выходных пунктиром
     const gapLim = span > 45 * D ? Infinity : Math.max(8 * H, bucket * 5);
@@ -211,7 +220,8 @@
       area += (i ? 'L' : 'M') + X + ',' + Y;
     }
     if (pts.length) area += 'L' + xT(pts[pts.length - 1][0]).toFixed(1) + ',' + (m.t + ih) + 'L' + xT(pts[0][0]).toFixed(1) + ',' + (m.t + ih) + 'Z';
-    s += '<g clip-path="url(#cpa)"><g clip-path="url(#cp)"><path class="ar" d="' + area + '"/><path class="gap" d="' + gd + '"/><path class="ln" d="' + d + '"/></g></g>';
+    s += '<g clip-path="url(#cpa)"><g clip-path="url(#cp)"><path class="ar" d="' + area + '" fill="url(#ga)"/><path class="gap" d="' + gd + '"/><path class="lnglow" d="' + d + '" filter="url(#glow)"/><path class="ln" d="' + d + '"/></g></g>';
+    G.linePath = d;
     // посты: «гребёнка» внизу + точки на линии (все, если их немного, иначе самые громкие)
     const P = POSTS.filter(p => p.ms >= t0 && p.ms <= t1), many = P.length > 40;
     const top = P.filter(p => p.r != null).sort((a, b) => Math.abs(b.r) - Math.abs(a.r));
@@ -309,7 +319,7 @@
     const p = near(px, py), t = p ? p.ms : OV.t0 + ((px - m.l) / iw) * (OV.t1 - OV.t0), v = priceAt(t);
     if (v == null) return;
     const X = x(t), Y = y(v);
-    g.innerHTML = '<line class="xh" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/><circle class="hd" cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="4.5"/>';
+    g.innerHTML = '<line class="xh" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/>' + lens(X, Y, t) + '<circle class="hd" cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="4.5"/>';
     tip.replaceChildren();
     const add = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; tip.append(e); return e; };
     if (p) {
@@ -324,10 +334,31 @@
     }
     tip.hidden = false;
     const W = plot.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
-    tip.style.left = clamp(X + 14 + tw > W ? X - tw - 14 : X + 14, 0, W - tw) + 'px';
+    const off = 14 + (matchMedia('(pointer: coarse)').matches ? 0 : (G.narrow ? 44 : 62));
+    tip.style.left = clamp(X + off + tw > W ? X - tw - off : X + off, 0, W - tw) + 'px';
     tip.style.top = clamp(Y - th - 12, 0, plot.clientHeight - th) + 'px';
     plot.style.cursor = p ? 'pointer' : '';
     if (!RP.on) Trump.look((Y - m.t) / ih, -2 + ((X - m.l) / iw - 0.5) * 6);
+  }
+  // стеклянная линза: в круге — тот же участок ряда, увеличенный в K раз по обеим осям вокруг точки.
+  // Цены берутся без прореживания, поэтому видно больше деталей; шкала основного графика не искажается.
+  function lens(X, Y, t) {
+    if (!G || drag || matchMedia('(pointer: coarse)').matches) return '';
+    const R = G.narrow ? 44 : 62, K = 2.6, span = OV.t1 - OV.t0, half = (R / K) / G.iw * span * 1.15;
+    const i0 = Math.max(0, lb(S, t - half) - 1), i1 = Math.min(S.length, lb(S, t + half) + 1);
+    let d = '';
+    for (let i = i0; i < i1; i++) {
+      if (RP.t != null && S[i][0] > RP.t) break;
+      const px = X + (G.x(S[i][0]) - X) * K, py = Y + (G.y(S[i][1]) - Y) * K;
+      d += (d ? 'L' : 'M') + px.toFixed(1) + ',' + py.toFixed(1);
+    }
+    const c = 'cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '"';
+    return '<clipPath id="lc"><circle ' + c + ' r="' + R + '"/></clipPath>' +
+      '<g class="lens"><circle class="lbg" ' + c + ' r="' + R + '"/>' +
+      '<g clip-path="url(#lc)"><path class="lln" d="' + d + '"/></g>' +
+      '<circle class="lrim" ' + c + ' r="' + R + '" fill="url(#lensG)"/>' +
+      '<path class="lhi" d="M' + (X - R * 0.72).toFixed(1) + ',' + (Y - R * 0.32).toFixed(1) + 'A' + R + ',' + R + ' 0 0 1 ' + (X - R * 0.18).toFixed(1) + ',' + (Y - R * 0.93).toFixed(1) + '"/>' +
+      '<text class="lk" x="' + X.toFixed(1) + '" y="' + (Y + R - 9).toFixed(1) + '" text-anchor="middle">×' + nf(K, 1) + '</text></g>';
   }
   function leave() { hov = null; tip.hidden = true; const g = $('hov'); if (g) g.innerHTML = ''; }
 
