@@ -129,6 +129,7 @@
 .lk{fill:var(--mut);font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums}
 /* подсказка */
 .tip{position:absolute;top:0;left:0;z-index:5;pointer-events:none;padding:11px 14px;border-radius:16px;font:400 13px/1.42 var(--sans);width:max-content;max-width:300px;animation:pop var(--fast) var(--ease)}
+.tip.glass{background-color:var(--glsolid)}
 .tip>*{display:block}
 .tip b{font:750 18px var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tip i{font-style:italic;font-size:14.5px;margin:5px 0;color:var(--ink)}
