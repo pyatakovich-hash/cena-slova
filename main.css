@@ -97,7 +97,8 @@ h1{margin:0;font:800 clamp(38px,4.2vw,76px)/1.02 var(--disp);letter-spacing:-.01
 
 /* Трамп */
 .side{display:flex;flex-direction:column;justify-content:flex-end;gap:16px;margin-bottom:30px}
-.bubble{position:relative;background:var(--card);border:1.5px solid var(--ink);min-height:110px;max-height:clamp(170px,26vh,300px);display:flex;padding:14px 16px}
+/* у облака постоянная высота: длинный пост прокручивается внутри, и ни облако, ни график не прыгают */
+.bubble{position:relative;flex:none;background:var(--card);border:1.5px solid var(--ink);height:clamp(150px,21vh,230px);display:flex;padding:14px 16px}
 .bubble::after,.bubble::before{content:'';position:absolute;left:50%;border:14px solid transparent;border-bottom:0;margin-left:-14px}
 .bubble::before{bottom:-15px;border-top-color:var(--ink)}
 .bubble::after{bottom:-12.5px;border-top-color:var(--card)}
@@ -135,9 +136,10 @@ h1{margin:0;font:800 clamp(38px,4.2vw,76px)/1.02 var(--disp);letter-spacing:-.01
 @media (max-width:700px){
   .issue{display:none}
   .page{grid-template-columns:minmax(0,1fr)}
-  .side{flex-direction:row-reverse;align-items:flex-end;gap:12px;margin:0}
+  .side{flex-direction:row-reverse;align-items:stretch;gap:12px;margin:0}
   .panel{flex:0 0 44%}
-  .bubble{flex:1;height:auto;max-height:none;aspect-ratio:auto;align-self:stretch;margin-bottom:0}
+  .bubble{flex:1;height:auto;margin-bottom:0}
+  .bin{position:absolute;inset:12px 14px}
   .bubble::before,.bubble::after{left:auto;top:auto;bottom:36px;border:12px solid transparent;border-left:0;margin:0}
   .bubble::before{left:-13px;border-right-color:var(--ink)}
   .bubble::after{left:-10.5px;border-right-color:var(--card)}
