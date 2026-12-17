@@ -1,6 +1,6 @@
 {
- "run": "2026-12-17T22:32:07Z",
- "seconds": 130,
+ "run": "2026-12-17T22:35:24Z",
+ "seconds": 68,
  "events": 401,
  "states": {
   "done": 269,
@@ -22,8 +22,7 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 1117,
- "dukascopy_days": 3,
+ "idle": 1118,
  "cfd": {
   "months": 10,
   "days": 22
@@ -36,6 +35,8 @@
  "words": 160,
  "errors": [
   "cfd dukascopy 2026-11-30: TimeoutError: The read operation timed out",
-  "cfd dukascopy 2026-12-06: URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>"
+  "cfd dukascopy 2026-12-06: HTTPError: HTTP Error 503: Service Unavailable",
+  "cfd dukascopy 2026-12-08: HTTPError: HTTP Error 503: Service Unavailable",
+  "cfd dukascopy 2026-12-09: HTTPError: HTTP Error 503: Service Unavailable"
  ]
 }
