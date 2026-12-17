@@ -47,7 +47,9 @@
       if (on) ac();
     });
   }
-  fetch('audio/voice.json').then(r => (r.ok ? r.json() : null)).then(j => { if (j && Array.isArray(j.clips)) VOICE = j; }).catch(() => {});
+  const vEl = document.querySelector('script[data-src="audio/voice.json"]');
+  (vEl ? Promise.resolve(JSON.parse(vEl.textContent)) : fetch('audio/voice.json').then(r => (r.ok ? r.json() : null)))
+    .then(j => { if (j && Array.isArray(j.clips)) VOICE = j; }).catch(() => {});
 
   function ac() {
     try {

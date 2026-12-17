@@ -23,7 +23,12 @@
   const RP = { on: false, t: null, last: 0, wait: 0, done: new Set(), news: new Set(), say: null, mood: 'calm' };
 
   /* ---------- данные ---------- */
-  const get = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  // данные берутся из встроенного <script data-src> (локальная сборка tools/build_local.py) или с сервера
+  const get = u => {
+    const el = document.querySelector('script[data-src="' + u + '"]');
+    if (el) try { return Promise.resolve(JSON.parse(el.textContent)); } catch (e) {}
+    return fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  };
   Promise.all([get('data/brent.json'), get('data/events.json'), get('data/context.json')]).then(([b, e, c]) => {
     if (!b || !b.h1) { $('dek').textContent = 'Не удалось загрузить котировки. Обновите страницу.'; return; }
     const h1 = b.h1.map(p => [p[0] * 60e3, p[1]]), m5 = (b.m5 || []).map(p => [p[0] * 60e3, p[1]]);
@@ -180,7 +185,7 @@
       if (shown) s += '<text class="evt" x="' + (X + 4).toFixed(1) + '" y="' + (m.t - 30 + 10 + r * 14) + '">' + esc(e.short) + '</text>';
     }
     // линия цены: разрывы на выходных пунктиром
-    const gapLim = Math.max(8 * H, bucket * 5);
+    const gapLim = span > 45 * D ? Infinity : Math.max(8 * H, bucket * 5);
     let d = '', gd = '', area = '';
     for (let i = 0; i < pts.length; i++) {
       const X = xT(pts[i][0]).toFixed(1), Y = yT(pts[i][1]).toFixed(1);
@@ -326,7 +331,7 @@
   /* ---------- период, перетаскивание, масштаб ---------- */
   function setRange(name) {
     rng = name;
-    const span = { week: 7 * D, month: 30 * D, q: 91 * D }[name] || EXT[1] - EXT[0], end = EXT[1] + span * 0.012;
+    const span = { week: 7 * D, month: 30 * D, q: 91 * D }[name] || (EXT[1] - EXT[0]) * 1.012, end = EXT[1] + span * 0.012;
     OV = { t0: Math.max(EXT[0], end - span), t1: end };
     for (const b of seg.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.r === name));
     stopRp(true);

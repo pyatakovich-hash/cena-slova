@@ -3,3 +3,4 @@ tests/*.png
 tests/preview.html
 tests/site/
 _preview.html
+_local/
