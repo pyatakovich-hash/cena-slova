@@ -19,7 +19,7 @@
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
   const plot = $('plot'), svg = $('svg'), tip = $('tip'), playB = $('play'), seg = $('seg');
-  let S = [], POSTS = [], NPOST = 0, NEWS = [], OV = { t0: 0, t1: 1 }, EXT = [0, 1], G = null, hot = null, rng = 'all';
+  let S = [], POSTS = [], NPOST = 0, NEWS = [], G0 = { base: 0.25 }, OV = { t0: 0, t1: 1 }, EXT = [0, 1], G = null, hot = null, rng = 'all';
   const RP = { on: false, t: null, last: 0, wait: 0, done: new Set(), news: new Set(), say: null, mood: 'calm' };
 
   /* ---------- данные ---------- */
@@ -36,7 +36,7 @@
     S = h1.filter(p => p[0] < cutT).concat(m5);
     POSTS = posts((e && e.events) || []);
     NPOST = ((e && e.events) || []).filter(v => v.type === 'post').length;
-    NEWS = ((c && c.events) || []).filter(v => v.loud).map(v => ({ ms: Date.parse(v.date + 'T12:00:00Z'), short: v.short || v.title, title: v.title, text: v.text, url: v.url }));
+    NEWS = ((c && c.events) || []).filter(v => v.loud).map(v => ({ ms: Date.parse(v.date + 'T12:00:00Z'), short: v.short || v.title, title: v.title, text: v.text, url: v.url, top: v.loud === 2 }));
     EXT = [S[0][0], S[S.length - 1][0]];
     if (b.updated) $('issue').textContent = 'Обновлено ' + mk(Date.parse(b.updated)).getUTCDate() + ' ' + MONG[mk(Date.parse(b.updated)).getUTCMonth()] + ', ' + hm(Date.parse(b.updated));
     lede();
@@ -46,11 +46,22 @@
   });
 
   // реакция: где была цена через 15 минут после фразы (минутки вокруг каждого события)
+  // BASE — «обычные 15 минут»: сдвиги цены в тех же окнах, но без поста (за полчаса до него и через 45–75 минут после)
+  const BASE = [];
   function posts(evs) {
     const out = [];
     for (const e of evs) {
       if (!e.prices || !e.phrases || !e.phrases.length) continue;
-      const v = e.prices.values || [], st = e.prices.step || 60, t0 = Date.parse(e.prices.start);
+      const v = e.prices.values || [], st = e.prices.step || 60, t0 = Date.parse(e.prices.start), q = Math.round(900 / st);
+      const at = i => { for (let k = i; k >= Math.max(0, i - 2); k--) if (k < v.length && v[k] != null) return v[k]; return null; };
+      if (!e.closed) {
+        const i0 = Math.round((Date.parse(e.phrases[0].time) - t0) / (st * 1000));
+        for (const s0 of [i0 - 2 * q, i0 - q, i0 + 3 * q, i0 + 4 * q]) {
+          if (s0 < 0 || s0 + q >= v.length) continue;
+          const a = at(s0), b = at(s0 + q);
+          if (a != null && b != null) BASE.push(Math.abs(b / a - 1) * 100);
+        }
+      }
       for (const ph of e.phrases) {
         const ms = Date.parse(ph.time), i0 = Math.round((ms - t0) / (st * 1000));
         let r = null, d = null;
@@ -68,22 +79,23 @@
     return out.sort((a, b) => a.ms - b.ms);
   }
 
-  // заголовок: трейдер, который верил Трампу. После каждого поста ставит на падение Brent (этого хочет Трамп)
-  // и выходит через 15 минут; комиссия брокера — около 3 центов с барреля за сделку
-  const FEE = 0.03;
+  // заголовок — басня про мальчика, который кричал «волки»: после постов нефть двигается как в любые другие 15 минут,
+  // а настоящие «волки» (удары, закрытый Ормуз) двигают её на десятки долларов
   function lede() {
     const R = POSTS.filter(p => p.r != null), n = NPOST;
-    let gross = 1000, net = 1000;
-    for (const p of R) { const a = p.d / (p.r / 100) || 90; gross *= 1 - p.r / 100; net *= (1 - p.r / 100) * (1 - FEE / a); }
-    const g = Math.round((gross / 1000 - 1) * 100);
-    const lo = Math.min(...S.map(p => p[1])), hi = Math.max(...S.map(p => p[1]));
-    $('hl').textContent = 'Кто верил Трампу, ' + (g >= 0 ? 'заработал ' : 'потерял ') + Math.abs(g) + '%';
+    const avg = R.reduce((s, p) => s + Math.abs(p.r), 0) / R.length, base = BASE.reduce((s, v) => s + v, 0) / (BASE.length || 1), k = avg / base;
+    let rise = 0;
+    for (let i = 0, j = 0; i < S.length; i++) {
+      while (j < S.length && S[j][0] <= S[i][0] + 3 * D) j++;
+      for (let q = i + 1; q < j; q++) if (S[q][1] - S[i][1] > rise) rise = S[q][1] - S[i][1];
+    }
+    $('hl').textContent = 'Мальчик, который кричал „волки“';
     const dek = $('dek'), B = t => { const b = document.createElement('b'); b.textContent = t; return b; };
     dek.replaceChildren();
-    dek.append('Трамп хочет дешёвую нефть. Если после каждого из его ', B(n + ' ' + pl(n, 'поста', 'постов', 'постов')),
-      ' о нефти и Иране ставить на падение Brent и выходить через 15 минут, 1000 $ превратятся в ', B(Math.round(gross).toLocaleString('ru-RU') + ' $'),
-      '. Но брокер возьмёт комиссию, и останется ', B(Math.round(net).toLocaleString('ru-RU') + ' $'),
-      '. Цену тем временем бросало от ' + Math.round(lo) + ' до ' + Math.round(hi) + ' $: её двигали ракеты, танкеры и пролив, а не посты.');
+    dek.append('С 28 февраля Трамп ', B(n + ' ' + pl(n, 'раз', 'раза', 'раз')), ' писал о нефти, Иране и Ормузе. После его постов Brent за 15 минут сдвигался в среднем на ' +
+      nf(avg) + '%, ' + (k < 0.85 ? 'даже меньше, чем в любые другие 15 минут' : k <= 1.2 ? 'почти как в любые другие 15 минут' : 'немногим больше, чем в любые другие 15 минут') +
+      '. А когда приходили настоящие волки — удары по нефтяным объектам Ирана, закрытый Ормуз, — баррель за три дня прыгал на ', B(Math.round(rise) + ' $'), '.');
+    G0.base = base;
     const L = S[S.length - 1], P = priceAt(L[0] - D), ch = P ? (L[1] / P - 1) * 100 : null;
     $('nowP').textContent = nf(L[1]) + ' $';
     const c = $('nowC');
@@ -150,7 +162,7 @@
   function draw() {
     if (!S.length) return;
     const W = plot.clientWidth, Hh = plot.clientHeight, narrow = W < 520;
-    const m = { l: 4, r: narrow ? 40 : 50, t: 46, b: 28 };
+    const lane = narrow ? 30 : 40, m = { l: 4, r: narrow ? 40 : 50, t: 46, b: 28 + lane };
     const iw = W - m.l - m.r, ih = Hh - m.t - m.b, { t0, t1 } = OV, span = t1 - t0;
     const { pts, bucket } = visible();
     const inR = pts.filter(p => p[0] >= t0 && p[0] <= t1);
@@ -161,7 +173,7 @@
     const yt = nice(lo, hi, ih > 380 ? 6 : 4).out;
     const x = t => m.l + ((t - t0) / span) * iw, y = v => m.t + (1 - (v - lo) / (hi - lo)) * ih;
     const xT = x, yT = y, upto = RP.t != null ? RP.t : t1, xp = x(clamp(upto, t0, t1));
-    G = { x, y, m, iw, ih, lo, hi, narrow };
+    G = { x, y, m, iw, ih, lo, hi, narrow, lane };
     let s = '<defs><clipPath id="cp"><rect x="' + m.l + '" y="0" width="' + Math.max(0, xp - m.l) + '" height="' + Hh + '"/></clipPath>' +
       '<clipPath id="cpa"><rect x="' + m.l + '" y="0" width="' + iw + '" height="' + Hh + '"/></clipPath></defs>';
     // сетка и шкала цены справа
@@ -171,12 +183,12 @@
     for (const [t, l] of xticks(t0, t1, Math.max(3, Math.floor(iw / (narrow ? 70 : 95))))) {
       const X = xT(t);
       if (X < m.l + 14 || X > m.l + iw - 14) continue;
-      s += '<line class="base" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih + 5) + '"/>' +
-        '<text class="xt" x="' + X.toFixed(1) + '" y="' + (m.t + ih + 19) + '" text-anchor="middle">' + esc(l) + '</text>';
+      s += '<line class="base" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + (m.t + ih + lane) + '" y2="' + (m.t + ih + lane + 5) + '"/>' +
+        '<text class="xt" x="' + X.toFixed(1) + '" y="' + (m.t + ih + lane + 19) + '" text-anchor="middle">' + esc(l) + '</text>';
     }
     // громкие события: пунктир и подпись сверху в одну-две строки
     const rows = [[], []];
-    for (const e of NEWS) {
+    for (const e of NEWS.slice().sort((a, b) => b.top - a.top)) {
       if (e.ms < t0 || e.ms > t1) continue;
       const X = xT(e.ms), shown = e.ms <= upto;
       s += '<line class="evl" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + (m.t - 30) + '" y2="' + (m.t + ih) + '" opacity="' + (shown ? 0.7 : 0.15) + '"/>';
@@ -207,9 +219,20 @@
     const annN = narrow ? 1 : many ? 3 : 2, ann = new Set();
     for (const p of top) { if (ann.size >= annN) break; if ([...ann].every(q => Math.abs(q.ms - p.ms) > span * 0.06)) ann.add(p); }
     if (many) for (const p of ann) if (!dots.includes(p)) dots.push(p);
-    let rug = '';
-    for (const p of P) if (p.ms <= upto) rug += 'M' + xT(p.ms).toFixed(1) + ',' + (m.t + ih - 1) + 'v-9';
-    s += '<path class="rug" d="' + rug + '"/>';
+    // «сейсмограф» под графиком: штрих на каждый пост, высота — насколько нефть сдвинулась за 15 минут;
+    // пунктир — обычные 15 минут без постов
+    const yL = m.t + ih + lane, full = lane - 8, hOf = r => Math.max(2, Math.min(1, Math.abs(r) / 1.2) * full);
+    let rug = '', rugC = '';
+    for (const p of P) {
+      if (p.ms > upto) continue;
+      if (p.r == null) rugC += 'M' + xT(p.ms).toFixed(1) + ',' + yL + 'v-2';
+      else rug += 'M' + xT(p.ms).toFixed(1) + ',' + yL + 'v-' + hOf(p.r).toFixed(1);
+    }
+    const yB = (yL - hOf(G0.base)).toFixed(1);
+    s += '<line class="base" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + yL + '" y2="' + yL + '"/>' +
+      '<path class="rug" d="' + rug + '"/><path class="rugc" d="' + rugC + '"/>' +
+      '<line class="bl" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + yB + '" y2="' + yB + '"/>' +
+      '<text class="blt" x="' + (m.l + iw + 8) + '" y="' + (+yB + 4) + '">обычно</text>';
     G.dots = [];
     const boxes = [];
     for (const p of dots) {
@@ -268,7 +291,7 @@
     if (!G) return null;
     let best = null, bd = 13;
     for (const g of G.dots) { const d = Math.hypot(g.X - px, g.Y - py); if (d < bd) { bd = d; best = g.p; } }
-    if (!best && py > G.m.t + G.ih - 22 && py < G.m.t + G.ih + 4) {
+    if (!best && py > G.m.t + G.ih && py < G.m.t + G.ih + G.lane + 4) {
       let dx = 7;
       for (const p of POSTS) {
         if (p.ms < OV.t0 || p.ms > OV.t1 || (RP.t != null && p.ms > RP.t)) continue;
