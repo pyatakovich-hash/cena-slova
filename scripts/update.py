@@ -740,6 +740,44 @@ def chunk(text, limit=600):
     return cut[:m + 1] if m > limit * 0.4 else cut
 
 
+# подпись и дежурная фраза в конце почти каждого поста: в пузыре они только съедают место
+BOIL = re.compile(r'\s*(Thank you for your attention to this matter[.!]*|President\s+DONALD\s+J\.\s*TRUMP|'
+                  r'President\s+DJT|\bDJT\s*$|DONALD\s+J\.\s*TRUMP\s*$)', re.I)
+
+
+def clean_en(text):
+    return re.sub(r'\s+', ' ', BOIL.sub(' ', text)).strip(' -—')
+
+
+# машинный перевод тащит капслок и «Заглавные Существительные» оригинала. Ручные переводы лежат в data/ru.json,
+# а для новых постов, пока их не перевели руками, хотя бы убираем капс, подпись и лишние «!!!»
+KEEP_CAPS = {'США', 'НАТО', 'ОПЕК', 'ООН', 'ЕС', 'ОАЭ', 'КНР', 'ФРС', 'ВВП', 'СМИ', 'ЦРУ', 'ФБР', 'КСИР', 'СВПД', 'ХАМАС',
+             'ПВО', 'ВМС', 'ВВС', 'СПГ', 'НПЗ', 'ИИ', 'MAGA', 'CNN', 'ABC', 'NBC', 'CBS', 'WSJ', 'TDS', 'IQ', 'LNG',
+             'WTI', 'PGA', 'UFC', 'EPA', 'DOJ', 'FISA', 'USA', 'UK', 'EU', 'DEI', 'AI', 'TV'}
+PROPER = ('трамп', 'иран', 'америк', 'байден', 'обам', 'китай', 'израил', 'европ', 'росси', 'украин', 'венесуэл',
+          'ормуз', 'тегеран', 'вашингтон', 'катар', 'саудов', 'канад', 'мексик', 'техас', 'путин', 'зеленск',
+          'нетаньях', 'хаменеи', 'пакистан', 'ливан', 'сири', 'ирак', 'япони', 'корея', 'кореи', 'франци', 'германи', 'британи',
+          'аллах', 'конгресс', 'сенат', 'truth')
+
+
+def clean_ru(t):
+    t = re.sub(r'\s*Спасибо за внимание к этому вопросу[.!]*', '', t, flags=re.I)
+    t = re.sub(r'\s*Президент\s+(ДОНАЛЬД|Дональд)(\s+(Дж|Д)\.\s*(ТРАМП|Трамп)\.?)?\s*$', '', t)
+    t = re.sub(r'\s*Президент\s+ДЖТ\.?\s*$', '', t)
+
+    def low(m):
+        w = m.group(0)
+        if w in KEEP_CAPS:
+            return w
+        w = w.lower()
+        return w[0].upper() + w[1:] if w.startswith(PROPER) else w
+    t = re.sub(r'\b[A-ZА-ЯЁ]{2,}\b', low, t)
+    t = re.sub(r'(^|[.!?…]\s+)([«“"]?)([a-zа-яё])', lambda m: m.group(1) + m.group(2) + m.group(3).upper(), t)
+    t = t.replace('«', '“').replace('»', '”')
+    t = re.sub(r'!{2,}', '!', re.sub(r'\?{2,}', '?', t))
+    return re.sub(r'\s+', ' ', t).strip()
+
+
 def tr_llm(text):
     key = os.environ.get('LLM_API_KEY')
     base = (os.environ.get('LLM_BASE_URL') or 'https://api.proxyapi.ru/v1').rstrip('/')
@@ -747,8 +785,10 @@ def tr_llm(text):
     body = json.dumps({
         'model': model, 'temperature': 0.2,
         'messages': [
-            {'role': 'system', 'content': 'Переведи пост политика на русский язык. Сохрани смысл, тон, капслок и '
-                                          'восклицания, без комментариев и кавычек. Верни только перевод.'},
+            {'role': 'system', 'content': 'Переведи пост политика на русский язык понятными обычными предложениями. '
+                                          'Сохрани смысл и тон, но без капслока (кроме аббревиатур вроде США и НАТО), '
+                                          'без заглавных букв у обычных слов и без подписи. Кавычки только “ ”. '
+                                          'Без комментариев. Верни только перевод.'},
             {'role': 'user', 'content': text}]}).encode()
     raw = get(base + '/chat/completions', timeout=40, tries=2, data=body,
               headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
@@ -900,6 +940,16 @@ def main():
                    key=lambda e: e['phrases'][0]['time'], reverse=True)[:MAX_POSTS]
     events = [known[i] for i in manual_ids] + posts
 
+    # ручные переводы (data/ru.json, ключ — id события, у второй и следующих фраз — id#номер) важнее машинных
+    hand = load_json(os.path.join(DATA, 'ru.json'), {})
+    for e in posts:
+        for k, ph in enumerate(e.get('phrases') or []):
+            r = hand.get(e['id'] + ('' if k == 0 else f'#{k}'))
+            if r:
+                ph['text_ru'], ph['tr'] = r, 'hand'
+            elif ph.get('text_ru') and ph.get('tr') in ('google', 'mymemory') and not ph.get('clean'):
+                ph['text_ru'], ph['clean'] = clean_ru(ph['text_ru']), 1
+
     have_llm = bool(os.environ.get('LLM_API_KEY'))
     for ev in posts:
         if stats['translated'] >= 120 or time.time() - T_START > 240:
@@ -907,10 +957,10 @@ def main():
         ph = ev['phrases'][0]
         if ph.get('text_ru') and not (have_llm and ph.get('tr') in ('google', 'mymemory')):
             continue
-        ru, how = translate(ph['text'])
+        ru, how = translate(clean_en(ph['text']))
         if not ru:
             break
-        ph['text_ru'], ph['tr'] = ru, how
+        ph['text_ru'], ph['tr'], ph['clean'] = clean_ru(ru), how, 1
         stats['translated'] += 1
 
     for e in events:  # окна Yahoo с дырами один раз перезапрашиваем у Dukascopy
