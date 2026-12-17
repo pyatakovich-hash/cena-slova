@@ -485,7 +485,7 @@ def cfd_bars(ticks, size):
     return sorted([k, v] for k, v in out.items())
 
 
-def update_cfd(now, months_budget=3, days_budget=30):
+def update_cfd(now, months_budget=12, days_budget=40):
     """Часовой ряд Yahoo (BZ=F) в европейские часы иногда показывает другой месяц контракта: цена на 3–6 часов
     проваливается или подскакивает на 5–10 % и возвращается (например, 22–24 июля). Поэтому прошлое берём у CFD:
     завершённые месяцы — минутки HistData, остальные завершённые дни — минутные свечи Dukascopy.
@@ -497,7 +497,7 @@ def update_cfd(now, months_budget=3, days_budget=30):
     y, m = first.year, first.month
     while (y, m) < (now.year, now.month) and months_budget > 0:
         key = f'{y}-{m:02d}'
-        if key not in months and key not in missing:
+        if key not in months and key not in missing and time.time() - T_START < BUDGET:
             months_budget -= 1
             try:
                 got = histdata_month(y, m)
@@ -514,7 +514,8 @@ def update_cfd(now, months_budget=3, days_budget=30):
     d = first.date()
     while now - dt.datetime(d.year, d.month, d.day, tzinfo=dt.timezone.utc) >= dt.timedelta(days=1) + DUKA_LAG and days_budget > 0:
         key, mk = d.isoformat(), d.isoformat()[:7]
-        if mk not in months and key not in days and (mk in missing or mk == f'{now.year}-{now.month:02d}'):
+        if mk not in months and key not in days and (mk in missing or mk == f'{now.year}-{now.month:02d}') \
+                and time.time() - T_START < BUDGET:
             days_budget -= 1
             try:
                 got = duka_day(d)
