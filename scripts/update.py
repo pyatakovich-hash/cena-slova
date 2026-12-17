@@ -493,11 +493,18 @@ def update_cfd(now, months_budget=12, days_budget=40):
     cache = load_json(CFD_PATH, {})
     months, days = cache.setdefault('months', {}), cache.setdefault('days', {})
     missing = cache.setdefault('hd_missing', [])   # месяцы, которых у HistData нет: их добираем днями Dukascopy
+    for key, v in months.items():                   # кэш первой версии: без отметки, целый ли месяц
+        if 'end' not in v:
+            yy, mm = int(key[:4]), int(key[5:])
+            end = dt.datetime.fromtimestamp(v['h1'][-1][0] * 60, dt.timezone.utc)
+            nxt = dt.datetime(yy + (mm == 12), mm % 12 + 1, 1, tzinfo=dt.timezone.utc)
+            v.update(end=end.date().isoformat(), partial=nxt - end > dt.timedelta(days=3), got=iso(now - dt.timedelta(days=1)))
     first = parse(SINCE + 'T00:00:00Z') - dt.timedelta(days=2)
     y, m = first.year, first.month
     while (y, m) < (now.year, now.month) and months_budget > 0:
         key = f'{y}-{m:02d}'
-        if key not in months and key not in missing and time.time() - T_START < BUDGET:
+        old_part = months.get(key, {}).get('partial') and now - parse(months[key]['got']) > dt.timedelta(hours=12)
+        if (key not in months or old_part) and key not in missing and time.time() - T_START < BUDGET:
             months_budget -= 1
             try:
                 got = histdata_month(y, m)
@@ -505,17 +512,24 @@ def update_cfd(now, months_budget=12, days_budget=40):
                 got = None
                 note(f'cfd histdata {key}: {type(e).__name__}: {e}')
             if got:
-                months[key] = {'h1': cfd_bars(got.items(), 60), 'src': 'histdata'}
-                for k in [k for k in days if k[:7] == key]:
+                bars = cfd_bars(got.items(), 60)
+                nxt = dt.datetime(y + (m == 12), m % 12 + 1, 1, tzinfo=dt.timezone.utc)
+                end = dt.datetime.fromtimestamp(bars[-1][0] * 60, dt.timezone.utc)
+                # HistData выкладывает месяц частями: недостающие дни добираем у Dukascopy, месяц перекачаем позже
+                months[key] = {'h1': bars, 'src': 'histdata', 'got': iso(now), 'end': end.date().isoformat(),
+                               'partial': nxt - end > dt.timedelta(days=3)}
+                for k in [k for k in days if k[:7] == key and k <= months[key]['end']]:
                     del days[k]
-            else:
+            elif key not in months:
                 missing.append(key)
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
     d = first.date()
     while now - dt.datetime(d.year, d.month, d.day, tzinfo=dt.timezone.utc) >= dt.timedelta(days=1) + DUKA_LAG and days_budget > 0:
         key, mk = d.isoformat(), d.isoformat()[:7]
-        if mk not in months and key not in days and (mk in missing or mk == f'{now.year}-{now.month:02d}') \
-                and time.time() - T_START < BUDGET:
+        part = months.get(mk)
+        need = (part is None and (mk in missing or mk == f'{now.year}-{now.month:02d}')) or \
+            (part is not None and part.get('partial') and key > part['end'])
+        if need and key not in days and time.time() - T_START < BUDGET:
             days_budget -= 1
             try:
                 got = duka_day(d)
@@ -540,16 +554,15 @@ def update_cfd(now, months_budget=12, days_budget=40):
 def with_cfd(rows, months, days, key):
     """Бары Yahoo внутри месяцев и дней, которые есть у CFD, заменяем барами CFD; Yahoo остаётся только там, где CFD нет."""
     def covered(minute):
-        t = dt.datetime.fromtimestamp(minute * 60, dt.timezone.utc)
-        d = t.date().isoformat()
-        return (key == 'h1' and d[:7] in months) or (d in days and key in days[d])
+        d = dt.datetime.fromtimestamp(minute * 60, dt.timezone.utc).date().isoformat()
+        mo = months.get(d[:7])
+        return (key == 'h1' and mo is not None and minute <= mo['h1'][-1][0]) or (d in days and key in days[d])
     out = {r[0]: r[1] for r in rows if not covered(r[0])}
     if key == 'h1':
         for v in months.values():
             out.update(v['h1'])
-    for d, v in days.items():
-        if not (key == 'h1' and d[:7] in months):
-            out.update(v.get(key, []))
+    for v in days.values():
+        out.update(v.get(key, []))
     return sorted([k, v] for k, v in out.items())
 
 
@@ -576,12 +589,8 @@ def update_series(now):
             note(f'brent {iv}: {type(e).__name__}: {e}')
         # храним минуты от эпохи и цену с центами: так файл в разы меньше
         rows = [[t // 60, round(c, 2)] for t, c in rows] or old.get(key) or []
-        if key == 'm5':
-            lo = int(a.timestamp()) // 60
-            rows = [r for r in with_cfd(rows, months, days, key) if r[0] >= lo]
-        else:
-            rows = with_cfd(rows, months, days, key)
-        out[key] = rows
+        lo = int(a.timestamp()) // 60   # у HistData месяц целиком, а ряд начинается за два дня до войны
+        out[key] = [r for r in with_cfd(rows, months, days, key) if r[0] >= lo]
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(out, f, separators=(',', ':'))
     stats['series'] = {k: len(out[k]) for k in ('h1', 'm5')}
