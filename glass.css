@@ -176,6 +176,7 @@
 /* высоту ряда задаёт только рисунок Трампа: текст цитаты лежит поверх и не раздвигает блок, поэтому график не прыгает.
    Длинный текст сначала уменьшается (fitQuote в main.js), а если всё равно не влез, прокручивается внутри */
 .bin{position:absolute;inset:0;display:flex;flex-direction:column;padding:20px 24px 18px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.bin.more{-webkit-mask:linear-gradient(#000 calc(100% - 34px),transparent);mask:linear-gradient(#000 calc(100% - 34px),transparent)}
 .bq::before{content:'“';display:block;height:22px;font:800 52px/1 var(--sans);color:var(--oil);opacity:.7;margin-bottom:2px}
 .bq{margin:auto 0 0;max-width:110ch;font:500 clamp(17px,1.35vw,21px)/1.42 var(--sans);letter-spacing:-.01em;text-wrap:pretty}
 .bmeta{margin:12px 0 auto;font:500 12.5px/1.5 var(--sans);color:var(--mut)}
@@ -247,7 +248,7 @@
   .moral .fable{font-size:clamp(28px,8.4vw,38px)}
   .big{font-size:clamp(56px,19vw,84px)}
   .bin{padding:13px 14px 12px}
-  .side{grid-template-columns:36% minmax(0,1fr);grid-template-rows:clamp(190px,52vw,230px);gap:10px}
+  .side{grid-template-columns:36% minmax(0,1fr);grid-template-rows:clamp(200px,56vw,250px);gap:10px}
   .panel{height:100%;aspect-ratio:auto}
   .bq{font-size:14.5px;line-height:1.38}
   .bq::before{display:none}

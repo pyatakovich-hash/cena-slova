@@ -474,7 +474,11 @@
     let fs = parseFloat(getComputedStyle(bq).fontSize);
     const min = innerWidth <= 700 ? 12 : 14;
     while (bin.scrollHeight > bin.clientHeight + 1 && fs > min) { fs = Math.max(min, fs - 0.5); bq.style.fontSize = fs + 'px'; }
+    tail();
   }
+  // если текст всё же не влез, низ блока притушен — видно, что его можно прокрутить
+  const tail = () => bin.classList.toggle('more', bin.scrollTop + bin.clientHeight < bin.scrollHeight - 2);
+  bin.addEventListener('scroll', tail, { passive: true });
   let fitW = 0;
   new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== fitW) { fitW = w; fitQuote(); } }).observe(bin);
   if (document.fonts) document.fonts.ready.then(fitQuote);
