@@ -131,7 +131,8 @@ h1{margin:0;font:800 clamp(38px,4.2vw,76px)/1.02 var(--disp);letter-spacing:-.01
 /* подвал */
 .method{margin-top:clamp(28px,4vw,48px);padding:18px 0 40px;border-top:1px solid var(--ink);display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 32px}
 .method h2{margin:0;font:800 22px/1.2 var(--disp)}
-.method p{margin:0 0 10px;max-width:70ch;font-size:16px}
+.method p{margin:0 0 12px;max-width:70ch;font-size:17px}
+.method .how{font-size:14px;color:var(--mut)}
 .method .srcs{grid-column:2;font:400 13px/1.55 var(--sans);color:var(--mut)}
 
 @media (max-width:900px){
