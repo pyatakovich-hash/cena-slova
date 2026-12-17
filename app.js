@@ -24,8 +24,8 @@ const tidy = s => {
   const m = t ? null : (s || '').match(/https?:\/\/(?:www\.)?([^/\s]+)/);
   return t || (m ? m[1] : '');
 };
-// цитата в «ёлочках»; кавычки внутри становятся „лапками“, чтобы не было «««
-const inQ = t => '«' + t.replace(/«/g, '„').replace(/»/g, '“') + '»';
+// цитата в «ёлочках»; кавычки внутри становятся “верхними лапками”, чтобы не было «««
+const inQ = t => '«' + t.replace(/«/g, '“').replace(/»/g, '”') + '»';
 const SRC = {
   histdata: 'HistData, CFD на Brent (BCO/USD)',
   dukascopy: 'Dukascopy, CFD на Brent',

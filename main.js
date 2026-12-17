@@ -14,12 +14,12 @@
   const hm = ms => { const d = mk(ms); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
   const dm = ms => { const d = mk(ms); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
   const tidy = s => (s || '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
-  const inQ = t => '«' + t.replace(/«/g, '„').replace(/»/g, '“') + '»';
+  const inQ = t => '«' + t.replace(/«/g, '“').replace(/»/g, '”') + '»';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
   const plot = $('plot'), svg = $('svg'), tip = $('tip'), playB = $('play'), seg = $('seg');
-  let S = [], POSTS = [], NPOST = 0, NEWS = [], G0 = { base: 0.25 }, OV = { t0: 0, t1: 1 }, EXT = [0, 1], G = null, hot = null, rng = 'all';
+  let S = [], POSTS = [], NPOST = 0, PT = [], NEWS = [], G0 = { base: 0.25 }, OV = { t0: 0, t1: 1 }, EXT = [0, 1], G = null, hot = null, rng = 'all';
   const RP = { on: false, t: null, last: 0, wait: 0, done: new Set(), news: new Set(), say: null, mood: 'calm' };
 
   /* ---------- данные ---------- */
@@ -30,11 +30,12 @@
     return fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
   };
   Promise.all([get('data/brent.json'), get('data/events.json'), get('data/context.json')]).then(([b, e, c]) => {
-    if (!b || !b.h1) { $('dek').textContent = 'Не удалось загрузить котировки. Обновите страницу.'; return; }
+    if (!b || !b.h1) { $('nowC').textContent = 'Не удалось загрузить котировки. Обновите страницу.'; return; }
     const h1 = b.h1.map(p => [p[0] * 60e3, p[1]]), m5 = (b.m5 || []).map(p => [p[0] * 60e3, p[1]]);
     const cutT = m5.length ? m5[0][0] : Infinity;
     S = h1.filter(p => p[0] < cutT).concat(m5);
     POSTS = posts((e && e.events) || []);
+    PT = ((e && e.events) || []).filter(v => v.type === 'post' && v.phrases && v.phrases.length).map(v => Date.parse(v.phrases[0].time)).sort((a, b) => a - b);
     NPOST = ((e && e.events) || []).filter(v => v.type === 'post').length;
     NEWS = ((c && c.events) || []).filter(v => v.loud).map(v => ({ ms: Date.parse(v.date + 'T12:00:00Z'), short: v.short || v.title, title: v.title, text: v.text, url: v.url, top: v.loud === 2 }));
     EXT = [S[0][0], S[S.length - 1][0]];
@@ -84,33 +85,99 @@
   function lede() {
     const R = POSTS.filter(p => p.r != null), n = NPOST;
     const avg = R.reduce((s, p) => s + Math.abs(p.r), 0) / R.length, base = BASE.reduce((s, v) => s + v, 0) / (BASE.length || 1), k = avg / base;
-    let rise = 0;
+    // самый большой рост за три дня — «настоящие волки»
+    let rise = 0, wi = 0, wq = 0;
     for (let i = 0, j = 0; i < S.length; i++) {
       while (j < S.length && S[j][0] <= S[i][0] + 3 * D) j++;
-      for (let q = i + 1; q < j; q++) if (S[q][1] - S[i][1] > rise) rise = S[q][1] - S[i][1];
+      for (let q = i + 1; q < j; q++) if (S[q][1] - S[i][1] > rise) { rise = S[q][1] - S[i][1]; wi = i; wq = q; }
     }
-    $('hl').textContent = 'Мальчик, который кричал „волки“';
-    const dek = $('dek'), B = t => { const b = document.createElement('b'); b.textContent = t; return b; };
-    dek.replaceChildren();
-    dek.append('С 28 февраля Трамп ', B(n + ' ' + pl(n, 'раз', 'раза', 'раз')), ' писал о нефти, Иране и Ормузе. После его постов Brent за 15 минут сдвигался в среднем на ' +
-      nf(avg) + '%, ' + (k < 0.85 ? 'даже меньше, чем в соседние 15 минут без постов' : k <= 1.2 ? 'почти как в соседние 15 минут без постов' : 'немногим больше, чем в соседние 15 минут без постов') +
-      '. А когда приходили настоящие волки — удары по нефтяным объектам Ирана, закрытый Ормуз, — баррель за три дня прыгал на ', B(Math.round(rise) + ' $'), '.');
+    $('hl').textContent = 'Мальчик, который кричал “волки”';
     G0.base = base;
     const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
     set('kN', String(n));
     set('kR', nf(avg) + '%');
-    set('kRb', 'в соседние 15 минут без поста — ' + nf(base) + '%');
+    set('kRb', 'В соседние 15 минут тех же дней, когда постов не было, цена меняется в среднем на ' + nf(base) + '%. ' +
+      (k < 0.85 ? 'После постов цена меняется даже меньше обычного.' : k <= 1.2 ? 'Посты не двигают нефть сильнее обычного.' : 'После постов цена меняется лишь немного сильнее обычного.') +
+      ' Расчёт по ' + R.length + ' ' + pl(R.length, 'фразе', 'фразам', 'фразам') + ', для которых есть котировки.');
     set('kW', '+' + Math.round(rise) + ' $');
+    const d1 = mk(S[wi][0]), d2 = mk(S[wq][0]);
+    const gs = S.slice(wi + 1, wq + 1).reduce((g, p, k) => g + (p[0] - S[wi + k][0] > 8 * H ? p[1] - S[wi + k][1] : 0), 0) / rise;
+    set('kWd', 'Цена выросла с ' + nf(S[wi][1]) + ' до ' + nf(S[wq][1]) + ' $ ' + (d1.getUTCMonth() === d2.getUTCMonth() ? 'с ' + d1.getUTCDate() + ' по ' + d2.getUTCDate() + ' ' + MONG[d2.getUTCMonth()] : 'с ' + dm(S[wi][0]) + ' по ' + dm(S[wq][0])) + '.' +
+      (gs >= 0.55 ? ' Больше половины роста пришлось на выходные, когда биржа была закрыта (на графике это пунктир).' : gs >= 0.4 ? ' Примерно половина роста пришлась на выходные, когда биржа была закрыта (на графике это пунктир).' : gs >= 0.25 ? ' Около трети роста пришлось на выходные, когда биржа была закрыта (на графике это пунктир).' : ''));
+    STORY = { avg, base, wi, wq };
+    story();
     const L = S[S.length - 1], P = priceAt(L[0] - D), ch = P ? (L[1] / P - 1) * 100 : null;
     $('nowP').textContent = nf(L[1]) + ' $';
     const c = $('nowC');
-    c.className = ch > 0 ? 'u' : ch < 0 ? 'd' : '';
-    c.textContent = (ch != null ? sg(ch) + '% за сутки · ' : '') + 'Brent, ' + dm(L[0]) + ', ' + hm(L[0]);
+    c.className = 'num ' + (ch > 0 ? 'u' : ch < 0 ? 'd' : '');
+    c.textContent = ch != null ? sg(ch) + '% за сутки' : '';
+    c.parentNode.title = 'Brent, ' + dm(L[0]) + ', ' + hm(L[0]) + ' МСК';
   }
+
+  /* ---------- сказка: три маленьких графика из тех же данных ---------- */
+  let STORY = null;
+  function story() {
+    if (!STORY) return;
+    const { avg, base, wi, wq } = STORY;
+    // I. каждый пост — штрих на оси времени
+    const rug = $('vRug');
+    if (rug) {
+      const W = rug.clientWidth || 500, Hh = 74, t0 = EXT[0], t1 = EXT[1], X = t => 2 + (t - t0) / (t1 - t0) * (W - 4);
+      let h = '';
+      for (const t of PT) h += 'M' + X(t).toFixed(1) + ',4v42';
+      let lab = '';
+      for (let m = new Date(Date.UTC(mk(t0).getUTCFullYear(), mk(t0).getUTCMonth() + 1, 1)); m.getTime() < t1; m.setUTCMonth(m.getUTCMonth() + (W < 420 ? 2 : 1))) {
+        const x = X(m.getTime() - MSK);
+        lab += '<line class="mt" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="50" y2="55"/><text class="ml" x="' + x.toFixed(1) + '" y="69" text-anchor="middle">' + MON[m.getUTCMonth()] + '</text>';
+      }
+      rug.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); rug.setAttribute('height', Hh);
+      rug.innerHTML = '<path class="mr" d="' + h + '"/><line class="mb" x1="0" x2="' + W + '" y1="50" y2="50"/>' + lab;
+    }
+    // II. две полосы: после поста и в обычные 15 минут
+    const bars = $('vBars');
+    if (bars) {
+      const W = bars.clientWidth || 500, Hh = 92, mx = Math.max(avg, base) * 1.12, L = 0, w = v => (v / mx) * (W - 64);
+      bars.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); bars.setAttribute('height', Hh);
+      bars.innerHTML =
+        '<text class="ml" x="0" y="12">после поста</text><rect class="bp" x="' + L + '" y="20" width="' + w(avg).toFixed(1) + '" height="18" rx="5"/><text class="bv" x="' + (w(avg) + 8).toFixed(1) + '" y="34">' + nf(avg) + '%</text>' +
+        '<text class="ml" x="0" y="60">соседние 15 минут без постов</text><rect class="bb" x="' + (L + 0.75) + '" y="68.75" width="' + (w(base) - 1.5).toFixed(1) + '" height="16.5" rx="5"/><text class="bv m" x="' + (w(base) + 8).toFixed(1) + '" y="82">' + nf(base) + '%</text>';
+    }
+    // III. начало марта: три дня, за которые баррель подорожал больше всего
+    const sp = $('vSpark');
+    if (sp) {
+      const W = sp.clientWidth || 500, Hh = 120, a = S[wi][0] - 4 * D, b = S[wq][0] + 3 * D;
+      const P = S.filter(p => p[0] >= a && p[0] <= b), lo = Math.min(...P.map(p => p[1])), hi = Math.max(...P.map(p => p[1]));
+      const X = t => 4 + (t - a) / (b - a) * (W - 8), Y = v => 14 + (1 - (v - lo) / (hi - lo || 1)) * (Hh - 40);
+      // выходные (биржа закрыта) — пунктиром, как на большом графике
+      let d = '', dj = '', gp = '', gj = '', prev = null;
+      for (const p of P) {
+        const pt = X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1), jump = p[0] >= S[wi][0] && p[0] <= S[wq][0], gap = prev && p[0] - prev[0] > 8 * H;
+        if (gap) { const g = 'M' + X(prev[0]).toFixed(1) + ',' + Y(prev[1]).toFixed(1) + 'L' + pt; if (jump && prev[0] >= S[wi][0]) gj += g; else gp += g; }
+        d += (d && !gap ? 'L' : 'M') + pt;
+        if (jump) dj += (dj && !gap ? 'L' : 'M') + pt;
+        prev = p;
+      }
+      const xa = X(S[wi][0]), xb = X(S[wq][0]), ya = Y(S[wi][1]), yb = Y(S[wq][1]);
+      sp.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); sp.setAttribute('height', Hh);
+      sp.innerHTML = '<rect class="sw" x="' + xa.toFixed(1) + '" y="0" width="' + (xb - xa).toFixed(1) + '" height="' + (Hh - 22) + '" rx="6"/>' +
+        '<path class="sl" d="' + d + '"/><path class="sg" d="' + gp + '"/><path class="sj" d="' + dj + '"/><path class="sjg" d="' + gj + '"/>' +
+        '<circle class="sd" cx="' + xa.toFixed(1) + '" cy="' + ya.toFixed(1) + '" r="4"/><circle class="sd" cx="' + xb.toFixed(1) + '" cy="' + yb.toFixed(1) + '" r="4"/>' +
+        '<text class="ml" x="' + xa.toFixed(1) + '" y="' + (Hh - 6) + '" text-anchor="middle">' + dm(S[wi][0]) + '</text><text class="ml" x="' + xb.toFixed(1) + '" y="' + (Hh - 6) + '" text-anchor="middle">' + dm(S[wq][0]) + '</text>';
+    }
+  }
+  addEventListener('resize', () => { clearTimeout(story.t); story.t = setTimeout(story, 150); });
 
   /* ---------- шкалы ---------- */
   function lb(a, t) { let l = 0, h = a.length; while (l < h) { const m = (l + h) >> 1; if (a[m][0] < t) l = m + 1; else h = m; } return l; }
   function priceAt(t) { const i = lb(S, t + 1) - 1; return i >= 0 ? S[i][1] : null; }
+  // цена на нарисованной линии: между соседними котировками — по прямой, как идёт отрезок графика
+  function priceLin(t) {
+    const i = lb(S, t + 1) - 1;
+    if (i < 0) return null;
+    if (i >= S.length - 1 || S[i][0] === t) return S[i][1];
+    const a = S[i], b = S[i + 1];
+    return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]);
+  }
   function nice(lo, hi, n) {
     const raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(raw)));
     const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw) || 10 * p;
@@ -152,24 +219,35 @@
   }
 
   /* ---------- рисование ---------- */
+  // прореживание для экрана: в каждой колонке шириной ~2 px оставляем первую, самую низкую, самую высокую и последнюю цену,
+  // поэтому линия не теряет пиков и провалов, а точка под курсором всегда лежит на нарисованной линии
   function visible() {
     const { t0, t1 } = OV, W = plot.clientWidth;
     const i0 = Math.max(0, lb(S, t0) - 1), i1 = Math.min(S.length, lb(S, t1) + 1);
     const bucket = (t1 - t0) / Math.max(120, (W - 60) / 2);
     const pts = [];
-    let key = null;
+    let key = null, b = [];
+    const flush = () => {
+      if (!b.length) return;
+      let lo = b[0], hi = b[0];
+      for (const p of b) { if (p[1] < lo[1]) lo = p; if (p[1] > hi[1]) hi = p; }
+      const keep = [b[0], lo, hi, b[b.length - 1]].sort((a, c) => a[0] - c[0]);
+      for (const p of keep) if (pts[pts.length - 1] !== p) pts.push(p);
+    };
     for (let i = i0; i < i1; i++) {
       const p = S[i], k = Math.floor((p[0] - t0) / bucket);
-      if (k === key) pts[pts.length - 1] = p; else { pts.push(p); key = k; }
+      if (k !== key) { flush(); b = []; key = k; }
+      b.push(p);
     }
-    return { pts, bucket };
+    flush();
+    return { pts, bucket, dens: (i1 - i0) / Math.max(1, W - 60) };
   }
   function draw() {
     if (!S.length) return;
     const W = plot.clientWidth, Hh = plot.clientHeight, narrow = W < 520;
     const lane = narrow ? 30 : 40, m = { l: 4, r: narrow ? 40 : 50, t: 46, b: 28 + lane };
     const iw = W - m.l - m.r, ih = Hh - m.t - m.b, { t0, t1 } = OV, span = t1 - t0;
-    const { pts, bucket } = visible();
+    const { pts, bucket, dens } = visible();
     const inR = pts.filter(p => p[0] >= t0 && p[0] <= t1);
     let lo = Math.min(...inR.map(p => p[1])), hi = Math.max(...inR.map(p => p[1]));
     if (!isFinite(lo)) { lo = 60; hi = 120; }
@@ -178,10 +256,10 @@
     const yt = nice(lo, hi, ih > 380 ? 6 : 4).out;
     const x = t => m.l + ((t - t0) / span) * iw, y = v => m.t + (1 - (v - lo) / (hi - lo)) * ih;
     const xT = x, yT = y, upto = RP.t != null ? RP.t : t1, xp = x(clamp(upto, t0, t1));
-    G = { x, y, m, iw, ih, lo, hi, narrow, lane };
+    G = { x, y, m, iw, ih, lo, hi, narrow, lane, dens, yt, upto };
     let s = '<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ga0"/><stop offset="1" class="ga1"/></linearGradient>' +
       '<filter id="glow" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>' +
-      '<radialGradient id="lensG" cx=".32" cy=".26" r=".85"><stop offset="0" class="lg0"/><stop offset=".42" class="lgm"/><stop offset=".86" class="lgm"/><stop offset="1" class="lg1"/></radialGradient>' +
+      '<linearGradient id="lensG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="lg0"/><stop offset=".22" class="lgm"/><stop offset=".78" class="lgm"/><stop offset="1" class="lg1"/></linearGradient>' +
       '<clipPath id="cp"><rect x="' + m.l + '" y="0" width="' + Math.max(0, xp - m.l) + '" height="' + Hh + '"/></clipPath>' +
       '<clipPath id="cpa"><rect x="' + m.l + '" y="0" width="' + iw + '" height="' + Hh + '"/></clipPath></defs>';
     // сетка и шкала цены справа
@@ -229,6 +307,7 @@
     const annN = narrow ? 1 : many ? 3 : 2, ann = new Set();
     for (const p of top) { if (ann.size >= annN) break; if ([...ann].every(q => Math.abs(q.ms - p.ms) > span * 0.06)) ann.add(p); }
     if (many) for (const p of ann) if (!dots.includes(p)) dots.push(p);
+    if (hot && P.includes(hot) && !dots.includes(hot)) dots.push(hot);
     // «сейсмограф» под графиком: штрих на каждый пост, высота — насколько нефть сдвинулась за 15 минут;
     // пунктир — обычные 15 минут без постов
     const yL = m.t + ih + lane, full = lane - 8, hOf = r => Math.max(2, Math.min(1, Math.abs(r) / 1.2) * full);
@@ -247,7 +326,7 @@
     const boxes = [];
     for (const p of dots) {
       if (p.ms > upto) continue;
-      const X = xT(p.ms), v = priceAt(p.ms);
+      const X = xT(p.ms), v = priceLin(p.ms);
       if (v == null) continue;
       const Y = yT(v);
       G.dots.push({ p, X, Y });
@@ -284,7 +363,7 @@
     for (const g of G.dots) s += '<circle class="pd' + (g.p === hot ? ' hot' : '') + '" cx="' + g.X.toFixed(1) + '" cy="' + g.Y.toFixed(1) + '" r="' + (g.p === hot ? 6 : many ? 5 : 4) + '"/>';
     // последняя цена или бегунок реплея
     if (RP.t != null && RP.t < t1) {
-      const v = priceAt(RP.t);
+      const v = priceLin(RP.t);
       if (v != null) s += '<line class="phl" x1="' + xp.toFixed(1) + '" x2="' + xp.toFixed(1) + '" y1="' + yT(v).toFixed(1) + '" y2="' + (m.t + ih) + '"/><circle class="ph" cx="' + xp.toFixed(1) + '" cy="' + yT(v).toFixed(1) + '" r="6"/>';
     } else if (pts.length && S[S.length - 1][0] <= t1 + bucket) {
       const L = S[S.length - 1], Y = yT(L[1]);
@@ -311,15 +390,28 @@
     }
     return best;
   }
+  // курсор прилипает к ближайшей настоящей котировке (или к посту рядом), поэтому точка всегда на линии
   function hover(px, py) {
     const g = $('hov');
     if (!G || !g) return;
     const { m, iw, ih, x, y } = G;
     if (px < m.l || px > m.l + iw) { leave(); return; }
-    const p = near(px, py), t = p ? p.ms : OV.t0 + ((px - m.l) / iw) * (OV.t1 - OV.t0), v = priceAt(t);
-    if (v == null) return;
-    const X = x(t), Y = y(v);
-    g.innerHTML = '<line class="xh" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/>' + lens(X, Y, t) + '<circle class="hd" cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="4.5"/>';
+    const p = near(px, py);
+    let t, v;
+    if (p) { t = p.ms; v = priceLin(t); }
+    else {
+      const want = OV.t0 + ((px - m.l) / iw) * (OV.t1 - OV.t0);
+      let i = lb(S, want);
+      if (i >= S.length || (i > 0 && want - S[i - 1][0] < S[i][0] - want)) i--;
+      if (i < 0) { leave(); return; }
+      while (i > 0 && S[i][0] > G.upto) i--;
+      if (S[i][0] < OV.t0 || S[i][0] > OV.t1 || S[i][0] > G.upto) { leave(); return; }
+      t = S[i][0]; v = S[i][1];
+    }
+    if (v == null) { leave(); return; }
+    const X = x(t), Y = y(v), L = lens(X, t);
+    g.innerHTML = (L ? L.svg : '<line class="xh" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/>') +
+      '<circle class="hd" cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="4.5"/>';
     tip.replaceChildren();
     const add = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; tip.append(e); return e; };
     if (p) {
@@ -333,32 +425,41 @@
       add('span', 'm', dm(t) + ', ' + hm(t));
     }
     tip.hidden = false;
-    const W = plot.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
-    const off = 14 + (matchMedia('(pointer: coarse)').matches ? 0 : (G.narrow ? 44 : 62));
+    const W = plot.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight, off = 14 + (L ? L.half : 0);
     tip.style.left = clamp(X + off + tw > W ? X - tw - off : X + off, 0, W - tw) + 'px';
     tip.style.top = clamp(Y - th - 12, 0, plot.clientHeight - th) + 'px';
     plot.style.cursor = p ? 'pointer' : '';
     if (!RP.on) Trump.look((Y - m.t) / ih, -2 + ((X - m.l) / iw - 0.5) * 6);
   }
-  // стеклянная линза: в круге — тот же участок ряда, увеличенный в K раз по обеим осям вокруг точки.
-  // Цены берутся без прореживания, поэтому видно больше деталей; шкала основного графика не искажается.
-  function lens(X, Y, t) {
-    if (!G || drag || matchMedia('(pointer: coarse)').matches) return '';
-    const R = G.narrow ? 44 : 62, K = 2.6, span = OV.t1 - OV.t0, half = (R / K) / G.iw * span * 1.15;
-    const i0 = Math.max(0, lb(S, t - half) - 1), i1 = Math.min(S.length, lb(S, t + half) + 1);
-    let d = '';
+  // лупа времени: вертикальная стеклянная капсула растягивает по горизонтали участок вокруг курсора в K раз.
+  // Шкала цены та же, что у графика (линии сетки проходят сквозь лупу), поэтому значения не искажаются;
+  // внутри — все котировки без прореживания. Лупа появляется, только когда на экране спрятано больше одной цены на пиксель.
+  function lens(X, t) {
+    if (!G || drag || matchMedia('(pointer: coarse)').matches || G.dens < 1.6) return null;
+    const { m, ih, iw, y } = G, K = clamp(Math.round(G.dens * 2) / 2, 2, 8), half = G.narrow ? 54 : 74;
+    const pxT = (OV.t1 - OV.t0) / iw, win = (half / K) * pxT, top = m.t - 8, h = ih + 16;
+    const lx = t2 => X + (t2 - t) / pxT * K;
+    const i0 = Math.max(0, lb(S, t - win * 1.05) - 1), i1 = Math.min(S.length, lb(S, t + win * 1.05) + 1);
+    let d = '', prev = null;
+    const gapLim = Math.max(8 * H, pxT * 30 / K);
     for (let i = i0; i < i1; i++) {
-      if (RP.t != null && S[i][0] > RP.t) break;
-      const px = X + (G.x(S[i][0]) - X) * K, py = Y + (G.y(S[i][1]) - Y) * K;
-      d += (d ? 'L' : 'M') + px.toFixed(1) + ',' + py.toFixed(1);
+      if (S[i][0] > G.upto) break;
+      const pt = lx(S[i][0]).toFixed(1) + ',' + y(S[i][1]).toFixed(1);
+      d += (prev != null && S[i][0] - prev < gapLim ? 'L' : 'M') + pt;
+      prev = S[i][0];
     }
-    const c = 'cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '"';
-    return '<clipPath id="lc"><circle ' + c + ' r="' + R + '"/></clipPath>' +
-      '<g class="lens"><circle class="lbg" ' + c + ' r="' + R + '"/>' +
-      '<g clip-path="url(#lc)"><path class="lln" d="' + d + '"/></g>' +
-      '<circle class="lrim" ' + c + ' r="' + R + '" fill="url(#lensG)"/>' +
-      '<path class="lhi" d="M' + (X - R * 0.72).toFixed(1) + ',' + (Y - R * 0.32).toFixed(1) + 'A' + R + ',' + R + ' 0 0 1 ' + (X - R * 0.18).toFixed(1) + ',' + (Y - R * 0.93).toFixed(1) + '"/>' +
-      '<text class="lk" x="' + X.toFixed(1) + '" y="' + (Y + R - 9).toFixed(1) + '" text-anchor="middle">×' + nf(K, 1) + '</text></g>';
+    let grid = '', marks = '';
+    for (const v of G.yt) grid += '<line class="gl" x1="' + (X - half) + '" x2="' + (X + half) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/>';
+    for (const e of NEWS) if (Math.abs(e.ms - t) < win && e.ms <= G.upto) marks += '<line class="evl" x1="' + lx(e.ms).toFixed(1) + '" x2="' + lx(e.ms).toFixed(1) + '" y1="' + top + '" y2="' + (m.t + ih) + '"/>';
+    for (const p of POSTS) if (Math.abs(p.ms - t) < win && p.ms <= G.upto) { const v = priceLin(p.ms); if (v != null) marks += '<circle class="pd" cx="' + lx(p.ms).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="3.5"/>'; }
+    const r = 'x="' + (X - half).toFixed(1) + '" y="' + top + '" width="' + 2 * half + '" height="' + h + '" rx="' + Math.min(26, half * 0.45) + '"';
+    const days = 2 * win / D, span = days >= 2 ? Math.round(days) + ' ' + pl(Math.round(days), 'день', 'дня', 'дней') : Math.round(2 * win / H) + ' ч';
+    return { half, svg: '<clipPath id="lc"><rect ' + r + '/></clipPath>' +
+      '<g clip-path="url(#cpa)"><g class="lens"><rect class="lbg" ' + r + '/>' +
+      '<g clip-path="url(#lc)">' + grid + marks + '<line class="xh" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/><path class="lln" d="' + d + '"/></g>' +
+      '<rect class="lrim" ' + r + ' fill="url(#lensG)"/>' +
+      '<path class="lhi" d="M' + (X - half + 7).toFixed(1) + ',' + (top + 30) + 'V' + (top + Math.min(h * 0.45, 150)).toFixed(1) + '"/>' +
+      '<text class="lk" x="' + X.toFixed(1) + '" y="' + (top + h - 10) + '" text-anchor="middle">×' + nf(K, K % 1 ? 1 : 0) + ' · ' + span + '</text></g></g>' };
   }
   function leave() { hov = null; tip.hidden = true; const g = $('hov'); if (g) g.innerHTML = ''; }
 
@@ -442,6 +543,7 @@
     }
   });
   plot.addEventListener('pointerleave', () => { if (!drag) leave(); });
+  plot.addEventListener('pointercancel', () => { drag = null; plot.classList.remove('drag'); leave(); });
   plot.addEventListener('wheel', e => {
     if (!G) return;
     e.preventDefault();

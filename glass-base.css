@@ -11,7 +11,7 @@ html:root,html[data-theme=obsidian]{color-scheme:dark;
   --hi1:rgba(255,255,255,.12);--hi2:rgba(140,174,255,.10);--glare:rgba(255,255,255,.07);
   --sh:rgba(0,0,0,.55);--grid:rgba(245,245,247,.07);--axis:rgba(245,245,247,.28);
   --area0:rgba(140,174,255,.22);--area1:rgba(140,174,255,0);--glowc:rgba(140,174,255,.55);
-  --lens0:rgba(255,255,255,.16);--lens1:rgba(255,255,255,.14);--lensbg:rgba(8,9,11,.84);
+  --lens0:rgba(255,255,255,.16);--lens1:rgba(255,255,255,.14);--lensbg:rgba(10,11,14,.97);
   --blob1:rgba(140,174,255,.16);--blob2:rgba(255,180,94,.10);--blob3:rgba(170,120,255,.09);
   --btn:#f5f5f7;--btnink:#08090b;--panelbg:radial-gradient(120% 90% at 50% 30%,#1a1e26 0%,#0c0e12 70%)}
 html[data-theme=ice]{color-scheme:light;
@@ -22,7 +22,7 @@ html[data-theme=ice]{color-scheme:light;
   --hi1:rgba(255,255,255,.9);--hi2:rgba(0,122,255,.06);--glare:rgba(255,255,255,.65);
   --sh:rgba(40,55,80,.16);--grid:rgba(16,18,22,.07);--axis:rgba(16,18,22,.3);
   --area0:rgba(16,18,22,.12);--area1:rgba(16,18,22,0);--glowc:rgba(0,122,255,.22);
-  --lens0:rgba(255,255,255,.7);--lens1:rgba(16,18,22,.10);--lensbg:rgba(250,251,253,.92);
+  --lens0:rgba(255,255,255,.7);--lens1:rgba(16,18,22,.10);--lensbg:rgba(250,251,253,.98);
   --blob1:rgba(0,122,255,.10);--blob2:rgba(16,18,22,.05);--blob3:rgba(140,174,255,.14);
   --btn:#101216;--btnink:#ffffff;--panelbg:radial-gradient(120% 90% at 50% 30%,#ffffff 0%,#e7ecf3 75%)}
 html[data-theme=amber]{color-scheme:dark;
@@ -33,7 +33,7 @@ html[data-theme=amber]{color-scheme:dark;
   --hi1:rgba(255,230,190,.14);--hi2:rgba(217,154,78,.14);--glare:rgba(255,214,160,.08);
   --sh:rgba(0,0,0,.6);--grid:rgba(255,243,225,.07);--axis:rgba(255,243,225,.28);
   --area0:rgba(255,196,119,.26);--area1:rgba(255,196,119,0);--glowc:rgba(255,196,119,.55);
-  --lens0:rgba(255,230,190,.18);--lens1:rgba(255,230,190,.16);--lensbg:rgba(17,13,9,.86);
+  --lens0:rgba(255,230,190,.18);--lens1:rgba(255,230,190,.16);--lensbg:rgba(19,14,10,.97);
   --blob1:rgba(217,154,78,.16);--blob2:rgba(255,196,119,.08);--blob3:rgba(120,60,20,.25);
   --btn:#ffc477;--btnink:#110d09;--panelbg:radial-gradient(120% 90% at 50% 30%,#2b1d12 0%,#140f0a 72%)}
 

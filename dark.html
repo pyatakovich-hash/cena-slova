@@ -139,7 +139,7 @@
 <script>
 (() => {
   const hl = document.getElementById('hl'), play = document.getElementById('play'), cta = document.getElementById('cta');
-  const tint = () => { const t = hl.textContent, m = t.match(/^(.*?)(„[^“]+“|«[^»]+»)(.*)$/); if (!m || hl.querySelector('.w')) return;
+  const tint = () => { const t = hl.textContent, m = t.match(/^(.*?)(“[^”]+”|«[^»]+»)(.*)$/); if (!m || hl.querySelector('.w')) return;
     const w = document.createElement('span'); w.className = 'w'; w.textContent = m[2]; hl.replaceChildren(m[1], w, m[3]); };
   new MutationObserver(tint).observe(hl, { childList: true, characterData: true, subtree: true }); tint();
   const sync = () => { const on = /Пауза/.test(play.textContent), more = /Дальше/.test(play.textContent);

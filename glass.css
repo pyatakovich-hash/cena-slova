@@ -10,17 +10,19 @@
 .sub{margin:clamp(18px,2.4vw,30px) 0 0;font:700 clamp(22px,2.1vw,34px)/1.12 var(--sans);letter-spacing:-.03em;max-width:26ch}
 .dek{margin:14px 0 0;font:400 clamp(15.5px,1.15vw,18.5px)/1.55 var(--sans);color:var(--mut);max-width:58ch;text-wrap:pretty}
 .dek b{color:var(--ink);font-weight:650}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,max-content));gap:12px;margin-top:clamp(26px,3.4vw,44px)}
-.kpi{display:flex;flex-direction:column;gap:4px;padding:16px 20px 15px;border-radius:var(--r2);min-width:180px}
-.kl{font:500 12px/1.3 var(--sans);color:var(--mut);letter-spacing:.01em}
-.kpi b{font:750 clamp(28px,2.6vw,42px)/1.05 var(--sans);letter-spacing:-.04em}
-.kpi.main b{color:var(--oil)}
-[data-theme=ice] .kpi.main b{color:var(--ink)}
-.ks{font:500 12.5px/1.35 var(--sans);color:var(--mut);max-width:30ch}
-#nowC{font:500 12.5px/1.35 var(--sans);color:var(--mut)}
+/* живая цена — одна строка на обложке */
+.live{display:inline-flex;align-items:center;gap:10px;margin:clamp(22px,3vw,36px) 0 0;padding:10px 18px 10px 14px;border-radius:999px;font:500 14px var(--sans)}
+.live .kl{color:var(--mut)}
+.live b{font:750 20px var(--sans);letter-spacing:-.02em;color:var(--oil)}
+[data-theme=ice] .live b{color:var(--ink)}
+#nowC{font:600 13.5px var(--sans);color:var(--mut)}
 #nowC.u{color:var(--up)}#nowC.d{color:var(--dn)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 var(--up);animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--up) 60%,transparent)}70%,100%{box-shadow:0 0 0 9px transparent}}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .cta,.ghost{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 24px;border-radius:999px;font:650 16px var(--sans);letter-spacing:-.01em;text-decoration:none;cursor:pointer;border:0;transition:transform var(--fast) var(--ease),box-shadow var(--fast),background var(--fast)}
+.cta .tri{border-left-color:var(--btnink)}
+.rp .cta .tri{background:linear-gradient(90deg,var(--btnink) 0 34%,transparent 34% 66%,var(--btnink) 66%)}
 .cta{background:var(--btn);color:var(--btnink);box-shadow:0 10px 30px -10px var(--sh),inset 0 1px 0 rgba(255,255,255,.5)}
 .cta:hover{transform:translateY(-1px)}
 .ghost{background:var(--gl1);box-shadow:inset 0 0 0 1px var(--rim3),inset 0 1px 0 var(--hi1);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
@@ -28,8 +30,41 @@
 .tri{width:0;height:0;border-style:solid;border-width:6.5px 0 6.5px 11px;border-color:transparent transparent transparent var(--oil)}
 .rp .tri{width:11px;height:13px;border:0;background:linear-gradient(90deg,var(--oil) 0 34%,transparent 34% 66%,var(--oil) 66%)}
 
+/* сказка про мальчика: четыре главы, у каждой своя цифра из данных */
+.story{position:relative;margin-top:-4vh}
+.ch{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,96px);align-items:center;min-height:min(82vh,760px);padding:clamp(36px,6vh,72px) 0}
+.ch-n{display:block;margin-bottom:18px;font:600 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--oil)}
+.fable{margin:0;max-width:24ch;font:700 clamp(26px,2.7vw,46px)/1.16 var(--sans);letter-spacing:-.035em;text-wrap:pretty}
+.ch-d{padding:clamp(22px,2.4vw,34px);transition:opacity .6s var(--ease) .12s,transform .6s var(--ease) .12s}
+.ch[data-reveal]:not(.in) .ch-d{opacity:0;transform:translateY(26px)}
+.dk{display:block;max-width:40ch;font:500 14px/1.4 var(--sans);color:var(--mut)}
+.big{display:block;margin:6px 0 18px;font:800 clamp(60px,7.4vw,124px)/.95 var(--sans);letter-spacing:-.065em;color:var(--oil)}
+[data-theme=ice] .big{color:var(--ink)}
+.mini{display:block;width:100%;overflow:visible}
+.mini text{font-family:var(--sans)}
+.ms{margin:12px 0 0;max-width:56ch;font:400 14px/1.5 var(--sans);color:var(--mut);text-wrap:pretty}
+.mr{stroke:var(--post);stroke-width:1.2;opacity:.75}
+.mb,.mt{stroke:var(--axis);stroke-width:1}
+.ml{fill:var(--mut);font-size:12px;font-weight:500}
+.bp{fill:var(--post)}
+.bb{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:4 3}
+.bv{fill:var(--ink);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.bv.m{fill:var(--mut)}
+.sw{fill:color-mix(in srgb,var(--up) 10%,transparent)}
+.sl{fill:none;stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;opacity:.55}
+.sj{fill:none;stroke:var(--up);stroke-width:2.4;stroke-linejoin:round}
+.sg{fill:none;stroke:var(--mut);stroke-width:1.4;stroke-dasharray:3 4;opacity:.7}
+.sjg{fill:none;stroke:var(--up);stroke-width:2;stroke-dasharray:4 4}
+.sd{fill:var(--up);stroke:var(--bg);stroke-width:2}
+.ch.in .sj{stroke-dasharray:1;stroke-dashoffset:1;animation:sdraw 1.4s var(--ease) .5s forwards}
+@keyframes sdraw{to{stroke-dashoffset:0}}
+.moral{display:flex;flex-direction:column;align-items:flex-start;min-height:min(70vh,640px)}
+.moral .fable{max-width:22ch;font-size:clamp(34px,4.2vw,72px);line-height:1.08;letter-spacing:-.045em}
+.moral .ms{font-size:16px;margin-top:20px}
+.moral .ctas{margin-top:30px}
+
 /* график и Трамп */
-.stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,24vw,400px);gap:clamp(14px,1.6vw,24px);align-items:stretch;margin-top:-4vh;scroll-margin-top:84px}
+.stage{display:flex;flex-direction:column;gap:14px;scroll-margin-top:84px}
 .chart{margin:0;padding:22px clamp(14px,1.6vw,26px) 16px;display:flex;flex-direction:column}
 .chead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;margin-bottom:8px}
 .ttl{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -39,7 +74,7 @@
 .play{position:relative;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--btn);color:var(--btnink);font-size:0;cursor:pointer;box-shadow:0 8px 20px -8px var(--sh);transition:transform var(--fast) var(--ease)}
 .play::before{content:'';position:absolute;left:50%;top:50%;margin:-6.5px 0 0 -3.5px;border-style:solid;border-width:6.5px 0 6.5px 11px;border-color:transparent transparent transparent currentColor}
 .rp .play::before{width:11px;height:13px;margin:-6.5px 0 0 -5.5px;border:0;background:linear-gradient(90deg,currentColor 0 34%,transparent 34% 66%,currentColor 66%)}
-.plot{position:relative;height:clamp(340px,calc(100vh - 310px),640px);touch-action:pan-y;outline:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.plot{position:relative;height:clamp(340px,calc(100vh - 430px),680px);touch-action:pan-y;outline:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
 .plot.drag{cursor:grabbing}
 .plot>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .cap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:10px;font:500 12.5px var(--sans);color:var(--mut)}
@@ -82,15 +117,16 @@
 .hd{fill:var(--s1);stroke:var(--ink);stroke-width:2}
 .ph{fill:var(--post);stroke:var(--ink);stroke-width:2}
 .phl{stroke:var(--post);stroke-width:1.5}
-/* линза */
-.lens{pointer-events:none;animation:lensin var(--fast) var(--ease)}
+/* лупа времени: стеклянная капсула во всю высоту графика */
+.lens{pointer-events:none}
 .lbg{fill:var(--lensbg)}
-.lln{fill:none;stroke:var(--line);stroke-width:2.2;stroke-linejoin:round}
-.lrim{stroke:var(--rim1);stroke-width:1.2;opacity:.9}
+.lln{fill:none;stroke:var(--line);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.lens .pd{stroke-width:1.5}
+.lens .xh{opacity:.22}
+.lrim{stroke:var(--rim1);stroke-width:1;stroke-opacity:.7}
 .lg0{stop-color:var(--lens0)}.lgm{stop-color:var(--lens0);stop-opacity:0}.lg1{stop-color:var(--lens1)}
-.lhi{fill:none;stroke:var(--rim1);stroke-width:2.5;stroke-linecap:round;opacity:.55}
-.lk{fill:var(--mut);font-size:10px;font-weight:600}
-@keyframes lensin{from{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.85)}}
+.lhi{fill:none;stroke:var(--rim1);stroke-width:2;stroke-linecap:round;opacity:.45}
+.lk{fill:var(--mut);font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums}
 /* подсказка */
 .tip{position:absolute;top:0;left:0;z-index:5;pointer-events:none;padding:11px 14px;border-radius:16px;font:400 13px/1.42 var(--sans);width:max-content;max-width:300px;animation:pop var(--fast) var(--ease)}
 .tip>*{display:block}
@@ -100,12 +136,12 @@
 .tip .u{color:var(--up);font-weight:650}.tip .d{color:var(--dn);font-weight:650}
 
 /* Трамп: стеклянная рамка, дымчатый фон, блок цитаты */
-.side{display:flex;flex-direction:column;gap:14px}
-.quote{flex:1 1 auto;min-height:150px;max-height:clamp(170px,30vh,300px);display:flex;padding:20px 22px 18px}
+.side{display:grid;grid-template-columns:clamp(170px,14vw,230px) minmax(0,1fr);gap:14px;align-items:stretch}
+.quote{min-height:0;display:flex;padding:20px 24px 18px;align-items:center}
 .quote::marker{content:none}
-.bin{overflow:auto;scrollbar-width:thin;flex:1;position:relative}
+.bin{overflow:auto;scrollbar-width:thin;flex:1;position:relative;max-height:100%}
 .bq::before{content:'“';display:block;height:22px;font:800 52px/1 var(--sans);color:var(--oil);opacity:.7;margin-bottom:2px}
-.bq{margin:0;font:500 17px/1.45 var(--sans);letter-spacing:-.01em;text-wrap:pretty}
+.bq{margin:0;max-width:80ch;font:500 clamp(17px,1.35vw,21px)/1.42 var(--sans);letter-spacing:-.01em;text-wrap:pretty}
 .bmeta{margin:12px 0 0;font:500 12.5px/1.5 var(--sans);color:var(--mut)}
 .bmeta a{color:var(--ink);text-decoration-color:var(--rim3);text-underline-offset:3px}
 .bmeta .u{color:var(--up);font-weight:700}.bmeta .d{color:var(--dn);font-weight:700}
@@ -149,29 +185,32 @@
 
 /* планшет */
 @media (max-width:1180px){
-  .stage{grid-template-columns:minmax(0,1fr);margin-top:0}
-  .side{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);order:-1}
-  .quote{max-height:none}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .side{grid-template-columns:clamp(150px,22vw,210px) minmax(0,1fr)}
+  .ch{grid-template-columns:minmax(0,1fr);min-height:0;gap:22px;padding:48px 0}
+  .fable{max-width:22ch}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plot{height:clamp(340px,58vh,560px)}
 }
 /* телефон: самостоятельное приложение, всё в одну колонку, крупные касания */
 @media (max-width:700px){
   html{scroll-padding-top:76px}
-  .hero{min-height:auto;align-items:flex-end}
+  .hero{min-height:max(620px,100svh);align-items:flex-end}
   #oil{height:62%;inset:0 0 auto 0}
   .hero::after{top:40%;height:auto;bottom:auto;height:24%}
-  .hero-in{padding-top:46vh;padding-bottom:36px}
+  .hero-in{padding-top:52vh;padding-bottom:40px}
   .title{font-size:clamp(58px,18vw,84px)}
   .sub{font-size:22px}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .kpi{min-width:0;padding:13px 14px}
-  .kpi b{font-size:26px}
-  .ks{font-size:11.5px}
-  .ctas{display:grid;grid-template-columns:1fr;gap:10px}
+  .live{gap:8px;padding:9px 14px 9px 12px;font-size:13px}
+  .live b{font-size:18px}
+  .ctas{display:grid;grid-template-columns:1fr;gap:10px;width:100%}
   .cta,.ghost{justify-content:center}
-  .side{grid-template-columns:minmax(0,1fr) 44%;gap:10px}
-  .quote{padding:14px;min-height:0}
+  .story{margin-top:0}
+  .ch{padding:40px 0}
+  .fable{font-size:clamp(23px,6.6vw,30px)}
+  .moral .fable{font-size:clamp(28px,8.4vw,38px)}
+  .big{font-size:clamp(56px,19vw,84px)}
+  .side{grid-template-columns:38% minmax(0,1fr);gap:10px}
+  .quote{padding:14px;min-height:0;align-items:flex-start}
   .bq{font-size:14.5px}
   .bq::before{font-size:40px;height:16px}
   .chart{padding:14px 10px 12px;border-radius:22px}
@@ -186,6 +225,7 @@
 }
 @media (prefers-reduced-motion:reduce){
   [data-reveal]{opacity:1;transform:none}
+  .ch[data-reveal] .ch-d{opacity:1;transform:none}
   #oil{transform:none}
   .cw span{padding-left:0}
 }
