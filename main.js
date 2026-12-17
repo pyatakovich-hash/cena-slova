@@ -68,19 +68,22 @@
     return out.sort((a, b) => a.ms - b.ms);
   }
 
+  // заголовок: трейдер, который верил Трампу. После каждого поста ставит на падение Brent (этого хочет Трамп)
+  // и выходит через 15 минут; комиссия брокера — около 3 центов с барреля за сделку
+  const FEE = 0.03;
   function lede() {
     const R = POSTS.filter(p => p.r != null), n = NPOST;
-    const md = R.reduce((s, p) => s + p.d, 0) / R.length, ct = Math.max(1, Math.round(Math.abs(md) * 100));
-    const up = Math.round((R.filter(p => p.r > 0).length / R.length) * 100);
+    let gross = 1000, net = 1000;
+    for (const p of R) { const a = p.d / (p.r / 100) || 90; gross *= 1 - p.r / 100; net *= (1 - p.r / 100) * (1 - FEE / a); }
+    const g = Math.round((gross / 1000 - 1) * 100);
     const lo = Math.min(...S.map(p => p[1])), hi = Math.max(...S.map(p => p[1]));
-    $('hl').textContent = 'Цена слова — ' + ct + ' ' + pl(ct, 'цент', 'цента', 'центов');
-    const dek = $('dek');
+    $('hl').textContent = 'Кто верил Трампу, ' + (g >= 0 ? 'заработал ' : 'потерял ') + Math.abs(g) + '%';
+    const dek = $('dek'), B = t => { const b = document.createElement('b'); b.textContent = t; return b; };
     dek.replaceChildren();
-    const b = document.createElement('b');
-    b.textContent = n + ' ' + pl(n, 'пост', 'поста', 'постов');
-    dek.append('С 28 февраля Трамп написал ', b, ' о нефти, Иране и Ормузском проливе. Через 15 минут после поста баррель Brent в среднем ' +
-      (md < 0 ? 'дешевел' : 'дорожал') + ' всего на ' + ct + ' ' + pl(ct, 'цент', 'цента', 'центов') + ', а в ' + up + '% случаев дорожал, хотя президенту нужна дешёвая нефть. Цену тем временем бросало от ' +
-      Math.round(lo) + ' до ' + Math.round(hi) + ' $: её двигали ракеты, танкеры и пролив, а не посты.');
+    dek.append('Трамп хочет дешёвую нефть. Если после каждого из его ', B(n + ' ' + pl(n, 'поста', 'постов', 'постов')),
+      ' о нефти и Иране ставить на падение Brent и выходить через 15 минут, 1000 $ превратятся в ', B(Math.round(gross).toLocaleString('ru-RU') + ' $'),
+      '. Но брокер возьмёт комиссию, и останется ', B(Math.round(net).toLocaleString('ru-RU') + ' $'),
+      '. Цену тем временем бросало от ' + Math.round(lo) + ' до ' + Math.round(hi) + ' $: её двигали ракеты, танкеры и пролив, а не посты.');
     const L = S[S.length - 1], P = priceAt(L[0] - D), ch = P ? (L[1] / P - 1) * 100 : null;
     $('nowP').textContent = nf(L[1]) + ' $';
     const c = $('nowC');
