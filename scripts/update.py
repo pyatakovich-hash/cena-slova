@@ -473,11 +473,98 @@ def yahoo_series(a, b, interval):
     return []
 
 
+CFD_PATH = os.path.join(DATA, 'brent_cfd.json')   # кэш часовых и 5-минутных баров CFD: прошлое не меняется
+
+
+def cfd_bars(ticks, size):
+    """[(конец минуты, close)] → [[начало бара в минутах от эпохи, close последней минуты бара]]."""
+    out = {}
+    for t, p in sorted(ticks):
+        m = int((t - dt.timedelta(microseconds=1)).timestamp()) // 60
+        out[m - m % size] = round(p, 2)
+    return sorted([k, v] for k, v in out.items())
+
+
+def update_cfd(now, months_budget=3, days_budget=30):
+    """Часовой ряд Yahoo (BZ=F) в европейские часы иногда показывает другой месяц контракта: цена на 3–6 часов
+    проваливается или подскакивает на 5–10 % и возвращается (например, 22–24 июля). Поэтому прошлое берём у CFD:
+    завершённые месяцы — минутки HistData, остальные завершённые дни — минутные свечи Dukascopy.
+    Это те же источники, что и у окон вокруг постов. Каждый запуск докачивает немного и кэширует."""
+    cache = load_json(CFD_PATH, {})
+    months, days = cache.setdefault('months', {}), cache.setdefault('days', {})
+    missing = cache.setdefault('hd_missing', [])   # месяцы, которых у HistData нет: их добираем днями Dukascopy
+    first = parse(SINCE + 'T00:00:00Z') - dt.timedelta(days=2)
+    y, m = first.year, first.month
+    while (y, m) < (now.year, now.month) and months_budget > 0:
+        key = f'{y}-{m:02d}'
+        if key not in months and key not in missing:
+            months_budget -= 1
+            try:
+                got = histdata_month(y, m)
+            except Exception as e:
+                got = None
+                note(f'cfd histdata {key}: {type(e).__name__}: {e}')
+            if got:
+                months[key] = {'h1': cfd_bars(got.items(), 60), 'src': 'histdata'}
+                for k in [k for k in days if k[:7] == key]:
+                    del days[k]
+            else:
+                missing.append(key)
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    d = first.date()
+    while now - dt.datetime(d.year, d.month, d.day, tzinfo=dt.timezone.utc) >= dt.timedelta(days=1) + DUKA_LAG and days_budget > 0:
+        key, mk = d.isoformat(), d.isoformat()[:7]
+        if mk not in months and key not in days and (mk in missing or mk == f'{now.year}-{now.month:02d}'):
+            days_budget -= 1
+            try:
+                got = duka_day(d)
+                if got is not None:
+                    f = scale_factor([p for _, p in got]) if got else 1
+                    ticks = [(t, p / f) for t, p in got]
+                    days[key] = {'h1': cfd_bars(ticks, 60), 'm5': cfd_bars(ticks, 5), 'src': 'dukascopy'}
+            except Exception as e:
+                note(f'cfd dukascopy {key}: {type(e).__name__}: {e}')
+                days_budget = min(days_budget, 3)
+        d += dt.timedelta(days=1)
+    # 5-минутки нужны только за последние две недели
+    for key, v in days.items():
+        if 'm5' in v and parse(key + 'T00:00:00Z') < now - dt.timedelta(days=16):
+            del v['m5']
+    with open(CFD_PATH, 'w', encoding='utf-8') as f:
+        json.dump(cache, f, separators=(',', ':'))
+    stats['cfd'] = {'months': len(months), 'days': len(days)}
+    return months, days
+
+
+def with_cfd(rows, months, days, key):
+    """Бары Yahoo внутри месяцев и дней, которые есть у CFD, заменяем барами CFD; Yahoo остаётся только там, где CFD нет."""
+    def covered(minute):
+        t = dt.datetime.fromtimestamp(minute * 60, dt.timezone.utc)
+        d = t.date().isoformat()
+        return (key == 'h1' and d[:7] in months) or (d in days and key in days[d])
+    out = {r[0]: r[1] for r in rows if not covered(r[0])}
+    if key == 'h1':
+        for v in months.values():
+            out.update(v['h1'])
+    for d, v in days.items():
+        if not (key == 'h1' and d[:7] in months):
+            out.update(v.get(key, []))
+    return sorted([k, v] for k, v in out.items())
+
+
 def update_series(now):
-    """data/brent.json для вкладки «Обзор»: часовые бары с начала выборки и 5-минутки за две недели."""
+    """data/brent.json для графика: часовые бары с начала выборки и 5-минутки за две недели."""
     path = os.path.join(DATA, 'brent.json')
     old = load_json(path, {})
-    out = {'updated': iso(now), 'source': 'Yahoo Finance, фьючерс Brent (BZ=F)'}
+    try:
+        months, days = update_cfd(now)
+    except Exception as e:
+        months, days = {}, {}
+        note(f'cfd: {type(e).__name__}: {e}')
+    src = 'Yahoo Finance, фьючерс Brent (BZ=F)'
+    if months or days:
+        src = 'CFD на Brent: HistData и Dukascopy; последние часы — Yahoo Finance, фьючерс BZ=F'
+    out = {'updated': iso(now), 'source': src}
     jobs = (('h1', '1h', parse(SINCE + 'T00:00:00Z') - dt.timedelta(days=2)),
             ('m5', '5m', now - dt.timedelta(days=14)))
     for key, iv, a in jobs:
@@ -487,7 +574,13 @@ def update_series(now):
             rows = []
             note(f'brent {iv}: {type(e).__name__}: {e}')
         # храним минуты от эпохи и цену с центами: так файл в разы меньше
-        out[key] = [[t // 60, round(c, 2)] for t, c in rows] or old.get(key) or []
+        rows = [[t // 60, round(c, 2)] for t, c in rows] or old.get(key) or []
+        if key == 'm5':
+            lo = int(a.timestamp()) // 60
+            rows = [r for r in with_cfd(rows, months, days, key) if r[0] >= lo]
+        else:
+            rows = with_cfd(rows, months, days, key)
+        out[key] = rows
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(out, f, separators=(',', ':'))
     stats['series'] = {k: len(out[k]) for k in ('h1', 'm5')}
