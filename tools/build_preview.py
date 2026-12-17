@@ -6,7 +6,7 @@ outs = sys.argv[2:] or [os.path.join(ROOT, '_preview.html'), os.path.join(ROOT, 
 ev = json.load(open(src))
 ev['events'] = [e for e in ev['events'] if e.get('prices') and any(v is not None for v in e['prices']['values'])]
 words = json.load(open(os.path.join(ROOT, 'data', 'words.json')))
-html = open(os.path.join(ROOT, 'index.html')).read()
+html = open(os.path.join(ROOT, 'lab.html')).read()
 dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 emb = ('<script id="cs-data" type="application/json">' + dump(ev) + '</script>\n'
        '<script id="cs-words" type="application/json">' + dump(words) + '</script>')

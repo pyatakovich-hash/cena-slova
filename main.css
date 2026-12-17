@@ -1,0 +1,143 @@
+/* Главная «Цена слова»: газетная полоса. Один большой график Brent слева, карикатура Трампа справа.
+   Бумага и чёрная краска, один цветовой акцент — оранжевый Трампа: им отмечены посты и бегунок реплея. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#faf7f2,#141210);--ink:light-dark(#141414,#efe9df);--mut:light-dark(#5e5850,#a79f93);
+  --hair:light-dark(rgba(20,20,20,.12),rgba(239,233,223,.14));--card:light-dark(#fff,#1d1a17);--pan:light-dark(#efe7da,#2a251f);
+  --acc:#ff7800;--up:light-dark(#c62f2a,#ff6b5e);--dn:light-dark(#2768a3,#6cb2f0);
+  --disp:'Playfair Display',Georgia,'Times New Roman',serif;--ser:'PT Serif',Georgia,serif;--sans:Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--ser);overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin-inline:auto;padding-inline:max(3.5vw,16px)}
+
+/* шапка */
+.mast{border-bottom:4px double var(--ink)}
+.mrow{display:flex;align-items:center;gap:12px 24px;min-height:68px;flex-wrap:wrap}
+.logo{font:900 30px/1 var(--disp);letter-spacing:-.01em;text-decoration:none;margin-right:auto}
+.issue{margin:0;font:400 14px var(--sans);color:var(--mut)}
+.mctl{display:flex;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--ink);border-radius:2px;background:transparent;font:500 14px var(--sans);cursor:pointer;list-style:none;white-space:nowrap}
+.chip::-webkit-details-marker{display:none}
+#snd[aria-pressed=false]{color:var(--mut);border-color:var(--hair);text-decoration:line-through}
+.more{position:relative}
+.more summary::after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.more[open] summary::after{transform:translateY(1px) rotate(-135deg)}
+.more[open] summary{background:var(--ink);color:var(--bg)}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:flex;flex-direction:column;min-width:250px;background:var(--card);border:1px solid var(--ink);box-shadow:6px 6px 0 var(--hair);padding:6px 0}
+.menu a{font:500 15px var(--sans);text-decoration:none;padding:11px 16px}
+.menu a:hover,.menu a:focus-visible{background:var(--pan);outline:none}
+.menu a:last-child{border-top:1px solid var(--hair);margin-top:4px;color:var(--mut)}
+
+/* заголовок */
+.lede{padding:clamp(22px,3.4vw,40px) 0 clamp(14px,2vw,22px);max-width:880px}
+.kick{margin:0 0 10px;font:600 14px var(--sans);color:var(--acc)}
+h1{margin:0;font:800 clamp(38px,5.4vw,62px)/1.02 var(--disp);letter-spacing:-.015em;text-wrap:balance}
+.dek{margin:14px 0 0;font:400 clamp(17px,1.5vw,20px)/1.5 var(--ser);color:var(--ink);max-width:62ch;text-wrap:pretty}
+.dek b{font-weight:700}
+
+/* полоса: график + Трамп */
+.page{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,350px);gap:clamp(18px,3vw,40px);align-items:end;border-top:1px solid var(--ink);padding-top:16px}
+.chart{margin:0}
+.chead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:6px}
+.now{display:flex;align-items:baseline;gap:10px;font-family:var(--sans)}
+.now b{white-space:nowrap;font:800 30px/1 var(--disp);font-variant-numeric:lining-nums tabular-nums}
+.now span{font-size:14px;color:var(--mut)}
+.now .u{color:var(--up)}.now .d{color:var(--dn)}
+.cbtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border-bottom:1px solid var(--hair)}
+.seg button{min-height:42px;padding:0 12px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;font:500 14px var(--sans);color:var(--mut);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.play{min-height:42px;padding:0 18px;border:0;border-radius:2px;background:var(--ink);color:var(--bg);font:600 14px var(--sans);cursor:pointer;white-space:nowrap}
+.play:hover{background:var(--acc);color:#141414}
+.plot{position:relative;height:clamp(340px,60vh,600px);touch-action:pan-y;outline:none;cursor:crosshair;user-select:none}
+.plot.drag{cursor:grabbing}
+.plot>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:8px;font:400 13px var(--sans);color:var(--mut);min-height:22px}
+.k{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.k.kn{width:1px;height:12px;border-radius:0;border-left:1.5px dashed var(--mut);background:none;margin-left:8px}
+:is(.chip,.seg button,.play,.plot,.panel):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* знаки на графике */
+#svg text{font-family:var(--sans);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.gl{stroke:var(--hair)}
+.base{stroke:var(--ink);stroke-width:1}
+.yt,.xt{fill:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.ln{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.gap{fill:none;stroke:var(--mut);stroke-width:1.2;stroke-dasharray:2 4}
+.ar{fill:var(--ink);opacity:.045}
+.rug{stroke:var(--acc);stroke-width:1.5;opacity:.75}
+.pd{fill:var(--acc);stroke:var(--bg);stroke-width:1.5}
+.pd.hot{stroke:var(--ink);stroke-width:2}
+.an{font-size:12.5px;fill:var(--ink)}
+.an .q{font-family:var(--ser);font-style:italic;font-size:14px}
+.an .r{font-weight:600}
+.an .r.u{fill:var(--up)}.an .r.d{fill:var(--dn)}
+.ll{stroke:var(--ink);stroke-width:1}
+.evl{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 4;opacity:.7}
+.evt{font-size:11.5px;fill:var(--mut);font-weight:500}
+.last{fill:var(--ink)}
+.lastt{font-size:12px;font-weight:700;fill:var(--ink)}
+.xh{stroke:var(--ink);stroke-width:1;opacity:.35}
+.hd{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.ph{fill:var(--acc);stroke:var(--ink);stroke-width:2}
+.phl{stroke:var(--acc);stroke-width:1.5}
+.tip{position:absolute;top:0;left:0;z-index:5;pointer-events:none;background:var(--card);border:1px solid var(--ink);padding:9px 12px;font:400 13px/1.4 var(--sans);width:max-content;max-width:280px;box-shadow:4px 4px 0 var(--hair)}
+.tip b{display:block;font:700 16px var(--sans)}
+.tip i{display:block;font:italic 15px/1.4 var(--ser);margin:4px 0}
+.tip .m{color:var(--mut)}
+.tip .u{color:var(--up);font-weight:600}.tip .d{color:var(--dn);font-weight:600}
+
+/* Трамп */
+.side{display:flex;flex-direction:column;gap:16px;margin-bottom:30px}
+.bubble{position:relative;background:var(--card);border:1.5px solid var(--ink);min-height:110px;max-height:clamp(170px,26vh,230px);display:flex;padding:14px 16px}
+.bubble::after,.bubble::before{content:'';position:absolute;left:50%;border:14px solid transparent;border-bottom:0;margin-left:-14px}
+.bubble::before{bottom:-15px;border-top-color:var(--ink)}
+.bubble::after{bottom:-12.5px;border-top-color:var(--card)}
+.bin{overflow:auto;scrollbar-width:thin;flex:1}
+.bq{margin:0;font:italic 400 17px/1.42 var(--ser);text-wrap:pretty}
+.bmeta{margin:8px 0 0;font:400 12.5px/1.4 var(--sans);color:var(--mut)}
+.bmeta a{color:var(--ink)}
+.bmeta .u{color:var(--up);font-weight:600}.bmeta .d{color:var(--dn);font-weight:600}
+.panel{position:relative;display:block;width:100%;aspect-ratio:320/340;padding:0;border:1.5px solid var(--ink);background:var(--pan);overflow:hidden;cursor:pointer}
+.panel svg{display:block;width:100%;height:100%}
+#pres .bg{fill:var(--pan)}
+#pres .halo{fill:light-dark(#e4d8c4,#3a3229)}
+#pres[data-mood] #tint{fill:var(--ink);opacity:0}
+#pres[data-mood=pleased] #tint{fill:#2768a3;opacity:.08}
+#pres[data-mood=joy] #tint{fill:#2768a3;opacity:.15}
+#pres[data-mood=uneasy] #tint,#pres[data-mood=nervous] #tint{fill:#ff7800;opacity:.12}
+#pres[data-mood=shock] #tint{fill:#c62f2a;opacity:.12}
+.chyron{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:stretch;height:30px;background:var(--ink);color:var(--bg);font:600 12.5px/30px var(--sans);transform:translateY(100%);transition:transform .35s ease}
+.chyron.on{transform:none}
+.chyron b{flex:none;padding:0 10px;background:var(--acc);color:#141414;font-weight:700}
+.cw{flex:1;overflow:hidden;white-space:nowrap}
+.cw span{display:inline-block;padding-left:100%;animation:crawl 16s linear infinite}
+@keyframes crawl{to{transform:translateX(-100%)}}
+
+/* подвал */
+.method{margin-top:clamp(28px,4vw,48px);padding:18px 0 40px;border-top:1px solid var(--ink);display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 32px}
+.method h2{margin:0;font:800 22px/1.2 var(--disp)}
+.method p{margin:0 0 10px;max-width:70ch;font-size:16px}
+.method .srcs{grid-column:2;font:400 13px/1.55 var(--sans);color:var(--mut)}
+
+@media (max-width:900px){
+  .page{grid-template-columns:minmax(0,1fr) minmax(220px,300px)}
+}
+@media (max-width:700px){
+  .issue{display:none}
+  .page{grid-template-columns:minmax(0,1fr)}
+  .side{flex-direction:row-reverse;align-items:flex-end;gap:12px;margin:0}
+  .panel{flex:0 0 44%}
+  .bubble{flex:1;height:auto;max-height:none;aspect-ratio:auto;align-self:stretch;margin-bottom:0}
+  .bubble::before,.bubble::after{left:auto;top:auto;bottom:36px;border:12px solid transparent;border-left:0;margin:0}
+  .bubble::before{left:-13px;border-right-color:var(--ink)}
+  .bubble::after{left:-10.5px;border-right-color:var(--card)}
+  .bq{font-size:15px}
+  .plot{height:clamp(300px,52vh,440px)}
+  .method{grid-template-columns:minmax(0,1fr)}
+  .method .srcs{grid-column:1}
+}
+@media (prefers-reduced-motion:reduce){.cw span{animation:none;padding-left:0}.chyron{transition:none}}

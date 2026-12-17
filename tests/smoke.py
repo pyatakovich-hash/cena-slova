@@ -9,7 +9,7 @@ import asyncio, json, sys
 from playwright.async_api import async_playwright
 
 BASE = 'http://127.0.0.1:8766/'
-PAGES = ['index.html', '_preview.html']   # сайт грузит данные отдельными запросами, превью — встроенными
+PAGES = ['lab.html', '_preview.html']   # сайт грузит данные отдельными запросами, превью — встроенными
 VIEWS = ['price', 'stack', 'topics', 'clock', 'week', 'sum', 'wall', 'test']
 RANGES = ['День', 'Неделя', 'Месяц', '3 месяца', 'Всё']
 TABS = ['overview', 'air', 'rating', 'game', 'words', 'calendar']

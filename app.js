@@ -1120,7 +1120,7 @@ pl.addEventListener('click', () => {
   updBtn();
 });
 {
-  const mb = document.getElementById('mus'),
+  const mb = document.getElementById('mus') || document.createElement('button'),
     lbl = () => {
       mb.textContent = 'Музыка: ' + (music === 'techno' ? 'техно' : 'гитара');
     };

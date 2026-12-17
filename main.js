@@ -1,0 +1,477 @@
+// Главная: заголовок из данных, большой график Brent с постами и громкими событиями, реплей с Трампом.
+{
+  const $ = id => document.getElementById(id);
+  const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+    MONN = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
+    MONG = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const H = 3600e3, D = 24 * H, MSK = 3 * H;
+  const nf = (v, d = 2) => v.toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const sg = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v), d);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const cut = (s, n) => (s.length > n ? s.slice(0, n).replace(/[\s,.;:—-]+\S*$/, '') + '…' : s);
+  const pl = (n, a, b, c) => { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k >= 2 && k <= 4 ? b : c; };
+  const mk = ms => new Date(ms + MSK);
+  const hm = ms => { const d = mk(ms); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
+  const dm = ms => { const d = mk(ms); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
+  const tidy = s => (s || '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
+  const inQ = t => '«' + t.replace(/«/g, '„').replace(/»/g, '“') + '»';
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  const plot = $('plot'), svg = $('svg'), tip = $('tip'), playB = $('play'), seg = $('seg');
+  let S = [], POSTS = [], NPOST = 0, NEWS = [], OV = { t0: 0, t1: 1 }, EXT = [0, 1], G = null, hot = null, rng = 'all';
+  const RP = { on: false, t: null, last: 0, wait: 0, done: new Set(), news: new Set(), say: null, mood: 'calm' };
+
+  /* ---------- данные ---------- */
+  const get = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  Promise.all([get('data/brent.json'), get('data/events.json'), get('data/context.json')]).then(([b, e, c]) => {
+    if (!b || !b.h1) { $('dek').textContent = 'Не удалось загрузить котировки. Обновите страницу.'; return; }
+    const h1 = b.h1.map(p => [p[0] * 60e3, p[1]]), m5 = (b.m5 || []).map(p => [p[0] * 60e3, p[1]]);
+    const cutT = m5.length ? m5[0][0] : Infinity;
+    S = h1.filter(p => p[0] < cutT).concat(m5);
+    POSTS = posts((e && e.events) || []);
+    NPOST = ((e && e.events) || []).filter(v => v.type === 'post').length;
+    NEWS = ((c && c.events) || []).filter(v => v.loud).map(v => ({ ms: Date.parse(v.date + 'T12:00:00Z'), short: v.short || v.title, title: v.title, text: v.text, url: v.url }));
+    EXT = [S[0][0], S[S.length - 1][0]];
+    if (b.updated) $('issue').textContent = 'Обновлено ' + mk(Date.parse(b.updated)).getUTCDate() + ' ' + MONG[mk(Date.parse(b.updated)).getUTCMonth()] + ', ' + hm(Date.parse(b.updated));
+    lede();
+    setRange('all');
+    const big = POSTS.filter(p => p.r != null).sort((a, b) => Math.abs(b.r) - Math.abs(a.r))[0];
+    if (big) say(big, false);
+  });
+
+  // реакция: где была цена через 15 минут после фразы (минутки вокруг каждого события)
+  function posts(evs) {
+    const out = [];
+    for (const e of evs) {
+      if (!e.prices || !e.phrases || !e.phrases.length) continue;
+      const v = e.prices.values || [], st = e.prices.step || 60, t0 = Date.parse(e.prices.start);
+      for (const ph of e.phrases) {
+        const ms = Date.parse(ph.time), i0 = Math.round((ms - t0) / (st * 1000));
+        let r = null, d = null;
+        const a = v[i0];
+        if (!e.closed && a != null) {
+          let k = Math.min(i0 + Math.round(900 / st), v.length - 1);
+          while (k > i0 && v[k] == null) k--;
+          if (k > i0) { d = v[k] - a; r = (v[k] / a - 1) * 100; }
+        }
+        const ru = tidy(ph.text_ru || ph.text);
+        if (!ru) continue;
+        out.push({ ms, ru, en: tidy(ph.text), id: e.id, url: e.url, type: e.type, title: e.title, r, d });
+      }
+    }
+    return out.sort((a, b) => a.ms - b.ms);
+  }
+
+  function lede() {
+    const R = POSTS.filter(p => p.r != null), n = NPOST;
+    const md = R.reduce((s, p) => s + p.d, 0) / R.length, ct = Math.max(1, Math.round(Math.abs(md) * 100));
+    const up = Math.round((R.filter(p => p.r > 0).length / R.length) * 100);
+    const lo = Math.min(...S.map(p => p[1])), hi = Math.max(...S.map(p => p[1]));
+    $('hl').textContent = 'Цена слова — ' + ct + ' ' + pl(ct, 'цент', 'цента', 'центов');
+    const dek = $('dek');
+    dek.replaceChildren();
+    const b = document.createElement('b');
+    b.textContent = n + ' ' + pl(n, 'пост', 'поста', 'постов');
+    dek.append('С 28 февраля Трамп написал ', b, ' о нефти, Иране и Ормузском проливе. Через 15 минут после поста баррель Brent в среднем ' +
+      (md < 0 ? 'дешевел' : 'дорожал') + ' всего на ' + ct + ' ' + pl(ct, 'цент', 'цента', 'центов') + ', а в ' + up + '% случаев дорожал, хотя президенту нужна дешёвая нефть. Цену тем временем бросало от ' +
+      Math.round(lo) + ' до ' + Math.round(hi) + ' $: её двигали ракеты, танкеры и пролив, а не посты.');
+    const L = S[S.length - 1], P = priceAt(L[0] - D), ch = P ? (L[1] / P - 1) * 100 : null;
+    $('nowP').textContent = nf(L[1]) + ' $';
+    const c = $('nowC');
+    c.className = ch > 0 ? 'u' : ch < 0 ? 'd' : '';
+    c.textContent = (ch != null ? sg(ch) + '% за сутки · ' : '') + 'Brent, ' + dm(L[0]) + ', ' + hm(L[0]);
+  }
+
+  /* ---------- шкалы ---------- */
+  function lb(a, t) { let l = 0, h = a.length; while (l < h) { const m = (l + h) >> 1; if (a[m][0] < t) l = m + 1; else h = m; } return l; }
+  function priceAt(t) { const i = lb(S, t + 1) - 1; return i >= 0 ? S[i][1] : null; }
+  function nice(lo, hi, n) {
+    const raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw) || 10 * p;
+    const out = [];
+    for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6));
+    return { out, step };
+  }
+  // деления времени по московским суткам и месяцам
+  function xticks(t0, t1, maxN) {
+    const span = t1 - t0, steps = [[H, 'h'], [3 * H, 'h'], [6 * H, 'h'], [12 * H, 'h'], [D, 'd'], [2 * D, 'd'], [7 * D, 'w'], [1, 'm'], [2, 'm'], [3, 'm']];
+    for (const [st, kind] of steps) {
+      let n;
+      if (kind === 'm') n = span / (30.4 * D * st); else n = span / st;
+      if (n > maxN) continue;
+      const out = [];
+      if (kind === 'm') {
+        const d = mk(t0);
+        let y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
+        for (;;) {
+          if (m > 11) { y++; m -= 12; }
+          const t = Date.UTC(y, m, 1) - MSK;
+          if (t > t1) break;
+          if (m % st === 0 || st === 1) out.push([t, m === 0 ? MONN[0] + ' ' + y : MONN[m]]);
+          m += 1;
+        }
+      } else if (kind === 'w') {
+        let t = Math.ceil((t0 + MSK - 4 * D) / (7 * D)) * 7 * D + 4 * D - MSK; // понедельники
+        for (; t <= t1; t += 7 * D) out.push([t, dm(t)]);
+      } else {
+        let t = Math.ceil((t0 + MSK) / st) * st - MSK;
+        for (; t <= t1; t += st) {
+          const midnight = (t + MSK) % D === 0;
+          out.push([t, kind === 'd' || midnight ? dm(t) : hm(t)]);
+        }
+      }
+      return out;
+    }
+    return [];
+  }
+
+  /* ---------- рисование ---------- */
+  function visible() {
+    const { t0, t1 } = OV, W = plot.clientWidth;
+    const i0 = Math.max(0, lb(S, t0) - 1), i1 = Math.min(S.length, lb(S, t1) + 1);
+    const bucket = (t1 - t0) / Math.max(120, (W - 60) / 2);
+    const pts = [];
+    let key = null;
+    for (let i = i0; i < i1; i++) {
+      const p = S[i], k = Math.floor((p[0] - t0) / bucket);
+      if (k === key) pts[pts.length - 1] = p; else { pts.push(p); key = k; }
+    }
+    return { pts, bucket };
+  }
+  function draw() {
+    if (!S.length) return;
+    const W = plot.clientWidth, Hh = plot.clientHeight, narrow = W < 520;
+    const m = { l: 4, r: narrow ? 40 : 50, t: 46, b: 28 };
+    const iw = W - m.l - m.r, ih = Hh - m.t - m.b, { t0, t1 } = OV, span = t1 - t0;
+    const { pts, bucket } = visible();
+    const inR = pts.filter(p => p[0] >= t0 && p[0] <= t1);
+    let lo = Math.min(...inR.map(p => p[1])), hi = Math.max(...inR.map(p => p[1]));
+    if (!isFinite(lo)) { lo = 60; hi = 120; }
+    const pad = Math.max((hi - lo) * 0.08, 0.15);
+    lo -= pad; hi += pad * 1.4;
+    const yt = nice(lo, hi, ih > 380 ? 6 : 4).out;
+    const x = t => m.l + ((t - t0) / span) * iw, y = v => m.t + (1 - (v - lo) / (hi - lo)) * ih;
+    const xT = x, yT = y, upto = RP.t != null ? RP.t : t1, xp = x(clamp(upto, t0, t1));
+    G = { x, y, m, iw, ih, lo, hi, narrow };
+    let s = '<defs><clipPath id="cp"><rect x="' + m.l + '" y="0" width="' + Math.max(0, xp - m.l) + '" height="' + Hh + '"/></clipPath>' +
+      '<clipPath id="cpa"><rect x="' + m.l + '" y="0" width="' + iw + '" height="' + Hh + '"/></clipPath></defs>';
+    // сетка и шкала цены справа
+    for (const v of yt) s += '<line class="gl" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + yT(v).toFixed(1) + '" y2="' + yT(v).toFixed(1) + '"/>' +
+      '<text class="yt" x="' + (m.l + iw + 8) + '" y="' + (yT(v) + 4).toFixed(1) + '">' + nf(v, v % 1 ? (hi - lo < 3 ? 2 : 1) : 0) + '</text>';
+    s += '<line class="base" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih) + '"/>';
+    for (const [t, l] of xticks(t0, t1, Math.max(3, Math.floor(iw / (narrow ? 70 : 95))))) {
+      const X = xT(t);
+      if (X < m.l + 14 || X > m.l + iw - 14) continue;
+      s += '<line class="base" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih + 5) + '"/>' +
+        '<text class="xt" x="' + X.toFixed(1) + '" y="' + (m.t + ih + 19) + '" text-anchor="middle">' + esc(l) + '</text>';
+    }
+    // громкие события: пунктир и подпись сверху в одну-две строки
+    const rows = [[], []];
+    for (const e of NEWS) {
+      if (e.ms < t0 || e.ms > t1) continue;
+      const X = xT(e.ms), shown = e.ms <= upto;
+      s += '<line class="evl" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + (m.t - 30) + '" y2="' + (m.t + ih) + '" opacity="' + (shown ? 0.7 : 0.15) + '"/>';
+      const w = e.short.length * 6.9 + 14;
+      const fit = r => rows[r].every(([a, b]) => X + w < a || X > b) && X + w < m.l + iw + m.r;
+      const r = fit(0) ? 0 : fit(1) ? 1 : -1;
+      if (r < 0) continue;
+      rows[r].push([X - 2, X + w]);
+      if (shown) s += '<text class="evt" x="' + (X + 4).toFixed(1) + '" y="' + (m.t - 30 + 10 + r * 14) + '">' + esc(e.short) + '</text>';
+    }
+    // линия цены: разрывы на выходных пунктиром
+    const gapLim = Math.max(8 * H, bucket * 5);
+    let d = '', gd = '', area = '';
+    for (let i = 0; i < pts.length; i++) {
+      const X = xT(pts[i][0]).toFixed(1), Y = yT(pts[i][1]).toFixed(1);
+      if (i && pts[i][0] - pts[i - 1][0] > gapLim) {
+        gd += 'M' + xT(pts[i - 1][0]).toFixed(1) + ',' + yT(pts[i - 1][1]).toFixed(1) + 'L' + X + ',' + Y;
+        d += 'M' + X + ',' + Y;
+      } else d += (i ? 'L' : 'M') + X + ',' + Y;
+      area += (i ? 'L' : 'M') + X + ',' + Y;
+    }
+    if (pts.length) area += 'L' + xT(pts[pts.length - 1][0]).toFixed(1) + ',' + (m.t + ih) + 'L' + xT(pts[0][0]).toFixed(1) + ',' + (m.t + ih) + 'Z';
+    s += '<g clip-path="url(#cpa)"><g clip-path="url(#cp)"><path class="ar" d="' + area + '"/><path class="gap" d="' + gd + '"/><path class="ln" d="' + d + '"/></g></g>';
+    // посты: «гребёнка» внизу + точки на линии (все, если их немного, иначе самые громкие)
+    const P = POSTS.filter(p => p.ms >= t0 && p.ms <= t1), many = P.length > 40;
+    const top = P.filter(p => p.r != null).sort((a, b) => Math.abs(b.r) - Math.abs(a.r));
+    const dots = many ? top.slice(0, narrow ? 4 : 7) : P.slice();
+    const annN = narrow ? 1 : many ? 3 : 2, ann = new Set();
+    for (const p of top) { if (ann.size >= annN) break; if ([...ann].every(q => Math.abs(q.ms - p.ms) > span * 0.06)) ann.add(p); }
+    if (many) for (const p of ann) if (!dots.includes(p)) dots.push(p);
+    let rug = '';
+    for (const p of P) if (p.ms <= upto) rug += 'M' + xT(p.ms).toFixed(1) + ',' + (m.t + ih - 1) + 'v-9';
+    s += '<path class="rug" d="' + rug + '"/>';
+    G.dots = [];
+    const boxes = [];
+    for (const p of dots) {
+      if (p.ms > upto) continue;
+      const X = xT(p.ms), v = priceAt(p.ms);
+      if (v == null) continue;
+      const Y = yT(v);
+      G.dots.push({ p, X, Y });
+      boxes.push([X - 6, Y - 6, X + 6, Y + 6]);
+    }
+    const linePts = pts.map(q => [xT(q[0]), yT(q[1])]);
+    // сначала ищем место, где подпись не задевает линию; если такого нет, подпись ложится поверх с ореолом
+    const hits = (b, loose) => boxes.some(o => !(b[2] < o[0] || b[0] > o[2] || b[3] < o[1] || b[1] > o[3])) ||
+      (!loose && linePts.some(([a, c]) => a > b[0] - 4 && a < b[2] + 4 && c > b[1] - 4 && c < b[3] + 4)) || b[0] < m.l || b[2] > m.l + iw || b[1] < m.t - 4 || b[3] > m.t + ih - 12;
+    let annS = '';
+    for (const g of G.dots) {
+      if (!ann.has(g.p)) continue;
+      const q = inQ(cut(g.p.ru, narrow ? 22 : 34)), r2 = 'через 15 мин ' + sg(g.p.r) + '% · ' + dm(g.p.ms);
+      const w = Math.max(q.length * 6.9, r2.length * 6.4) + 6, h = 36;
+      // ищем ближайшее свободное место: сначала выше точки, потом ниже, со сдвигом влево-вправо
+      const cand = [];
+      for (let k = 1; k <= 24; k++) for (const sgn of [-1, 1]) for (const dx of [-w / 2, -w - 8, 8]) cand.push([dx, sgn < 0 ? -h - 10 - k * 12 : 10 + k * 12 - 12, k]);
+      cand.sort((p, q) => p[2] - q[2]);
+      let best = null;
+      for (const [dx, dy] of cand) {
+        const b = [g.X + dx, g.Y + dy, g.X + dx + w, g.Y + dy + h];
+        if (!hits(b, false)) { best = b; break; }
+      }
+      if (!best) for (const [dx, dy] of cand.slice(0, 12)) { const b = [g.X + dx, g.Y + dy, g.X + dx + w, g.Y + dy + h]; if (!hits(b, true)) { best = b; break; } }
+      if (best) {
+        const b = best, dy = b[1] - g.Y;
+        boxes.push(b);
+        const ax = clamp(g.X, b[0] + 2, b[2] - 2), ay = dy < 0 ? b[3] - 2 : b[1];
+        annS += '<line class="ll" x1="' + g.X.toFixed(1) + '" y1="' + (g.Y + (dy < 0 ? -5 : 5)).toFixed(1) + '" x2="' + ax.toFixed(1) + '" y2="' + ay.toFixed(1) + '"/>' +
+          '<text class="an" x="' + (b[0] + 3).toFixed(1) + '" y="' + (b[1] + 14).toFixed(1) + '"><tspan class="q">' + esc(q) + '</tspan><tspan class="r ' + (g.p.r > 0 ? 'u' : 'd') + '" x="' + (b[0] + 3).toFixed(1) + '" dy="17">' + esc(r2) + '</tspan></text>';
+      }
+    }
+    s += annS;
+    for (const g of G.dots) s += '<circle class="pd' + (g.p === hot ? ' hot' : '') + '" cx="' + g.X.toFixed(1) + '" cy="' + g.Y.toFixed(1) + '" r="' + (g.p === hot ? 6 : many ? 5 : 4) + '"/>';
+    // последняя цена или бегунок реплея
+    if (RP.t != null && RP.t < t1) {
+      const v = priceAt(RP.t);
+      if (v != null) s += '<line class="phl" x1="' + xp.toFixed(1) + '" x2="' + xp.toFixed(1) + '" y1="' + yT(v).toFixed(1) + '" y2="' + (m.t + ih) + '"/><circle class="ph" cx="' + xp.toFixed(1) + '" cy="' + yT(v).toFixed(1) + '" r="6"/>';
+    } else if (pts.length && S[S.length - 1][0] <= t1 + bucket) {
+      const L = S[S.length - 1], Y = yT(L[1]);
+      s += '<circle class="last" cx="' + xT(L[0]).toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="3.5"/><text class="lastt" x="' + (m.l + iw + 8) + '" y="' + (Y + 4).toFixed(1) + '">' + nf(L[1], 1) + '</text>';
+    }
+    s += '<g id="hov"></g>';
+    svg.innerHTML = s;
+    if (hov) hover(hov.x, hov.y);
+  }
+
+  /* ---------- подсказки и выбор поста ---------- */
+  let hov = null;
+  function near(px, py) {
+    if (!G) return null;
+    let best = null, bd = 13;
+    for (const g of G.dots) { const d = Math.hypot(g.X - px, g.Y - py); if (d < bd) { bd = d; best = g.p; } }
+    if (!best && py > G.m.t + G.ih - 22 && py < G.m.t + G.ih + 4) {
+      let dx = 7;
+      for (const p of POSTS) {
+        if (p.ms < OV.t0 || p.ms > OV.t1 || (RP.t != null && p.ms > RP.t)) continue;
+        const d = Math.abs(G.x(p.ms) - px);
+        if (d < dx) { dx = d; best = p; }
+      }
+    }
+    return best;
+  }
+  function hover(px, py) {
+    const g = $('hov');
+    if (!G || !g) return;
+    const { m, iw, ih, x, y } = G;
+    if (px < m.l || px > m.l + iw) { leave(); return; }
+    const p = near(px, py), t = p ? p.ms : OV.t0 + ((px - m.l) / iw) * (OV.t1 - OV.t0), v = priceAt(t);
+    if (v == null) return;
+    const X = x(t), Y = y(v);
+    g.innerHTML = '<line class="xh" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/><circle class="hd" cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="4.5"/>';
+    tip.replaceChildren();
+    const add = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = txt; tip.append(e); return e; };
+    if (p) {
+      add('span', 'm', dm(p.ms) + ', ' + hm(p.ms) + (p.type === 'speech' ? ' · выступление' : ' · Truth Social'));
+      add('i', '', inQ(cut(p.ru, 150)));
+      if (p.r != null) add('span', p.r > 0 ? 'u' : 'd', 'Через 15 минут нефть ' + sg(p.r) + '% (' + sg(p.d * 100, 0) + ' ¢)');
+      else add('span', 'm', 'Биржа была закрыта');
+      add('span', 'm', 'Нажмите, чтобы Трамп это сказал');
+    } else {
+      add('b', '', nf(v) + ' $');
+      add('span', 'm', dm(t) + ', ' + hm(t));
+    }
+    tip.hidden = false;
+    const W = plot.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+    tip.style.left = clamp(X + 14 + tw > W ? X - tw - 14 : X + 14, 0, W - tw) + 'px';
+    tip.style.top = clamp(Y - th - 12, 0, plot.clientHeight - th) + 'px';
+    plot.style.cursor = p ? 'pointer' : '';
+    if (!RP.on) Trump.look((Y - m.t) / ih, -2 + ((X - m.l) / iw - 0.5) * 6);
+  }
+  function leave() { hov = null; tip.hidden = true; const g = $('hov'); if (g) g.innerHTML = ''; }
+
+  function say(p, voice = true) {
+    hot = p;
+    $('bq').textContent = inQ(p.ru);
+    const meta = $('bmeta');
+    meta.replaceChildren();
+    meta.append(dm(p.ms) + ', ' + hm(p.ms) + (p.type === 'speech' ? ' · выступление' : ' · Truth Social') + ' · ');
+    const r = document.createElement('span');
+    if (p.r != null) { r.className = p.r > 0 ? 'u' : 'd'; r.textContent = 'нефть через 15 минут ' + sg(p.r) + '%'; } else r.textContent = 'биржа закрыта';
+    meta.append(r, ' · ');
+    const a = document.createElement('a');
+    a.href = 'lab.html#' + encodeURIComponent(p.id);
+    a.textContent = 'по минутам';
+    meta.append(a);
+    if (p.url) {
+      const o = document.createElement('a');
+      o.href = p.url; o.target = '_blank'; o.rel = 'noopener'; o.textContent = 'оригинал';
+      meta.append(' · ', o);
+    }
+    $('bub').querySelector('.bin').scrollTop = 0;
+    if (!RP.on) Trump.mood(p.r == null ? 'calm' : p.r <= -0.3 ? 'joy' : p.r < -0.08 ? 'pleased' : p.r >= 0.3 ? 'shock' : p.r > 0.08 ? 'nervous' : 'calm');
+    if (voice) Trump.speak(p.ru);
+  }
+
+  /* ---------- период, перетаскивание, масштаб ---------- */
+  function setRange(name) {
+    rng = name;
+    const span = { week: 7 * D, month: 30 * D, q: 91 * D }[name] || EXT[1] - EXT[0], end = EXT[1] + span * 0.012;
+    OV = { t0: Math.max(EXT[0], end - span), t1: end };
+    for (const b of seg.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.r === name));
+    stopRp(true);
+    draw();
+  }
+  function clampOv() {
+    const full = EXT[1] - EXT[0] + 2 * D, span = clamp(OV.t1 - OV.t0, 8 * H, full);
+    let t0 = clamp(OV.t0, EXT[0] - D, EXT[1] + D - span);
+    OV = { t0, t1: t0 + span };
+  }
+  function custom() { rng = ''; for (const b of seg.querySelectorAll('button')) b.setAttribute('aria-pressed', 'false'); }
+  function zoom(frac, f) {
+    const span = OV.t1 - OV.t0, at = OV.t0 + span * frac, ns = span * f;
+    OV = { t0: at - ns * frac, t1: at - ns * frac + ns };
+    clampOv(); custom(); stopRp(true); draw();
+  }
+  seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setRange(b.dataset.r); });
+  let drag = null;
+  const loc = e => { const r = plot.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  plot.addEventListener('pointerdown', e => {
+    const [px, py] = loc(e);
+    drag = { x: px, y: py, t0: OV.t0, t1: OV.t1, moved: false, id: e.pointerId, type: e.pointerType };
+  });
+  plot.addEventListener('pointermove', e => {
+    const [px, py] = loc(e);
+    if (drag && G) {
+      const dx = px - drag.x;
+      if (!drag.moved && Math.abs(dx) > 5 && (drag.type === 'mouse' || Math.abs(dx) > Math.abs(py - drag.y))) {
+        drag.moved = true;
+        try { plot.setPointerCapture(drag.id); } catch (_) {}
+        plot.classList.add('drag');
+        stopRp(true);
+      }
+      if (drag.moved) {
+        const dt = (-dx / G.iw) * (drag.t1 - drag.t0);
+        OV = { t0: drag.t0 + dt, t1: drag.t1 + dt };
+        clampOv(); custom(); leave(); draw();
+        return;
+      }
+    }
+    hov = { x: px, y: py };
+    hover(px, py);
+  });
+  plot.addEventListener('pointerup', e => {
+    const d = drag;
+    drag = null;
+    plot.classList.remove('drag');
+    if (d && !d.moved) {
+      const [px, py] = loc(e), p = near(px, py);
+      if (p) { Trump.unlock(); say(p); draw(); }
+    }
+  });
+  plot.addEventListener('pointerleave', () => { if (!drag) leave(); });
+  plot.addEventListener('wheel', e => {
+    if (!G) return;
+    e.preventDefault();
+    const [px] = loc(e);
+    zoom(clamp((px - G.m.l) / G.iw, 0, 1), Math.exp(clamp(e.deltaY, -120, 120) * 0.0022));
+  }, { passive: false });
+  plot.addEventListener('keydown', e => {
+    const span = OV.t1 - OV.t0;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const dt = span * 0.12 * (e.key === 'ArrowLeft' ? -1 : 1);
+      OV = { t0: OV.t0 + dt, t1: OV.t1 + dt }; clampOv(); custom(); draw(); e.preventDefault();
+    } else if (e.key === '+' || e.key === '=') { zoom(0.5, 0.75); e.preventDefault(); }
+    else if (e.key === '-' || e.key === '_') { zoom(0.5, 1 / 0.75); e.preventDefault(); }
+  });
+  const ro = new ResizeObserver(() => draw());
+  ro.observe(plot);
+  $('panel').addEventListener('click', () => { Trump.unlock(); if (hot) say(hot); });
+  document.addEventListener('click', e => { const m = $('more'); if (m.open && !m.contains(e.target)) m.open = false; });
+
+  /* ---------- реплей ---------- */
+  // длительность: неделя 40 с … весь период 90 с, между ними по логарифму длины
+  function dur() {
+    const span = OV.t1 - OV.t0, a = Math.log(7 * D), b = Math.log(300 * D);
+    return (40 + clamp((Math.log(span) - a) / (b - a), 0, 1) * 50) * 1000;
+  }
+  function speakable() {
+    const P = POSTS.filter(p => p.ms >= OV.t0 && p.ms <= OV.t1);
+    if (P.length <= 25) return new Set(P);
+    return new Set(P.filter(p => p.r != null).sort((a, b) => Math.abs(b.r) - Math.abs(a.r)).slice(0, 10));
+  }
+  function chyron(e) {
+    const c = document.querySelector('.chyron');
+    if (!e) { c.classList.remove('on'); return; }
+    $('ctag').textContent = 'Срочно';
+    $('ctx').textContent = dm(e.ms) + ': ' + e.title + '. ' + (e.text || '');
+    c.classList.add('on');
+    clearTimeout(chyron.t);
+    chyron.t = setTimeout(() => c.classList.remove('on'), 9000);
+  }
+  function btn() { playB.textContent = RP.on ? '❚❚ Пауза' : RP.t != null && RP.t < OV.t1 ? '▶ Дальше' : '▶ Реплей'; }
+  function stopRp(reset) {
+    if (!RP.on && RP.t == null) return;
+    RP.on = false;
+    Trump.busy = false;
+    if (reset) { RP.t = null; chyron(null); }
+    btn();
+  }
+  playB.addEventListener('click', () => {
+    if (!S.length) return;
+    if (RP.on) { RP.on = false; Trump.busy = false; btn(); return; }
+    Trump.unlock();
+    if (RP.t == null || RP.t >= OV.t1) {
+      RP.t = OV.t0; RP.done = new Set(); RP.news = new Set(); RP.say = speakable();
+      Trump.act('wave', true);
+    }
+    RP.on = true; RP.last = 0; RP.wait = performance.now() + 900;
+    Trump.busy = true;
+    leave(); btn();
+    requestAnimationFrame(step);
+  });
+  function step(ts) {
+    if (!RP.on) return;
+    const dt = RP.last ? Math.min(0.1, (ts - RP.last) / 1000) : 0;
+    RP.last = ts;
+    const span = OV.t1 - OV.t0;
+    if (!Trump.speaking && ts > RP.wait) {
+      const prev = RP.t;
+      RP.t = Math.min(OV.t1, RP.t + (span / dur()) * 1000 * dt);
+      const p = POSTS.find(q => RP.say.has(q) && !RP.done.has(q) && q.ms > prev - 1 && q.ms <= RP.t);
+      if (p) { RP.t = p.ms; RP.done.add(p); say(p); RP.wait = ts + 700; }
+      const e = NEWS.find(q => !RP.news.has(q) && q.ms > prev - 1 && q.ms <= RP.t);
+      if (e) { RP.news.add(e); chyron(e); }
+    }
+    feel(ts);
+    draw();
+    if (RP.t >= OV.t1) { RP.on = false; Trump.busy = false; btn(); Trump.act(pick(['shrug', 'wave']), true); RP.t = null; setTimeout(draw, 0); return; }
+    requestAnimationFrame(step);
+  }
+  // настроение по тому, что видит зритель: сдвиг цены за последние 2% периода в долях высоты графика
+  const ACTS = { nervous: ['wipe', 'tie', 'headshake'], shock: ['facepalm', 'jump', 'phone'], pleased: ['nod', 'thumbs', 'wink'], joy: ['cheer', 'clap', 'dance'], uneasy: ['tie', 'wipe'] };
+  function feel(ts) {
+    if (!G) return;
+    const span = OV.t1 - OV.t0, v = priceAt(RP.t), a = priceAt(RP.t - span * 0.02), b = priceAt(RP.t - span * 0.004);
+    if (v == null || a == null) return;
+    const k = (v - a) / (G.hi - G.lo), j = b == null ? 0 : (v - b) / (G.hi - G.lo);
+    let m = 'calm';
+    if (k > 0.16) m = 'shock'; else if (k > 0.06) m = 'nervous'; else if (k < -0.16) m = 'joy'; else if (k < -0.06) m = 'pleased';
+    if (v < 70 && k < -0.03) m = 'uneasy';
+    if (Math.abs(j) > 0.05) Trump.jolt(j > 0 ? 'up' : 'dn');
+    const was = Trump.current;
+    Trump.ease(m);
+    if (Trump.current !== was && ACTS[Trump.current]) Trump.act(pick(ACTS[Trump.current]));
+    Trump.look((G.y(v) - G.m.t) / G.ih, 3);
+  }
+}

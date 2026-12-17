@@ -204,6 +204,7 @@ function tTick() {
   }
 }
 function toneOn(owner) {
+  return; // музыка реплея выключена: на сайте звучит только голос и эффекты
   toneWant = owner || 'air';
   if (gGain || !soundOn() || !ac()) return;
   sfxLoad();

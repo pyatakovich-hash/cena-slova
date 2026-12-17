@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цена слова</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%276%27 fill=%27%23ff2e7e%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 class="mark"><a href="./" style="color:inherit;text-decoration:none"><i></i>Цена слова</a></h1>
+  <div class="ctl">
+    <select id="ev" aria-label="Заявление"></select>
+    <button id="pl" class="btn" type="button">▶ Реплей</button>
+    <button id="snd" class="tg" type="button" aria-pressed="true">Звук</button>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Разделы">
+  <button role="tab" type="button" data-tab="overview" aria-selected="true">Обзор</button>
+  <button role="tab" type="button" data-tab="air" aria-selected="false">Эфир</button>
+  <button role="tab" type="button" data-tab="rating" aria-selected="false">Самые дорогие слова</button>
+  <button role="tab" type="button" data-tab="game" aria-selected="false">Угадай рынок</button>
+  <button role="tab" type="button" data-tab="words" aria-selected="false">Словарь рынка</button>
+  <button role="tab" type="button" data-tab="calendar" aria-selected="false">Календарь</button>
+</nav>
+</header>
+<main class="stage view" id="v-air">
+  <section aria-label="График нефти">
+    <p class="meta" id="meta">Загружаю данные…</p>
+    <div id="mf" tabindex="0" aria-label="График цены Brent по минутам. Стрелки влево и вправо двигают курсор."><svg id="ms" role="img" aria-label="Цена Brent по минутам вокруг заявления"></svg><div class="tip" id="tip" hidden></div><div class="empty" id="empty" hidden></div></div>
+    <div class="under"><p class="ro" id="ro"></p>
+      <div class="fuel" id="fuel" title="Оценка средней цены обычного бензина в США: Brent ÷ 42 галлона в баррели + 1,67 $ (налоги, переработка, доставка). Калибровка: средняя цена AAA 12 ноября 2026 года — 3,91 $ за галлон."><span class="fh">БЕНЗИН В США<small>оценка</small></span><b id="fuelP">—</b><span class="fu">$ за<br>галлон</span><span class="fd" id="fuelD"></span></div>
+    </div>
+  </section>
+  <section class="right" aria-label="Президент">
+    <div class="bubble" id="bub" aria-live="polite"><div class="bsc"><p class="bt" id="bt"></p><p class="be" id="be"></p><p class="bm" id="bm"></p></div></div>
+    <button class="tv" id="tv" type="button" aria-label="Повторить фразу">
+<span class="scare" id="scare" aria-hidden="true"><img src="scare.svg" alt=""><b>ЧЁРНЫЙ ЛЕБЕДЬ!</b></span>
+<svg id="pres" viewBox="0 0 320 340" role="img" aria-label="Трамп у трибуны" data-mood="calm">
+<defs><pattern id="tieP" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="12" height="12" fill="#173f69"/><rect width="4.5" height="12" fill="#ff2e7e"/></pattern></defs>
+<rect width="320" height="340" fill="#2a6f98"/>
+<circle cx="160" cy="150" r="150" fill="#3380ad"/>
+<g fill="#1f5a7e"><rect width="34" height="340"/><rect x="286" width="34" height="340"/></g>
+<path d="M10,0 V340 M22,0 V340 M298,0 V340 M310,0 V340" stroke="#184c6c" stroke-width="3"/>
+<rect id="tint" width="320" height="340" fill="#000" opacity="0"/>
+<g id="siren"><circle cx="160" cy="16" r="30" fill="#ff3b30" class="glow"/><path d="M150,22 Q150,6 160,6 Q170,6 170,22 Z" fill="#ff3b30" stroke="#8e1f1f" stroke-width="1.5"/><rect x="147" y="21" width="26" height="5" rx="2" fill="#2b2f36"/></g>
+<g id="mon" transform="translate(38,36)"><rect x="18" y="38" width="8" height="10" fill="#184c6c"/><rect width="44" height="40" rx="4" fill="#0b1e2b" stroke="#184c6c" stroke-width="3"/><text id="monP" x="22" y="17" text-anchor="middle">—</text><text id="monC" x="22" y="31" text-anchor="middle">—</text></g>
+<g id="win" transform="translate(238,36)"><rect width="44" height="52" rx="4" fill="#a8dcf5" stroke="#184c6c" stroke-width="3"/><circle cx="34" cy="12" r="5" fill="#ffe08a"/><rect x="1.5" y="36" width="41" height="14.5" fill="#e3b86e"/><path d="M14,37 L20,21 L26,37" fill="none" stroke="#2b2f36" stroke-width="2.2"/><circle cx="31" cy="33" r="3.2" fill="#2b2f36"/><g id="beam"><rect x="6" y="19" width="28" height="4" rx="2" fill="#2b2f36"/><path d="M6,18 Q1,21 5,28 L8,27 Q6,22 8,19 Z" fill="#2b2f36"/><path d="M6,27 V40" stroke="#2b2f36" stroke-width="1.3"/></g></g>
+<g id="zzz"><text x="212" y="76">z</text><text x="222" y="60">z</text><text x="230" y="46">z</text></g>
+<g id="flashes" fill="#fff"><path d="M48,262 l4,-12 l4,12 l12,4 l-12,4 l-4,12 l-4,-12 l-12,-4 Z"/><path d="M270,248 l3,-10 l3,10 l10,3 l-10,3 l-3,10 l-3,-10 l-10,-3 Z"/><path d="M26,196 l3,-9 l3,9 l9,3 l-9,3 l-3,9 l-3,-9 l-9,-3 Z"/><path d="M292,186 l3,-9 l3,9 l9,3 l-9,3 l-3,9 l-3,-9 l-9,-3 Z"/></g>
+<g id="fan"><path d="M52,196 L52,236 M36,240 L68,240" stroke="#162640" stroke-width="5" stroke-linecap="round"/><circle cx="52" cy="174" r="25" fill="#d8f2ff" fill-opacity=".55" stroke="#162640" stroke-width="3"/><g id="fanB" fill="#fbfbf6" stroke="#162640" stroke-width="1.5"><path d="M52,174 Q46,154 52,152 Q60,154 52,174 Z"/><path d="M52,174 Q71,168 72,174 Q71,182 52,174 Z"/><path d="M52,174 Q58,194 52,196 Q44,194 52,174 Z"/><path d="M52,174 Q33,180 32,174 Q33,166 52,174 Z"/></g><circle cx="52" cy="174" r="4" fill="#ff2e7e" stroke="#162640" stroke-width="1.5"/><path d="M27,174 A25,25 0 0 1 77,174 M27,174 A25,25 0 0 0 77,174 M52,149 L52,199 M27,174 L77,174" fill="none" stroke="#162640" stroke-width="1" opacity=".35"/></g>
+<g id="fig">
+<path d="M54,340 L64,266 Q76,238 124,230 L196,230 Q244,238 256,266 L266,340 Z" fill="#22365a" stroke="#162640" stroke-width="2"/>
+<path d="M136,228 L160,282 L184,228 Z" fill="#fbfbf6"/>
+<g id="tie"><path d="M150,236 L170,236 L167,251 L153,251 Z" fill="#173f69"/><path d="M153,251 L143,302 L160,320 L177,302 L167,251 Z" fill="url(#tieP)"/></g>
+<path d="M136,228 L148,247 L160,236 Z M184,228 L172,247 L160,236 Z" fill="#fff" stroke="#d5dbe0" stroke-width="1.5"/>
+<path d="M136,229 L110,248 L128,258 L118,268 L158,306 L160,286 Z" fill="#314d78"/>
+<path d="M184,229 L210,248 L192,258 L202,268 L162,306 L160,286 Z" fill="#314d78"/>
+<circle cx="222" cy="258" r="5" fill="#ff2e7e" stroke="#fff" stroke-width="1.6"/>
+<g id="head">
+  <rect x="140" y="200" width="40" height="34" fill="#e06900"/>
+  <g fill="#ff7800" stroke="#b35400" stroke-width="2"><ellipse cx="98" cy="150" rx="13" ry="19"/><ellipse cx="222" cy="150" rx="13" ry="19"/></g>
+  <path d="M96,142 Q92,152 99,160 M224,142 Q228,152 221,160" stroke="#b35400" stroke-width="2" fill="none"/>
+  <path d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178 Z" fill="#ff7800"/>
+  <path d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178" fill="none" stroke="#b35400" stroke-width="2"/><path class="rage" d="M100,178 L100,152 Q98,80 160,74 Q222,80 220,152 L220,178 Z" fill="#ff1a00"/>
+  <path d="M106,178 L214,178 L212,206 Q160,232 108,206 Z" fill="#4b1818"/>
+  <ellipse cx="160" cy="204" rx="26" ry="9" fill="#d0546a"/>
+  <rect x="118" y="178" width="84" height="9" rx="2" fill="#fff"/>
+  <g id="jaw">
+    <path d="M100,176.5 L220,176.5 L220,178 Q224,212 196,224 Q160,238 124,224 Q96,212 100,178 Z" fill="#ff7800"/>
+    <path d="M100,178 Q96,212 124,224 Q160,238 196,224 Q224,212 220,178" fill="none" stroke="#b35400" stroke-width="2"/><path class="rage" d="M100,176.5 L220,176.5 L220,178 Q224,212 196,224 Q160,238 124,224 Q96,212 100,178 Z" fill="#ff1a00"/>
+    <path id="lip" d="M128,184 Q160,194 192,184" fill="none" stroke="#7a2e2e" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g id="steam" fill="#fff"><circle cx="88" cy="138" r="6" style="animation-delay:-0s"/><circle cx="84" cy="130" r="5" style="animation-delay:-0.4s"/><circle cx="90" cy="124" r="4" style="animation-delay:-0.8s"/><circle cx="232" cy="138" r="6" style="animation-delay:-0.2s"/><circle cx="236" cy="130" r="5" style="animation-delay:-0.6s"/><circle cx="230" cy="124" r="4" style="animation-delay:-1.0s"/></g><g id="puff"><ellipse cx="198" cy="192" rx="11" ry="7" fill="#fff" opacity=".9"/><ellipse cx="216" cy="185" rx="8" ry="5.5" fill="#fff" opacity=".75"/><ellipse cx="230" cy="180" rx="5" ry="3.5" fill="#fff" opacity=".6"/></g>
+  <ellipse cx="160" cy="160" rx="12.5" ry="10" fill="#ff9a3d" stroke="#b35400" stroke-width="2"/>
+  <ellipse cx="156" cy="156" rx="3.6" ry="2.4" fill="#fff" opacity=".45"/>
+  <g id="ck" fill="#ff3d3d"><circle cx="116" cy="168" r="12"/><circle cx="204" cy="168" r="12"/></g>
+  <g id="bags" fill="#e57c00"><path d="M119,144 Q136,172 153,144 Q136,157 119,144 Z"/><path d="M167,144 Q184,172 201,144 Q184,157 167,144 Z"/><path d="M124,160 Q136,170 148,160" fill="none" stroke="#b35400" stroke-width="1.6" stroke-linecap="round"/><path d="M172,160 Q184,170 196,160" fill="none" stroke="#b35400" stroke-width="1.6" stroke-linecap="round"/></g><g id="eyes"><g class="eye eL"><ellipse class="ew" cx="136" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="137" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M123,134 A13,12 0 0 1 149,134 Z" fill="#ff7800" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M124,138 Q136,124 148,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g><g class="eye eR"><ellipse class="ew" cx="184" cy="134" rx="13" ry="12" fill="#fff" stroke="#2b2b2b" stroke-width="2"/><g class="look"><circle class="pu" cx="185" cy="135" r="4.8" fill="#1d1d1d"/></g><path class="lid" d="M171,134 A13,12 0 0 1 197,134 Z" fill="#ff7800" stroke="#2b2b2b" stroke-width="2"/><path class="hap" d="M172,138 Q184,124 196,138" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/></g></g>
+  
+  <g id="wr" stroke="#b35400" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M134,93 Q160,87 186,93"/><path d="M140,101 Q160,96 180,101"/></g>
+  <g id="hair"><path d="M93.0012 144.999C103.001 104.999 66.3349 46.3341 93.0015 33.001C115.668 23.6678 142 56.0001 198.001 61.5012C222.001 73.501 232.335 100.168 229.001 141.501L221.001 132.999C219.668 116.999 214.335 105.999 205.001 99.9991C189.001 93.3325 171.001 90.9991 151.001 92.999C131.001 94.999 117.001 101.333 109.001 111.999C104.335 121.999 101.668 132.999 101.001 144.999H93.0012Z" fill="#fffa6d" stroke="#ccc746" stroke-width="2.5" stroke-linejoin="round"/><path d="M107.002 106.988C115.535 88.5592 134.472 79.4336 163.813 79.6111C190.449 81.0447 208.183 90.5589 217.014 108.154C205.287 98.4788 188.762 93.3346 167.437 92.7208C144.761 92.7351 124.615 97.4908 107.002 106.988Z" fill="#efea52"/><path d="M121,72 Q118,86 110,104" fill="none" stroke="#3f2310" stroke-width="2.5" stroke-linecap="round"/><path d="M100.111 53.3099C103.978 66.5299 113.842 75.2599 129.701 79.5M104.524 44.1786C108.979 57.868 120.604 68.0063 139.399 74.5936M93.4 70.7321C99.7375 80.8629 110.073 86.5946 124.407 87.9272M112.987 40.8168C117.441 54.5062 128.773 64.4098 146.981 70.5276" fill="none" stroke="#e4df51" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M140,76 Q166,68 190,74" fill="none" stroke="#cdc54c" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M95,128 Q93,148 100,162 L105,160 Q101,146 103,130 Z M227,128 Q229,148 222,162 L217,160 Q221,146 219,130 Z" fill="#fffa6d"/></g><g id="brL" fill="none" stroke-linecap="round"><path d="M114,112 Q132,102 150,110" stroke="#cbc746" stroke-width="13"/><path d="M114,112 Q132,102 150,110" stroke="#fffa6d" stroke-width="9"/></g>
+  <g id="brR" fill="none" stroke-linecap="round"><path d="M170,110 Q188,102 206,112" stroke="#cbc746" stroke-width="13"/><path d="M170,110 Q188,102 206,112" stroke="#fffa6d" stroke-width="9"/></g>
+  <path id="sw1" d="M232,82 Q240,95 232,101 Q224,95 232,82 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
+  <path id="sw2" d="M88,80 Q96,93 88,99 Q80,93 88,80 Z" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/>
+</g>
+<g transform="translate(76,262)"><g id="aL"><rect x="-13" y="-10" width="26" height="74" rx="13" fill="#22365a" stroke="#162640" stroke-width="2"/><g transform="translate(0,60)"><g id="fL"><rect x="-12" y="-8" width="24" height="58" rx="12" fill="#22365a" stroke="#162640" stroke-width="2"/><rect x="-12.5" y="33" width="25" height="7" fill="#f0c75e"/><circle cx="0" cy="36.5" r="5" fill="#fff" stroke="#c9a84a" stroke-width="1.5"/><rect x="-11.5" y="46" width="23" height="9" rx="2" fill="#fbfbf6"/><g id="hL"><ellipse cx="0" cy="70" rx="13" ry="15" fill="#ff7800" stroke="#b35400" stroke-width="2"/><ellipse cx="11" cy="62" rx="5" ry="8.5" transform="rotate(-25 11 62)" fill="#ff7800" stroke="#b35400" stroke-width="2"/><g id="phoneH"><rect x="-6.5" y="50" width="13" height="40" rx="6.5" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/><ellipse cx="0" cy="52" rx="9" ry="6" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/><ellipse cx="0" cy="88" rx="9" ry="6" fill="#d93b3b" stroke="#8e1f1f" stroke-width="1.5"/></g></g></g></g></g></g>
+<g transform="translate(244,262)"><g id="aR"><rect x="-13" y="-10" width="26" height="74" rx="13" fill="#22365a" stroke="#162640" stroke-width="2"/><g transform="translate(0,60)"><g id="fR"><rect x="-12" y="-8" width="24" height="58" rx="12" fill="#22365a" stroke="#162640" stroke-width="2"/><rect x="-11.5" y="46" width="23" height="9" rx="2" fill="#fbfbf6"/><g id="hR"><g id="mitR"><ellipse cx="0" cy="70" rx="13" ry="15" fill="#ff7800" stroke="#b35400" stroke-width="2"/><ellipse cx="-11" cy="62" rx="5" ry="8.5" transform="rotate(25 -11 62)" fill="#ff7800" stroke="#b35400" stroke-width="2"/></g><g id="thumbH"><rect x="-5" y="-12" width="10" height="24" rx="5" transform="translate(4,84) rotate(-14)" fill="#ff7800" stroke="#b35400" stroke-width="2"/><circle cx="0" cy="68" r="14" fill="#ff7800" stroke="#b35400" stroke-width="2"/><path d="M-9,64 H7 M-9,70 H7 M-8,76 H6" stroke="#b35400" stroke-width="1.4" stroke-linecap="round"/></g><g id="glassH"><rect x="-10" y="54" width="20" height="28" rx="3" fill="#d8f2ff" fill-opacity=".9" stroke="#8fbcd0" stroke-width="1.5"/><rect x="-8.5" y="66" width="17" height="14" rx="2" fill="#86c9ea" opacity=".75"/></g><path id="hanky" d="M-18,58 Q-6,49 5,56 Q15,49 20,60 Q23,76 12,88 Q1,81 -9,90 Q-21,79 -18,58 Z" fill="#fff" stroke="#c9d1d6" stroke-width="1.5"/></g></g></g></g></g>
+</g>
+<path d="M146,288 L138,262 M174,288 L182,262" stroke="#2b2f36" stroke-width="4" stroke-linecap="round"/>
+<g fill="#2b2f36"><ellipse cx="137" cy="256" rx="6" ry="9"/><ellipse cx="183" cy="256" rx="6" ry="9"/></g>
+<path d="M66,288 L254,288 L266,340 L54,340 Z" fill="#8b5b37"/>
+<rect x="58" y="279" width="204" height="13" rx="3" fill="#a46e45"/>
+<g id="glassP"><rect x="232" y="254" width="17" height="26" rx="3" fill="#d8f2ff" fill-opacity=".9" stroke="#8fbcd0" stroke-width="1.5"/><rect x="233.5" y="265" width="14" height="13" rx="2" fill="#86c9ea" opacity=".75"/></g>
+<g id="wind" fill="none" stroke="#fbfbf6" stroke-width="3" stroke-linecap="round"><path d="M82,170 Q116,150 132,110"/><path d="M84,158 Q122,128 150,72"/><path d="M80,186 Q112,176 126,150"/><path d="M90,146 Q130,100 178,50"/></g>
+<g id="confetti"><rect x="155" y="-14" width="7" height="10" rx="1.5" fill="#fff" style="--t:2.51s;animation-delay:-1.76s"/><rect x="87" y="-14" width="7" height="10" rx="1.5" fill="#5ab8ff" style="--t:2.91s;animation-delay:-0.28s"/><rect x="117" y="-14" width="5" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.93s;animation-delay:-2.08s"/><rect x="50" y="-14" width="7" height="10" rx="1.5" fill="#fff" style="--t:2.72s;animation-delay:-1.85s"/><rect x="80" y="-14" width="7" height="9" rx="1.5" fill="#5ab8ff" style="--t:1.89s;animation-delay:-0.11s"/><rect x="265" y="-14" width="5" height="12" rx="1.5" fill="#ff2e7e" style="--t:2.89s;animation-delay:-0.98s"/><rect x="191" y="-14" width="5" height="12" rx="1.5" fill="#f0c75e" style="--t:2.70s;animation-delay:-1.50s"/><rect x="209" y="-14" width="5" height="10" rx="1.5" fill="#5ee0a0" style="--t:2.37s;animation-delay:-1.65s"/><rect x="278" y="-14" width="5" height="12" rx="1.5" fill="#5ee0a0" style="--t:2.24s;animation-delay:-0.69s"/><rect x="113" y="-14" width="5" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.87s;animation-delay:-1.20s"/><rect x="256" y="-14" width="6" height="10" rx="1.5" fill="#ff2e7e" style="--t:3.14s;animation-delay:-2.54s"/><rect x="40" y="-14" width="5" height="9" rx="1.5" fill="#ff2e7e" style="--t:2.46s;animation-delay:-2.94s"/><rect x="141" y="-14" width="6" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.68s;animation-delay:-2.34s"/><rect x="109" y="-14" width="6" height="9" rx="1.5" fill="#5ee0a0" style="--t:2.27s;animation-delay:-2.89s"/><rect x="234" y="-14" width="5" height="9" rx="1.5" fill="#f0c75e" style="--t:2.79s;animation-delay:-0.03s"/><rect x="159" y="-14" width="6" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.06s;animation-delay:-1.53s"/><rect x="227" y="-14" width="5" height="10" rx="1.5" fill="#fff" style="--t:1.96s;animation-delay:-1.26s"/><rect x="94" y="-14" width="5" height="10" rx="1.5" fill="#5ab8ff" style="--t:2.23s;animation-delay:-2.65s"/><rect x="93" y="-14" width="5" height="10" rx="1.5" fill="#5ab8ff" style="--t:2.70s;animation-delay:-0.30s"/><rect x="77" y="-14" width="5" height="10" rx="1.5" fill="#5ee0a0" style="--t:1.81s;animation-delay:-1.83s"/><rect x="252" y="-14" width="6" height="10" rx="1.5" fill="#ff2e7e" style="--t:1.90s;animation-delay:-0.63s"/><rect x="202" y="-14" width="5" height="9" rx="1.5" fill="#5ab8ff" style="--t:2.32s;animation-delay:-1.87s"/><rect x="72" y="-14" width="7" height="10" rx="1.5" fill="#5ab8ff" style="--t:1.99s;animation-delay:-1.16s"/><rect x="200" y="-14" width="5" height="10" rx="1.5" fill="#f0c75e" style="--t:2.94s;animation-delay:-0.75s"/><rect x="88" y="-14" width="5" height="12" rx="1.5" fill="#5ab8ff" style="--t:2.08s;animation-delay:-2.85s"/><rect x="265" y="-14" width="6" height="12" rx="1.5" fill="#ff2e7e" style="--t:2.39s;animation-delay:-0.31s"/></g>
+<g transform="translate(160,318)"><circle r="17" fill="#2a6f98" stroke="#f0c75e" stroke-width="3"/><path d="M0,-9 L2.6,-2.8 L9,-2.8 L3.9,1.2 L5.8,7.6 L0,3.8 L-5.8,7.6 L-3.9,1.2 L-9,-2.8 L-2.6,-2.8 Z" fill="#f0c75e"/></g>
+</svg>
+<span class="crawl" aria-hidden="true"><span class="ctag" id="ctag">РЕПЛЕЙ</span><span class="cwrap"><span class="ctx" id="ctx"></span></span></span>
+    </button>
+
+  </section>
+</main>
+<section class="view pane" id="v-overview" aria-label="Обзор: нефть и все фразы"></section>
+<section class="view pane" id="v-rating" hidden aria-label="Самые дорогие слова"></section>
+<section class="view pane" id="v-game" hidden aria-label="Угадай рынок"></section>
+<section class="view pane" id="v-words" hidden aria-label="Словарь рынка"></section>
+<section class="view pane" id="v-calendar" hidden aria-label="Календарь"></section>
+<footer class="site-about" id="about" aria-labelledby="about-h">
+  <div class="card">
+    <h2 id="about-h">Как это устроено</h2>
+    <p>Трамп произносит свои настоящие слова — посты в Truth Social и выступления, — а график Brent показывает, что после этого сделал рынок.</p>
+    <ul class="ab-list">
+      <li>Дешёвая нефть Трампу выгодна: дешевле бензин, довольнее избиратели. Поэтому падение цены его радует, а рост пугает. Но ниже 70 $ за баррель тревожит уже и падение: американским нефтяникам становится невыгодно бурить.</li>
+      <li>Цена фразы — на сколько за сутки подорожала бы или подешевела вся нефть мира, если бы цена через 15 минут после слов так и осталась. Спрос — 102,5 млн баррелей в сутки по прогнозу МЭА.</li>
+      <li>Табло бензина и калькулятор переводят тот же сдвиг в цену галлона в США и в ваш месячный бензин в рублях.</li>
+    </ul>
+    <p class="ab-src">Источники: посты — <a href="https://ix.cnn.io/data/truth-social/truth_archive.json" target="_blank" rel="noopener">CNN</a>, выступление — <a href="https://www.govinfo.gov/app/details/DCPD-202600220" target="_blank" rel="noopener">govinfo.gov</a>, котировки — <a href="https://www.dukascopy.com/swiss/english/marketwatch/historical/" target="_blank" rel="noopener">Dukascopy</a>, <a href="https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/bcousd" target="_blank" rel="noopener">HistData</a> и <a href="https://finance.yahoo.com/quote/BZ%3DF/" target="_blank" rel="noopener">Yahoo Finance</a>, спрос — <a href="https://www.ogj.com/general-interest/economics-markets/news/55404447/iea-sees-oil-demand-decline-deepening-as-middle-east-disruptions-persist" target="_blank" rel="noopener">МЭА</a>, бензин — <a href="https://gasprices.aaa.com/?p=5267" target="_blank" rel="noopener">AAA</a>, курс — <a href="https://www.cbr.ru/currency_base/daily/" target="_blank" rel="noopener">Банк России</a>, события — <a href="https://github.com/pyatakovich-hash/cena-slova/blob/main/data/context.json" target="_blank" rel="noopener">список с источниками</a>, звуки — <a href="https://github.com/Robj1925/free-sfx-library" target="_blank" rel="noopener">Free SFX Library</a> (CC0), гитара — <a href="https://github.com/facebookincubator/Meta-open-sound" target="_blank" rel="noopener">Meta Open Sound</a> (CC0), код — <a href="https://github.com/pyatakovich-hash/cena-slova" target="_blank" rel="noopener">GitHub</a>. Данные обновляются каждые 15 минут, переводы машинные.</p>
+  </div>
+</footer>
+<div class="vtip" id="vtip" hidden></div>
+<!--EMBED-->
+<script src="sound.js"></script>
+<script src="app.js"></script>
+<script src="tabs.js"></script>
+</body>
+</html>

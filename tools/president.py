@@ -11,7 +11,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INDEX = os.path.join(ROOT, 'index.html')
+INDEX = os.path.join(ROOT, 'lab.html')  # рисунок со студией; на главной (index.html) та же фигура без студийного фона
 OUT = os.path.join(ROOT, 'president.svg')
 SVG_RE = re.compile(r'<svg id="pres"[^>]*>.*?</svg>', re.S)
 
