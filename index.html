@@ -10,9 +10,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..900;1,14..32,400..600&family=JetBrains+Mono:wght@500;600&display=swap">
 <script>try{const t=localStorage.getItem('cs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="glass-base.css?v=1812-17">
-<link rel="stylesheet" href="glass.css?v=1812-17">
-<link rel="stylesheet" href="trump.css?v=1812-17">
+<link rel="stylesheet" href="glass-base.css?v=1812-18">
+<link rel="stylesheet" href="glass.css?v=1812-18">
+<link rel="stylesheet" href="trump.css?v=1812-18">
 </head>
 <body>
 <div class="backdrop" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -108,7 +108,7 @@
       </div>
     </article>
     <article class="ch" id="ch3" data-reveal>
-      <div class="ch-t"><img class="obj" src="img/o-wolf.webp" alt="" width="346" height="360" loading="lazy" decoding="async"><p class="fable">Только волки в&nbsp;том лесу и&nbsp;правда водились. Вышли они однажды из&nbsp;чащи тихо, безо всякого крика, и&nbsp;перегородили дорогу к&nbsp;морю. Тут уж ярмарка загудела, <mark>и&nbsp;за&nbsp;три дня цена подскочила на&nbsp;треть с&nbsp;лишним.</mark></p><a class="next" href="#ch4">Чем всё кончилось<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></div>
+      <div class="ch-t"><img class="obj" src="img/o-wolf.webp" alt="" width="346" height="360" loading="lazy" decoding="async"><p class="fable">Только волки в&nbsp;том лесу и&nbsp;правда водились. Вышли они однажды из&nbsp;чащи тихо, безо всякого крика, и&nbsp;перегородили дорогу к&nbsp;морю. Тут уж ярмарка загудела, <mark>и&nbsp;за&nbsp;три дня цена подскочила на&nbsp;треть с&nbsp;лишним.</mark></p><a class="next" href="#chart">Весь год на&nbsp;графике<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></div>
       <div class="ch-d glass">
         <span class="key"><em>волки</em><i></i><span>война и&nbsp;закрытый Ормузский пролив</span></span>
         <span class="dk">Настолько подорожал баррель за&nbsp;три дня в&nbsp;начале марта, когда закрылся Ормузский пролив и&nbsp;начались удары по&nbsp;нефтяным объектам Ирана</span>
@@ -116,13 +116,6 @@
         <svg class="mini" id="vSpark" role="img" aria-label="Цена Brent в начале марта"></svg>
         <p class="ms" id="kWd">&nbsp;</p>
       </div>
-    </article>
-    <article class="ch moral" id="ch4" data-reveal>
-      <div class="blot" data-blot="0.4" aria-hidden="true"></div>
-      <span class="ch-n">Мораль</span>
-      <p class="fable">Сказка ложь, да&nbsp;в&nbsp;ней намёк. Кричи не&nbsp;кричи, нефть и&nbsp;бровью не&nbsp;поведёт. А&nbsp;придёт настоящий волк, сама подскочит.</p>
-      <p class="ms">Ниже показан весь год: посты Трампа и&nbsp;крупные события на&nbsp;рынке нефти. Кнопка “Реплей” проигрывает его заново вместе с&nbsp;Трампом.</p>
-      <div class="ctas"><button class="cta" id="cta" type="button"><span class="tri" aria-hidden="true"></span><span class="ct">Реплей с Трампом</span></button><a class="ghost" href="#chart">Смотреть график</a></div>
     </article>
   </section>
 
@@ -203,9 +196,15 @@
         <svg id="svg" role="img" aria-label="Цена Brent и посты Трампа"></svg>
         <div class="tip glass" id="tip" hidden></div>
       </div>
-      <figcaption class="cap"><span class="g"><span class="k kp"></span>пост Трампа</span><span class="g"><span class="k kn"></span>громкое событие</span><span class="g"><span class="k kr"></span>сдвиг нефти за 15 минут после поста</span><span class="g hint">колесо или щипок — масштаб, перетаскивание — сдвиг</span></figcaption>
+      <figcaption class="cap"><span class="g"><span class="k kp"></span>пост Трампа <em>крик</em></span><span class="g"><span class="k kn"></span>громкое событие <em>волк</em></span><span class="g"><span class="k kr"></span>сдвиг нефти за 15 минут после поста</span><span class="g hint">колесо или щипок — масштаб, перетаскивание — сдвиг</span></figcaption>
     </figure>
 
+  </section>
+
+  <section class="ch moral" id="ch4" data-reveal aria-label="Мораль">
+    <div class="blot" data-blot="0.4" aria-hidden="true"></div>
+    <span class="ch-n">Мораль</span>
+    <p class="fable">Сказка ложь, да&nbsp;в&nbsp;ней намёк. Кричи не&nbsp;кричи, нефть и&nbsp;бровью не&nbsp;поведёт. А&nbsp;придёт настоящий волк, сама подскочит.</p>
   </section>
 
   <section class="sections" id="sections" aria-labelledby="sec-h">
@@ -222,18 +221,19 @@
   </section>
 
   <footer class="method glass" id="method" data-reveal>
-    <h2>Как считали</h2>
+    <details class="mdet"><summary><h2>Как считали</h2><span class="mopen">Открыть<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
     <div class="mt">
       <p>Это басня про мальчика, который кричал “волки”, только на настоящих данных. Мальчик — Трамп, его крики — посты о нефти, Иране и Ормузском проливе. Деревня — рынок нефти, и цена Brent показывает, бежит ли деревня на крик.</p>
       <p>Чёрная линия — цена барреля Brent в долларах с конца февраля 2026 года. Оранжевые точки — посты Трампа. Вертикальный пунктир — настоящие волки: удары по Ирану, закрытие и открытие Ормуза, перемирие. Под графиком «сейсмограф»: на каждый пост один штрих, его высота показывает, насколько цена сдвинулась за 15 минут после поста. Горизонтальный пунктир «обычно» — сколько цена в среднем проходит за соседние 15 минут в те же дни, когда постов не было.</p>
       <p>Что видно. Штрихи почти все на уровне пунктира: после постов рынок движется как обычно. Большие скачки линии стоят у настоящих событий. И за полчаса до поста цена двигалась не меньше, чем за полчаса после: крик ничего не добавляет к тому, что на рынке и так происходит. Деревня не бежит на крик. Деревня бежит на волка.</p>
       <p class="how">Как считали: 400 постов Трампа в Truth Social с 19 марта 2026 года (поиск шёл с 28 февраля, но раньше постов по теме нет) и минутные котировки Brent. Реакция — изменение цены за 15 минут после публикации, посты при закрытой бирже не считаются. «Обычные 15 минут» — сдвиги цены в те же дни, но без поста: за полчаса до него и через 45–75 минут после. График показывает, что происходило с ценой рядом со словами, но не доказывает, что её двигали именно слова.</p>
     </div>
-    <p class="srcs">Источники: посты — <a href="https://ix.cnn.io/data/truth-social/truth_archive.json">архив CNN</a>, выступление 1 апреля — <a href="https://www.govinfo.gov/app/details/DCPD-202600220">govinfo.gov</a>, котировки — <a href="https://www.dukascopy.com/swiss/english/marketwatch/historical/">Dukascopy</a>, <a href="https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/bcousd">HistData</a> и <a href="https://finance.yahoo.com/quote/BZ%3DF/">Yahoo Finance</a>, события — <a href="https://github.com/pyatakovich-hash/cena-slova/blob/main/data/context.json">список с источниками</a>, код — <a href="https://github.com/pyatakovich-hash/cena-slova">GitHub</a>. Данные обновляются каждые 15 минут, переводы машинные.</p>
+    <p class="srcs">Источники: посты — <a href="https://ix.cnn.io/data/truth-social/truth_archive.json">архив CNN</a>, выступление 1 апреля — <a href="https://www.govinfo.gov/app/details/DCPD-202600220">govinfo.gov</a>, котировки — <a href="https://www.dukascopy.com/swiss/english/marketwatch/historical/">Dukascopy</a>, <a href="https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/bcousd">HistData</a> и <a href="https://finance.yahoo.com/quote/BZ%3DF/">Yahoo Finance</a>, события — <a href="https://github.com/pyatakovich-hash/cena-slova/blob/main/data/context.json">список с источниками</a>, код — <a href="https://github.com/pyatakovich-hash/cena-slova">GitHub</a>. Данные обновляются каждые 15 минут. Посты переведены вручную, новые переводятся машинно.</p>
+    </details>
   </footer>
 </main>
-<script src="trump.js?v=1812-17"></script>
-<script src="main.js?v=1812-17"></script>
-<script src="oil.js?v=1812-17"></script>
+<script src="trump.js?v=1812-18"></script>
+<script src="main.js?v=1812-18"></script>
+<script src="oil.js?v=1812-18"></script>
 </body>
 </html>
