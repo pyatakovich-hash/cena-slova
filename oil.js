@@ -245,14 +245,12 @@ void main(){
   function boom(x, y) {
     if (reduce.matches) return;
     const b = document.createElement('div'); b.className = 'boom'; b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-    let h = '<i class="fl"></i><i class="rg"></i><i class="sm"></i>';
-    for (let i = 0; i < 16; i++) {
-      const a = i / 16 * 2 * Math.PI + Math.random() * 0.4, r = 34 + Math.random() * 46, z = 4 + Math.random() * 9;
-      h += `<b style="--dx:${(Math.cos(a) * r).toFixed(1)}px;--dy:${(Math.sin(a) * r).toFixed(1)}px;--s:${z.toFixed(1)}px;--d:${(Math.random() * 0.08).toFixed(2)}s"></b>`;
-    }
-    for (let i = 0; i < 10; i++) {
-      const a = Math.random() * 2 * Math.PI, r = 40 + Math.random() * 60;
-      h += `<u style="--dx:${(Math.cos(a) * r).toFixed(1)}px;--dy:${(Math.sin(a) * r - 10).toFixed(1)}px"></u>`;
+    // взрыв как 💥: неровная звезда в три слоя (оранжевый, золотой, светлая середина) и искры
+    const st = '0.0,-47.0 5.9,-20.1 21.6,-33.7 18.9,-16.4 44.6,-20.4 18.8,-2.7 37.6,5.4 21.8,10.0 34.8,30.1 11.9,18.5 12.1,41.3 -0.0,20.0 -14.1,48.0 -14.1,21.9 -29.5,25.5 -19.1,8.7 -44.5,6.4 -22.8,-3.3 -43.7,-19.9 -14.4,-12.4 -22.2,-34.5 -6.8,-23.0';
+    let h = `<svg viewBox="-50 -50 100 100"><polygon class="b1" points="${st}"/><polygon class="b2" points="${st}" transform="scale(.66) rotate(8)"/><polygon class="b3" points="${st}" transform="scale(.34) rotate(-6)"/></svg>`;
+    for (let i = 0; i < 12; i++) {
+      const a = Math.random() * 2 * Math.PI, r = 46 + Math.random() * 50;
+      h += `<u style="--dx:${(Math.cos(a) * r).toFixed(1)}px;--dy:${(Math.sin(a) * r - 8).toFixed(1)}px;--d:${(Math.random() * 0.1).toFixed(2)}s"></u>`;
     }
     b.innerHTML = h; route.appendChild(b); setTimeout(() => b.remove(), 1600);
   }
