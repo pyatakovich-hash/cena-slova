@@ -1,5 +1,5 @@
 """Собирает автономное превью (данные внутри страницы): python3 tools/build_preview.py [events.json] [out.html]"""
-import json, os, sys
+import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'data', 'events.json')
 outs = sys.argv[2:] or [os.path.join(ROOT, '_preview.html'), os.path.join(ROOT, 'tests', 'preview.html')]
@@ -18,6 +18,7 @@ for name, sid in (('context.json', 'cs-context'), ('rates.json', 'cs-rates')):
     if os.path.exists(fp):
         emb += '\n<script id="' + sid + '" type="application/json">' + dump(json.load(open(fp))) + '</script>'
 html = html.replace('<!--EMBED-->', emb)
+html = re.sub(r'\.(css|js)\?v=[\w-]+"', r'.\1"', html)   # снять метки версий у файлов
 # превью — один файл: стили и скрипты встраиваем, чтобы его можно было открыть где угодно
 for css in ('style.css', 'glass-base.css', 'glass-lab.css'):
     if os.path.exists(os.path.join(ROOT, css)):

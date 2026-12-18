@@ -128,8 +128,8 @@ html:not([data-theme=ice]) .obj,html:not([data-theme=ice]) .ico3{filter:drop-sha
 @keyframes bob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 .ship{transition:opacity .45s var(--ease)}
 .route.wolfy .ship{opacity:0;transition:opacity .1s}
-.wolf{position:absolute;left:0;top:0;width:42px;height:42px;margin:-21px 0 0 -21px;opacity:0;will-change:transform;transition:opacity .2s .25s}
-.wolf svg{display:block;width:100%;height:100%;overflow:visible;transform:scale(.1) rotate(-25deg);transition:transform .6s cubic-bezier(.3,1.8,.5,1) .25s;filter:drop-shadow(0 0 5px rgba(255,170,60,.45)) drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.wolf{position:absolute;left:0;top:0;width:54px;height:54px;margin:-27px 0 0 -27px;opacity:0;will-change:transform;transition:opacity .2s .25s}
+.wolf svg{display:block;width:100%;height:100%;overflow:visible;transform:scale(.1) rotate(-25deg);transition:transform .6s cubic-bezier(.3,1.8,.5,1) .25s;filter:drop-shadow(0 0 1.5px #ffe7b0) drop-shadow(0 0 10px rgba(255,180,70,.85)) drop-shadow(0 4px 6px rgba(0,0,0,.4))}
 .wolf .we,.wolf .wh{fill:url(#wfG);stroke:#3b2208;stroke-width:1.6;stroke-linejoin:round}
 .wolf .wi{fill:#8c4a14}
 .wolf .wm{fill:#fff0d2}
@@ -140,6 +140,7 @@ html:not([data-theme=ice]) .obj,html:not([data-theme=ice]) .ico3{filter:drop-sha
 .wolf .wb{fill:none;stroke:#3b2208;stroke-width:2.2;stroke-linecap:round}
 .wolf .wf{fill:#fff}
 .route.wolfy .wolf{opacity:1}
+.route.wolfy.tail .wolf svg{scale:.72}
 .route.wolfy .wolf svg{transform:none;animation:howl 2.8s ease-in-out 1s infinite}
 @keyframes howl{0%,100%{transform:rotate(0)}30%{transform:rotate(-7deg) translateY(-2px)}60%{transform:rotate(3deg)}}
 .boom{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none}
@@ -148,6 +149,8 @@ html:not([data-theme=ice]) .obj,html:not([data-theme=ice]) .ico3{filter:drop-sha
 .boom .b2{fill:#ffb53d}
 .boom .b3{fill:#fff3c9}
 .boom u{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#ffd27a;box-shadow:0 0 8px 2px rgba(255,150,40,.85);animation:bdr .8s cubic-bezier(.1,.8,.3,1) var(--d) forwards}
+.boom.calm svg{animation:bfade 1.4s ease-in forwards}.boom.calm u{display:none}
+@keyframes bfade{0%,60%{opacity:1}100%{opacity:0}}
 @keyframes bpop{0%{transform:scale(.1) rotate(-25deg);opacity:1}18%{transform:scale(1.2) rotate(5deg)}32%{transform:scale(.95) rotate(0)}70%{opacity:1}100%{transform:scale(1.15);opacity:0}}
 @keyframes bdr{0%{transform:none}75%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 22px)) scale(.35);opacity:0}}
 /* подсказка на обложке: листать вниз */
@@ -305,8 +308,8 @@ html:not([data-theme=ice]) .obj,html:not([data-theme=ice]) .ico3{filter:drop-sha
   .cta,.ghost{justify-content:center}
   .story{margin-top:0;--px:12px;--pl:34px;--rw:22px}
   .ship{width:16px;height:66px;margin:-42px 0 0 -8px}
-  .wolf{width:30px;height:30px;margin:-15px 0 0 -15px}
-  .boom{scale:.7}
+  .wolf{width:42px;height:42px;margin:-21px 0 0 -21px}
+  .boom svg{scale:.75}
   .strait{display:none}
   .paws{display:none}
   .obj{height:76px;margin-bottom:16px}

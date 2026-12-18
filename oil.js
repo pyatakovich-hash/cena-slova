@@ -209,7 +209,8 @@ void main(){
     // после сказки маршрут уходит в поле слева от графика и тянется до конца страницы
     const sr = story.getBoundingClientRect(), rr = route.getBoundingClientRect(), lr = lastEl.getBoundingClientRect();
     const h = Math.max(hs, Math.round(lr.bottom - sr.top - 10));
-    const wf = route.querySelector('.wolf'), xt = cx + (Math.max((wf ? wf.offsetWidth : 28) / 2 + 1, sr.left / 2) - (rr.left + cx));
+    // в поле у графика волк чуть мельче (класс tail), чтобы не заходить на карточки
+    const wf = route.querySelector('.wolf'), xt = cx + (Math.max((wf ? wf.offsetWidth * 0.72 : 28) / 2 + 1, sr.left / 2) - (rr.left + cx));
     route.style.height = h + 'px';
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     const chs = [...story.querySelectorAll('.ch')];
@@ -239,12 +240,12 @@ void main(){
     // узкий пролив — у третьей главы, где волки перегородили дорогу к морю
     if (nodes[2] != null) route.style.setProperty('--sy3', nodes[2] + 'px');
     R = { X, y0, y1, nodes, chs, buoys: [...svg.querySelectorAll('.rt-buoys circle')], clip: svg.querySelector('.rtc'),
-          ship: route.querySelector('.ship'), turn: route.querySelector('.ship-r'), wolf: route.querySelector('.wolf') };
+          ship: route.querySelector('.ship'), turn: route.querySelector('.ship-r'), wolf: route.querySelector('.wolf'), tb };
   }
   // у третьей главы танкер взрывается: вспышка, кольцо и брызги нефти, дальше по маршруту бежит волк
   function boom(x, y) {
-    if (reduce.matches) return;
-    const b = document.createElement('div'); b.className = 'boom'; b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    // при «уменьшить движение» взрыв всё равно виден: звезда просто появляется и гаснет, без искр
+    const b = document.createElement('div'); b.className = reduce.matches ? 'boom calm' : 'boom'; b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     // взрыв как 💥: неровная звезда в три слоя (оранжевый, золотой, светлая середина) и искры
     const st = '0.0,-47.0 5.9,-20.1 21.6,-33.7 18.9,-16.4 44.6,-20.4 18.8,-2.7 37.6,5.4 21.8,10.0 34.8,30.1 11.9,18.5 12.1,41.3 -0.0,20.0 -14.1,48.0 -14.1,21.9 -29.5,25.5 -19.1,8.7 -44.5,6.4 -22.8,-3.3 -43.7,-19.9 -14.4,-12.4 -22.2,-34.5 -6.8,-23.0';
     let h = `<svg viewBox="-50 -50 100 100"><polygon class="b1" points="${st}"/><polygon class="b2" points="${st}" transform="scale(.66) rotate(8)"/><polygon class="b3" points="${st}" transform="scale(.34) rotate(-6)"/></svg>`;
@@ -265,6 +266,7 @@ void main(){
     const tr = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     R.ship.style.transform = tr;
     if (R.wolf) R.wolf.style.transform = tr;
+    route.classList.toggle('tail', y > R.tb - 40);
     // нос смотрит по ходу движения: вниз по маршруту или, если листают вверх, назад
     R.turn.style.transform = `rotate(${(-Math.atan(k) * 180 / Math.PI + (dir < 0 ? 180 : 0)).toFixed(1)}deg)`;
     R.buoys.forEach((c, i) => c.classList.toggle('on', a >= R.nodes[i] - 2));
