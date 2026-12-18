@@ -153,29 +153,55 @@ void main(){
     addEventListener('pointermove', e => { mouseT = [e.clientX / innerWidth, e.clientY / innerHeight]; if (reduce.matches) frame(performance.now(), true); }, { passive: true });
   }
 
-  /* ---------- сказка: нефтепровод слева заполняется по мере чтения, узлы глав загораются ---------- */
-  const story = document.querySelector('.story'), pipe = story && story.querySelector('.pipe');
-  let P = null;
-  function layPipe() {
-    if (!pipe) return;
+  /* ---------- сказка: по маршруту слева плывёт танкер. Маршрут петляет от буйка к буйку (буёк = глава),
+     пройденная часть закрашена, впереди пунктир. При прокрутке вверх танкер разворачивается ---------- */
+  const story = document.querySelector('.story'), route = story && story.querySelector('.route');
+  let R = null, lastY = scrollY, dir = 1;
+  function layRoute() {
+    if (!route) return;
+    const svg = route.querySelector('.rt'), w = route.offsetWidth, h = story.offsetHeight, cx = w / 2;
+    if (!w || !h) return;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     const chs = [...story.querySelectorAll('.ch')];
-    // offsetTop не учитывает сдвиг из анимации появления, поэтому узлы стоят на своих местах с самого начала
-    const nodes = chs.map(c => { const n = c.querySelector('.ch-n'); return n.offsetTop + n.offsetHeight / 2; });
-    const p0 = nodes[0], p1 = story.offsetHeight;
-    pipe.style.setProperty('--p0', p0 + 'px'); pipe.style.setProperty('--ph', Math.max(0, p1 - p0) + 'px');
-    P = { p0, len: p1 - p0, chs, nodes };
+    // буёк стоит на уровне первой строки текста главы; offsetTop не учитывает сдвиг из анимации появления
+    const topIn = el => { let y = 0; while (el && el !== story) { y += el.offsetTop; el = el.offsetParent; } return y; };
+    const nodes = chs.map(c => { const f = c.querySelector('.fable'); return topIn(f) + Math.min(30, f.offsetHeight / 2); });
+    const y0 = Math.max(0, nodes[0] - 90), y1 = h - 4, A = w * 0.36, stops = [y0, ...nodes, y1];
+    // между соседними буйками маршрут делает один изгиб, по очереди влево и вправо
+    const X = y => {
+      if (y <= nodes[0]) return cx;
+      for (let i = 1; i < stops.length - 1; i++) {
+        const a = stops[i], b = stops[i + 1];
+        if (y <= b) return cx + (i % 2 ? A : -A) * Math.sin(Math.PI * (y - a) / (b - a));
+      }
+      return cx;
+    };
+    let d = '';
+    for (let y = y0; y <= y1; y += 6) d += (d ? 'L' : 'M') + X(y).toFixed(1) + ',' + y.toFixed(1);
+    d += 'L' + X(y1).toFixed(1) + ',' + y1;
+    svg.querySelector('.rt-plan').setAttribute('d', d);
+    svg.querySelector('.rt-done').setAttribute('d', d);
+    svg.querySelector('.rt-buoys').innerHTML = nodes.map(y => `<circle cx="${cx}" cy="${y.toFixed(1)}" r="5.5"/>`).join('');
+    // узкий пролив — у третьей главы, где волки перегородили дорогу к морю
+    if (nodes[2] != null) route.style.setProperty('--sy3', nodes[2] + 'px');
+    R = { X, y0, y1, nodes, chs, buoys: [...svg.querySelectorAll('.rt-buoys circle')], clip: svg.querySelector('.rtc'),
+          ship: route.querySelector('.ship'), turn: route.querySelector('.ship-r') };
   }
-  function fillPipe() {
-    if (!P) return;
-    const a = innerHeight * 0.55 - story.getBoundingClientRect().top, f = Math.max(0, Math.min(P.len, a - P.p0));
-    pipe.style.setProperty('--f', f.toFixed(1) + 'px');
-    pipe.style.setProperty('--po', f > 0 && f < P.len ? '1' : '0');
-    P.chs.forEach((c, i) => c.classList.toggle('on', a >= P.nodes[i] - 2));
+  function sail() {
+    if (!R) return;
+    const a = innerHeight * 0.55 - story.getBoundingClientRect().top, y = Math.max(R.y0, Math.min(R.y1, a));
+    const x = R.X(y), k = (R.X(Math.min(R.y1, y + 4)) - R.X(Math.max(R.y0, y - 4))) / 8;
+    R.clip.setAttribute('height', y.toFixed(1));
+    R.ship.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    // нос смотрит по ходу движения: вниз по маршруту или, если листают вверх, назад
+    R.turn.style.transform = `rotate(${(-Math.atan(k) * 180 / Math.PI + (dir < 0 ? 180 : 0)).toFixed(1)}deg)`;
+    R.buoys.forEach((c, i) => c.classList.toggle('on', a >= R.nodes[i] - 2));
+    R.chs.forEach((c, i) => c.classList.toggle('on', a >= R.nodes[i] - 2));
   }
-  if (pipe) {
-    layPipe();
-    new ResizeObserver(() => { layPipe(); fillPipe(); }).observe(story);
-    document.fonts && document.fonts.ready.then(() => { layPipe(); fillPipe(); });
+  if (route) {
+    layRoute();
+    new ResizeObserver(() => { layRoute(); sail(); }).observe(story);
+    document.fonts && document.fonts.ready.then(() => { layRoute(); sail(); });
   }
 
   /* ---------- прокрутка: навигация компактнее, блики и переливы смещаются ---------- */
@@ -188,7 +214,8 @@ void main(){
       const y = scrollY;
       if (nav) nav.classList.toggle('compact', y > 40);
       root.style.setProperty('--sy', Math.min(3, y / innerHeight).toFixed(3));
-      fillPipe();
+      if (Math.abs(y - lastY) > 2) { dir = y > lastY ? 1 : -1; lastY = y; }
+      sail();
       if (reduce.matches && gl) frame(performance.now(), true);
     });
   }
