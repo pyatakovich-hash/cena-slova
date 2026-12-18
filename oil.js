@@ -20,6 +20,7 @@
     if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#08090b';
     if (save) try { localStorage.setItem('cs-theme', t); } catch (e) {}
     if (gl) frame(performance.now(), true);
+    for (const f of blots) f();
   }
   for (const b of themeBtns) b.addEventListener('click', () => setTheme(b.dataset.th, true));
 
@@ -27,9 +28,10 @@
   const cv = $('oil');
   let gl = null, prog = null, U = {}, raf = 0, visible = true, mouse = [0.62, 0.38], mouseT = [0.62, 0.38], t0 = performance.now();
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const blots = [];
   const FS = `precision highp float;
 uniform vec2 uRes;uniform float uT;uniform vec2 uM;uniform float uS;uniform vec4 uLay;
-uniform vec3 uBg;uniform vec3 uOil;uniform vec3 uKey;uniform vec3 uRim;uniform vec3 uWarm;uniform float uLight;uniform float uAmber;
+uniform vec3 uBg;uniform vec3 uOil;uniform vec3 uKey;uniform vec3 uRim;uniform vec3 uWarm;uniform float uLight;uniform float uAmber;uniform float uCut;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float nz(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
   return mix(mix(h21(i),h21(i+vec2(1,0)),u.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),u.x),u.y);}
@@ -94,6 +96,8 @@ void main(){
   float men=smoothstep(.0,.05,h)*smoothstep(.16,.04,h);col+=uKey*men*mix(.10,.05,uLight);
   // зерно против полос градиента
   col+=(h21(gl_FragCoord.xy+fract(uT))-.5)/255.*2.;
+  // отдельная клякса (uCut=1): вокруг нефти прозрачно, остаётся только мягкая тень
+  if(uCut>.5){float vg=smoothstep(.5,.33,max(abs(uv.x-.5),abs(uv.y-.5)));float a=(m+(1.-m)*sh*mix(.08,.26,uLight))*vg;gl_FragColor=vec4(col*m*vg,a);return;}
   gl_FragColor=vec4(col,1.);
 }`;
   function initGL() {
@@ -152,6 +156,46 @@ void main(){
     addEventListener('resize', resize);
     addEventListener('pointermove', e => { mouseT = [e.clientX / innerWidth, e.clientY / innerHeight]; if (reduce.matches) frame(performance.now(), true); }, { passive: true });
   }
+
+  /* ---------- ещё несколько клякс той же нефти на странице (мораль, «Разделы»): свой маленький холст
+     с прозрачным фоном, рисуется только когда виден ---------- */
+  function blot(el, k) {
+    const c = document.createElement('canvas'); el.appendChild(c);
+    let g = null;
+    try { g = c.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'low-power' }); } catch (e) {}
+    if (!g) { el.classList.add('nogl'); return; }
+    const sh = (type, src) => { const o = g.createShader(type); g.shaderSource(o, src); g.compileShader(o); return g.getShaderParameter(o, g.COMPILE_STATUS) ? o : null; };
+    const v = sh(g.VERTEX_SHADER, VS), f = sh(g.FRAGMENT_SHADER, FS); if (!v || !f) return;
+    const pr = g.createProgram(); g.attachShader(pr, v); g.attachShader(pr, f); g.linkProgram(pr);
+    if (!g.getProgramParameter(pr, g.LINK_STATUS)) return;
+    g.useProgram(pr);
+    const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    const lc = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(lc); g.vertexAttribPointer(lc, 2, g.FLOAT, false, 0, 0);
+    const u = {}; for (const n of ['uRes', 'uT', 'uM', 'uS', 'uLay', 'uBg', 'uOil', 'uKey', 'uRim', 'uWarm', 'uLight', 'uAmber', 'uCut']) u[n] = g.getUniformLocation(pr, n);
+    const size = parseFloat(el.dataset.blot) || 0.3, seed = 40 + k * 23;
+    let on = false, last = 0, id = 0;
+    const draw = now => {
+      const T = THEMES[theme], A = c.width / c.height, r = el.getBoundingClientRect();
+      g.uniform2f(u.uRes, c.width, c.height); g.uniform1f(u.uT, seed + (reduce.matches ? 0 : (now - t0) / 1000));
+      g.uniform2f(u.uM, mouse[0], mouse[1]); g.uniform1f(u.uS, Math.max(0, Math.min(1, 1 - r.top / innerHeight)));
+      g.uniform4f(u.uLay, A * 0.5, 0.5, size, 0); g.uniform1f(u.uCut, 1);
+      g.uniform3fv(u.uBg, T.bg); g.uniform3fv(u.uOil, T.oil); g.uniform3fv(u.uKey, T.key); g.uniform3fv(u.uRim, T.rim); g.uniform3fv(u.uWarm, T.warm);
+      g.uniform1f(u.uLight, T.light); g.uniform1f(u.uAmber, T.amber);
+      g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.drawArrays(g.TRIANGLES, 0, 3);
+    };
+    const fit = () => {
+      const r = el.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2) * 0.8;
+      const w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; g.viewport(0, 0, w, h); }
+      draw(performance.now());
+    };
+    const loop = now => { if (!on) { id = 0; return; } id = requestAnimationFrame(loop); if (document.hidden || now - last < 33) return; last = now; draw(now); };
+    new IntersectionObserver(es => { on = es[0].isIntersecting && !reduce.matches; if (es[0].isIntersecting) draw(performance.now()); if (on && !id) id = requestAnimationFrame(loop); }, { rootMargin: '80px' }).observe(el);
+    new ResizeObserver(fit).observe(el);
+    c.addEventListener('webglcontextlost', e => { e.preventDefault(); on = false; });
+    blots.push(() => draw(performance.now()));
+  }
+  document.querySelectorAll('.blot').forEach(blot);
 
   /* ---------- сказка: по маршруту слева плывёт танкер. Маршрут петляет от буйка к буйку (буёк = глава),
      пройденная часть закрашена, впереди пунктир. При прокрутке вверх танкер разворачивается ---------- */
