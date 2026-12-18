@@ -90,6 +90,23 @@
 .strait{position:absolute;left:0;right:0;height:40px;margin-top:-20px;top:var(--sy3,-999px)}
 .strait img{position:absolute;top:0;height:100%;width:auto;filter:drop-shadow(0 0 1px var(--rim1))}
 .strait img:first-child{right:calc(50% + 14px)}.strait img:last-child{left:calc(50% + 14px)}
+.paws{position:absolute;left:50%;top:var(--sy3,-999px)}
+.paws i{position:absolute;width:15px;height:15px;margin:-7.5px;background:var(--ink);opacity:0;scale:.6;-webkit-mask:url(img/paw.png) center/contain no-repeat;mask:url(img/paw.png) center/contain no-repeat;transition:opacity .5s var(--ease),scale .5s var(--ease)}
+.paws i:nth-child(1){left:-40px;top:-196px;rotate:152deg;transition-delay:0.50s}.paws i:nth-child(2){left:-27px;top:-170px;rotate:146deg;transition-delay:0.82s}.paws i:nth-child(3){left:-31px;top:-140px;rotate:152deg;transition-delay:1.14s}.paws i:nth-child(4){left:-18px;top:-114px;rotate:146deg;transition-delay:1.46s}.paws i:nth-child(5){left:-21px;top:-84px;rotate:155deg;transition-delay:1.78s}
+.story:has(#ch3.in) .paws i{opacity:.62;scale:1}
+.pic{position:relative;margin:0 0 clamp(20px,3.2vh,34px);max-width:560px;aspect-ratio:2.2/1;border-radius:var(--r2);overflow:hidden;background:#0a0b0e;box-shadow:var(--sh)}
+.pic::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--rim1);pointer-events:none}
+.pic img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.1);transition:opacity 1s var(--ease),transform 2.6s var(--ease)}
+.ch.in .pic img{opacity:1;transform:none}
+.moral .pic{width:min(560px,100%);margin-bottom:calc(30px - clamp(24px,5vw,96px))}
+@media (min-width:1181px){
+  .moral{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);grid-template-areas:"n p" "f p" "m p" "c p";column-gap:clamp(40px,5vw,96px);row-gap:0;align-content:center}
+  .moral .ch-n{grid-area:n}.moral .fable{grid-area:f}.moral .ms{grid-area:m}.moral .ctas{grid-area:c}
+  .moral .pic{grid-area:p;align-self:center;width:100%;max-width:none;aspect-ratio:1;margin:0}
+  .moral .pic img{object-position:74% 50%}
+}
+.ico3{display:block;width:64px;height:64px;margin:-8px 0 6px -8px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.22));transition:transform var(--fast) var(--ease)}
+.tile:hover .ico3{transform:rotate(-6deg) scale(1.06)}
 .ship{position:absolute;left:0;top:0;width:32px;height:133px;margin:-84px 0 0 -16px;will-change:transform}
 .ship-r{width:100%;height:100%;transform-origin:50% 66%;transition:transform .7s var(--ease)}
 .ship-b{width:100%;height:100%;transform-origin:50% 66%;animation:bob 3.2s ease-in-out infinite}
@@ -262,6 +279,9 @@
   .story{margin-top:0;--px:12px;--pl:34px;--rw:22px}
   .ship{width:16px;height:66px;margin:-42px 0 0 -8px}
   .strait{display:none}
+  .paws{display:none}
+  .pic{aspect-ratio:16/9;margin-bottom:18px;border-radius:16px}
+  .ico3{width:52px;height:52px}
   .cue{display:none}
   .ch{padding:40px 0}
   .fable{font-size:clamp(23px,6.6vw,30px)}
@@ -289,6 +309,8 @@
   .ch[data-reveal] .next{opacity:1;transform:none}
   .next .ico,.cue i::after,.ship-b{animation:none}
   .ship-r{transition:none}
+  .pic img{opacity:1;transform:none;transition:none}
+  .paws i{transition:none}
   .fable mark{background-size:100% .16em;transition:none}
   #oil{transform:none}
   .cw span{padding-left:0}
