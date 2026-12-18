@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru" data-theme="obsidian">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Цена слова · Визуальная студия</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header><div class="nav wrap">
+<a class="brand" href="#cover"><svg viewBox="0 0 34 28" width="36" height="30" aria-hidden="true"><path fill="currentColor" d="M2 15Q1 9 11 1Q9 7 13 11A7 7 0 1 1 2 15M18 15Q17 9 27 1Q25 7 29 11A7 7 0 1 1 18 15"/></svg>Цена слова</a>
+<nav><a href="#story">Басня</a><a href="#motion">Анимация</a><a href="#data">Виджеты</a><a href="#assets">Графика</a></nav>
+<div class="themes" aria-label="Тема и обложка"><button aria-label="Обсидиан" aria-pressed="true" data-theme-id="0" title="Обсидиан"></button><button aria-label="Лёд" aria-pressed="false" title="Лёд" data-theme-id="1"></button><button aria-label="Янтарь" aria-pressed="false" title="Янтарь" data-theme-id="2"></button></div>
+</div></header>
+<main>
+<section class="cover" id="cover">
+<div class="wrap artboard">
+<div class="scene"><img id="hero" src="art/noir.webp" alt="Волк из чёрной нефти" fetchpriority="high"></div>
+<div class="copy">
+<div class="eyebrow"><span class="dash"></span> Нефть и риторика</div>
+<h1>Цена <br>слова</h1>
+<p class="subtitle">Мальчик, который кричал «Волки!»</p>
+<div class="actions"><a class="primary" href="#story">Начать сказку <span>↓</span></a><a class="ghost" href="#motion">Смотреть эффекты</a></div>
+</div>
+<div class="heroFoot"><a class="download" id="coverDL" href="art/noir.webp" download="noir.webp">Скачать обложку ↘</a>
+<div class="pager"><span id="heroNo" aria-live="polite">01 / 03 · Обсидиан</span><button id="back" aria-label="Предыдущая обложка">←</button><button id="forward" aria-label="Следующая обложка">→</button></div></div>
+</div>
+</section>
+<section class="wrap block" id="story">
+<div class="eyebrow">01 / Басня</div><h2>Кто кричал «Волки!»?</h2>
+<div class="storyGrid">
+<article><button class="sceneBtn" data-file="art/call.webp" aria-label="Развернуть изображение. Рупор, из которого вылетает нефть"><img src="art/call.webp" loading="lazy" alt="Рупор, из которого вылетает нефть"><span>↗</span></button><div class="row"><h3>Первый крик</h3><span class="idx">01</span></div><p>Пастух крикнул так громко, что вся деревня прибежала на помощь. Волка нигде не было.</p></article>
+<article><button class="sceneBtn" data-file="art/silence.webp" aria-label="Развернуть изображение. Стадо стеклянных овец у леса"><img src="art/silence.webp" loading="lazy" alt="Стадо стеклянных овец у леса"><span>↗</span></button><div class="row"><h3>Тишина</h3><span class="idx">02</span></div><p>Пастух кричал снова и снова. Скоро на его голос перестали оборачиваться даже овцы.</p></article>
+<article><button class="sceneBtn" data-file="art/strait.webp" aria-label="Развернуть изображение. Танкер между чёрными скалами"><img src="art/strait.webp" loading="lazy" alt="Танкер между чёрными скалами"><span>↗</span></button><div class="row"><h3>Узкий пролив</h3><span class="idx">03</span></div><p>У этой басни есть морская версия. Что происходит с ценой нефти, когда путь танкерам преграждает настоящая опасность?</p></article>
+</div>
+</section>
+<section class="block wrap" id="motion">
+<div class="eyebrow">02 / Движение</div><h2>Нефть на стекле</h2>
+<div class="console glass">
+<div class="screen"><oil-film mode="drip" theme="obsidian" aria-label="Струи нефти" id="film"></oil-film></div>
+<div class="controls"><div class="modeRow" id="modes"><button data-mode="0" aria-pressed="true">Потёки</button><button data-mode="1" aria-pressed="false">Слияние</button><button data-mode="2" aria-pressed="false">Прилив</button><button data-mode="3" aria-pressed="false">Эхо</button></div>
+<h3 id="effect">Струи нефти</h3><p id="tip">Капли вытягиваются под собственным весом и отрываются от края стекла.</p>
+<div class="timeline"><button id="play" aria-label="Пауза">Ⅱ</button><input type="range" aria-label="Позиция в цикле" min="0" max="1000" value="210" id="seek"><button id="speed" aria-label="Скорость">1×</button></div>
+<p class="meta">Веди курсором по нефти, чтобы сдвинуть блик. Ползунок останавливает кадр.</p>
+<div class="saves"><a href="motion/drip.mp4" download="drip.mp4" id="clip">Ролик MP4 ↘</a><button id="capture">Кадр PNG ↘</button></div></div>
+</div>
+<div class="caption">В кадре PNG сохраняются выбранные свет и тема. Готовые ролики сняты на тёмном фоне. Каждый цикл длится 6 секунд.</div>
+</section>
+<section class="block wrap" id="data">
+<div class="eyebrow">03 / Виджеты</div><h2>Что было после слов</h2>
+<p class="intro" id="source">Данные проекта за 2026 год. Время указано по Москве.</p>
+<div id="picker" class="glass" hidden>Для локального просмотра выбери вместе файлы <b>events.json</b> и <b>brent.json</b> из папки data в корне репозитория. Они будут прочитаны в браузере. <input type="file" accept=".json" multiple aria-label="Файлы проекта"><output></output></div>
+<div id="grid" class="grid" hidden>
+<article class="glass card minute"><div class="row"><h3>Минута за минутой</h3><span class="idx">01</span></div><oil-widget kind="minute"></oil-widget></article>
+<article class="glass card ticker"><div class="row"><h3>Баррель Brent</h3><span class="idx">02</span></div><oil-widget kind="ticker"></oil-widget></article>
+<article class="glass card compare"><div class="row"><h3>До и после</h3><span class="idx">03</span></div><oil-widget kind="compare"></oil-widget></article>
+<article class="glass card pulse"><div class="row"><h3>Направление цены</h3><span class="idx">04</span></div><oil-widget kind="pulse"></oil-widget></article>
+<article class="glass card clock"><div class="row"><h3>Время публикаций</h3><span class="idx">05</span></div><oil-widget kind="clock"></oil-widget></article>
+<article class="glass card words"><div class="row"><h3>Словарь</h3><span class="idx">06</span></div><oil-widget kind="words"></oil-widget></article>
+<article class="glass card calendar"><div class="row"><h3>Календарь постов</h3><span class="idx">07</span></div><oil-widget kind="calendar"></oil-widget></article>
+<article class="aside"><img loading="lazy" src="art/quote.webp" alt="Реплика из стекла с нефтью"><h3>Что измеряет график?</h3><p>Он показывает изменение цены рядом с публикацией. По одному совпадению во времени нельзя установить причину движения рынка.</p></article>
+</div>
+</section>
+<section class="block wrap" id="assets">
+<div class="eyebrow">04 / Графика</div><h2>Стекло и нефть</h2><p class="intro">Шесть иконок для разделов сайта и три прозрачных слоя. Нажми на объект, чтобы рассмотреть его или скачать.</p>
+<div class="icons"><button class="glass" data-file="icons/air.webp"><img loading="lazy" src="icons/air.webp" alt="По минутам"><span>По минутам</span></button><button class="glass" data-file="icons/rating.webp"><img loading="lazy" src="icons/rating.webp" alt="Рейтинг"><span>Рейтинг</span></button><button class="glass" data-file="icons/direction.webp"><img loading="lazy" src="icons/direction.webp" alt="Направление"><span>Направление</span></button><button class="glass" data-file="icons/words.webp"><img loading="lazy" src="icons/words.webp" alt="Словарь"><span>Словарь</span></button><button class="glass" data-file="icons/calendar.webp"><img loading="lazy" src="icons/calendar.webp" alt="Календарь"><span>Календарь</span></button><button class="glass" data-file="icons/overview.webp"><img loading="lazy" src="icons/overview.webp" alt="Обзор"><span>Обзор</span></button></div>
+<div class="artlinks"><a href="art/objects.webp" download="objects.webp">Все иконки на одном листе ↘</a></div>
+<div class="storyGrid cutouts"><button class="glass" data-file="art/curtain.webp"><img loading="lazy" src="art/curtain.webp" alt="Струи на кромке"><span>Струи на кромке ↗</span></button><button class="glass" data-file="art/quote.webp"><img loading="lazy" src="art/quote.webp" alt="Реплика"><span>Реплика ↗</span></button><button class="glass" data-file="art/splash.webp"><img loading="lazy" src="art/splash.webp" alt="Удар капли"><span>Удар капли ↗</span></button></div>
+</section>
+</main>
+<footer class="wrap"><span>Цена слова &nbsp; / &nbsp; Визуальная студия</span><a href="#cover">К обложкам ↑</a></footer>
+<dialog id="viewer"><button class="close" aria-label="Закрыть">×</button><img alt="" id="large"><div class="row"><span id="vTitle"></span><a id="save" download>Скачать WebP ↘</a></div></dialog>
+<script src="motion/oil-film.js"></script>
+<script src="widgets/load.js"></script>
+<script src="widgets/oil-widget.js"></script>
+<script src="studio.js"></script>
+</body></html>
