@@ -162,7 +162,7 @@
         '<path class="ft" d="M' + f(cx - mw * 0.62) + ',' + f(my + mh * 0.55) + 'Q' + f(cx) + ',' + f(my + mh * 0.05) + ' ' + f(cx + mw * 0.62) + ',' + f(my + mh * 0.55) + 'Q' + f(cx) + ',' + f(my + mh * 1.05) + ' ' + f(cx - mw * 0.62) + ',' + f(my + mh * 0.55) + 'Z"/>' +
         '<path class="fe" d="M' + f(cx - mw * 0.78) + ',' + f(my - mh * 0.55) + 'Q' + f(cx) + ',' + f(my - mh * 0.95) + ' ' + f(cx + mw * 0.78) + ',' + f(my - mh * 0.55) + 'L' + f(cx + mw * 0.7) + ',' + f(my - mh * 0.38) + 'Q' + f(cx) + ',' + f(my - mh * 0.72) + ' ' + f(cx - mw * 0.7) + ',' + f(my - mh * 0.38) + 'Z"/>';
       const defs = '<defs><linearGradient id="hairG" gradientUnits="userSpaceOnUse" x1="0" y1="' + T + '" x2="0" y2="' + (T - Hb) + '"><stop offset="0" stop-color="#ff8a1c"/><stop offset="1" stop-color="#ffd84a"/></linearGradient>' +
-        '<linearGradient id="faceG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9781c"/><stop offset="1" stop-color="#b85e12"/></linearGradient></defs>';
+        '<linearGradient id="faceG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4d2"/><stop offset="1" stop-color="#ffe39a"/></linearGradient></defs>';
       rug.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); rug.setAttribute('height', Hh);
       rug.innerHTML = defs + g + face + '<path class="hr" stroke-width="' + sw.toFixed(2) + '" d="' + hair + '"/>' + lab + note;
     }
