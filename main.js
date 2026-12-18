@@ -119,19 +119,52 @@
   function story() {
     if (!STORY) return;
     const { avg, base, wi, wq } = STORY;
-    // I. каждый пост — штрих на оси времени
+    // I. посты по дням — столбики растут как волосы над лицом пастушка
     const rug = $('vRug');
     if (rug) {
-      const W = rug.clientWidth || 500, Hh = 74, t0 = EXT[0], t1 = EXT[1], X = t => 2 + (t - t0) / (t1 - t0) * (W - 4);
-      let h = '';
-      for (const t of PT) h += 'M' + X(t).toFixed(1) + ',4v42';
+      const W = rug.clientWidth || 300, ph = W < 420;
+      const yr = mk(EXT[0]).getUTCFullYear(), d0 = Date.UTC(yr, 1, 28) - MSK;   // 28 февраля, полночь по Москве
+      const N = Math.max(1, Math.floor((EXT[1] - d0) / D) + 1), cnt = new Array(N).fill(0);
+      for (const t of PT) { const i = Math.floor((t - d0) / D); if (i >= 0 && i < N) cnt[i]++; }
+      const mx = Math.max(1, ...cnt), ti = cnt.indexOf(mx);
+      const Hb = ph ? 104 : 140, hw = W / 2 - 6, Hf = ph ? 112 : 150, rr = Hf * 0.34, cx = W / 2, T = Hb + 30, Hh = T + Hf + 6;
+      const L0 = cx - hw, R0 = cx + hw;
+      // линия лба: верх скруглённого квадрата
+      const top = x => { const d = Math.max(L0 + rr - x, x - (R0 - rr), 0); return T + rr - Math.sqrt(Math.max(0, rr * rr - d * d)); };
+      const X = i => L0 + 4 + (i + 0.5) / N * (hw * 2 - 8), sw = Math.max(1, (hw * 2 - 8) / N * 0.8);
+      const yv = v => T - v / mx * Hb, f = v => v.toFixed(1);
+      let hair = '';
+      cnt.forEach((c, i) => { if (c) { const x = X(i), y = top(x) + 1; hair += 'M' + f(x) + ',' + f(y) + 'v' + f(-c / mx * Hb); } });
+      let g = '';
+      const step = mx > 6 ? 2 : 1;
+      for (let v = step; v <= mx; v += step) g += '<line class="hg" x1="' + f(L0) + '" x2="' + f(R0) + '" y1="' + f(yv(v)) + '" y2="' + f(yv(v)) + '"/><text class="hn" x="' + f(L0) + '" y="' + f(yv(v) - 3) + '">' + v + '</text>';
       let lab = '';
-      for (let m = new Date(Date.UTC(mk(t0).getUTCFullYear(), mk(t0).getUTCMonth() + 1, 1)); m.getTime() < t1; m.setUTCMonth(m.getUTCMonth() + (W < 420 ? 2 : 1))) {
-        const x = X(m.getTime() - MSK);
-        lab += '<line class="mt" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="50" y2="55"/><text class="ml" x="' + x.toFixed(1) + '" y="69" text-anchor="middle">' + MON[m.getUTCMonth()] + '</text>';
+      for (let m = 3; m <= 11; m += ph ? 2 : 1) {
+        const i = (Date.UTC(yr, m, 1) - MSK - d0) / D; if (i >= N) break;
+        const x = X(i), y = top(x);
+        lab += '<line class="hx" x1="' + f(x) + '" x2="' + f(x) + '" y1="' + f(y + 3) + '" y2="' + f(y + 8) + '"/><text class="hm" x="' + f(x) + '" y="' + f(y + 19) + '" text-anchor="middle">' + MON[m] + '</text>';
       }
+      const td = mk(d0 + ti * D + MSK);
+      const note = '<text class="ht" x="' + f(X(ti) + 6) + '" y="' + f(yv(mx) - 6) + '">' + mx + ' ' + pl(mx, 'пост', 'поста', 'постов') + ' за день, ' + td.getUTCDate() + ' ' + MON[td.getUTCMonth()] + '</text>';
+      // лицо: полузакрытые глаза и открытый рот
+      const ex = hw * 0.3, ey = T + Hf * 0.42, ew = Math.min(hw * 0.13, 30), eh = ew * 0.62;
+      const eye = s => {
+        const x = cx + s * ex;
+        return '<path class="fw" d="M' + f(x - ew) + ',' + f(ey) + 'Q' + f(x) + ',' + f(ey - eh * 1.15) + ' ' + f(x + ew) + ',' + f(ey) + 'Q' + f(x) + ',' + f(ey + eh * 1.15) + ' ' + f(x - ew) + ',' + f(ey) + 'Z"/>' +
+          '<circle class="fp" cx="' + f(x + s * ew * 0.12) + '" cy="' + f(ey + eh * 0.28) + '" r="' + f(eh * 0.55) + '"/>' +
+          '<path class="fl" d="M' + f(x - ew - 2) + ',' + f(ey + 1) + 'Q' + f(x) + ',' + f(ey - eh * 1.35) + ' ' + f(x + ew + 2) + ',' + f(ey + 1) + 'Q' + f(x) + ',' + f(ey + eh * 0.05) + ' ' + f(x - ew - 2) + ',' + f(ey + 1) + 'Z"/>' +
+          '<path class="fb" d="M' + f(x - ew * 1.05) + ',' + f(ey - eh * 1.6) + 'Q' + f(x) + ',' + f(ey - eh * 2.2) + ' ' + f(x + ew * 1.05) + ',' + f(ey - eh * 1.65) + '"/>';
+      };
+      const my = T + Hf * 0.74, mw = Math.min(hw * 0.13, 30), mh = Hf * 0.13;
+      const face = '<rect class="ff" x="' + f(L0) + '" y="' + T + '" width="' + f(hw * 2) + '" height="' + Hf + '" rx="' + f(rr) + '"/>' + eye(-1) + eye(1) +
+        '<path class="fn" d="M' + f(cx - 3) + ',' + f(T + Hf * 0.52) + 'q3,' + f(Hf * 0.06) + ' 7,' + f(Hf * 0.04) + '"/>' +
+        '<ellipse class="fm" cx="' + f(cx) + '" cy="' + f(my) + '" rx="' + f(mw) + '" ry="' + f(mh) + '"/>' +
+        '<path class="ft" d="M' + f(cx - mw * 0.62) + ',' + f(my + mh * 0.55) + 'Q' + f(cx) + ',' + f(my + mh * 0.05) + ' ' + f(cx + mw * 0.62) + ',' + f(my + mh * 0.55) + 'Q' + f(cx) + ',' + f(my + mh * 1.05) + ' ' + f(cx - mw * 0.62) + ',' + f(my + mh * 0.55) + 'Z"/>' +
+        '<path class="fe" d="M' + f(cx - mw * 0.78) + ',' + f(my - mh * 0.55) + 'Q' + f(cx) + ',' + f(my - mh * 0.95) + ' ' + f(cx + mw * 0.78) + ',' + f(my - mh * 0.55) + 'L' + f(cx + mw * 0.7) + ',' + f(my - mh * 0.38) + 'Q' + f(cx) + ',' + f(my - mh * 0.72) + ' ' + f(cx - mw * 0.7) + ',' + f(my - mh * 0.38) + 'Z"/>';
+      const defs = '<defs><linearGradient id="hairG" gradientUnits="userSpaceOnUse" x1="0" y1="' + T + '" x2="0" y2="' + (T - Hb) + '"><stop offset="0" stop-color="#ff8a1c"/><stop offset="1" stop-color="#ffd84a"/></linearGradient>' +
+        '<linearGradient id="faceG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9781c"/><stop offset="1" stop-color="#b85e12"/></linearGradient></defs>';
       rug.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); rug.setAttribute('height', Hh);
-      rug.innerHTML = '<path class="mr" d="' + h + '"/><line class="mb" x1="0" x2="' + W + '" y1="50" y2="50"/>' + lab;
+      rug.innerHTML = defs + g + face + '<path class="hr" stroke-width="' + sw.toFixed(2) + '" d="' + hair + '"/>' + lab + note;
     }
     // II. две полосы: после поста и в обычные 15 минут
     const bars = $('vBars');
