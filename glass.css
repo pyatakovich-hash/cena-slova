@@ -229,6 +229,12 @@ html:not([data-theme=ice]) .obj,html:not([data-theme=ice]) .ico3{filter:drop-sha
 .an .r{font-weight:700}
 .an .r.u{fill:var(--up)}.an .r.d{fill:var(--dn)}
 .ll{stroke:var(--mut);stroke-width:1}
+.wb{fill:var(--event);opacity:.14}
+.wj{fill:none;stroke:var(--event);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.wbl{font-size:12.5px;font-weight:600;fill:var(--event)}
+.wbl .h,.cl .h{font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.cl{font-size:12px;fill:var(--ink);opacity:.9}
+.cl .h{fill:var(--post)}
 .last{fill:var(--line)}
 .lastt{font-size:12px;font-weight:700;fill:var(--ink)}
 .xh{stroke:var(--ink);stroke-width:1;opacity:.3}

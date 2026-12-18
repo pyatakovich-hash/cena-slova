@@ -333,6 +333,22 @@
     if (pts.length) area += 'L' + xT(pts[pts.length - 1][0]).toFixed(1) + ',' + (m.t + ih) + 'L' + xT(pts[0][0]).toFixed(1) + ',' + (m.t + ih) + 'Z';
     s += '<g clip-path="url(#cpa)"><g clip-path="url(#cp)"><path class="ar" d="' + area + '" fill="url(#ga)"/><path class="gap" d="' + gd + '"/><path class="lnglow" d="' + d + '" filter="url(#glow)"/><path class="ln" d="' + d + '"/></g></g>';
     G.linePath = d;
+    // выводы сказки прямо на графике: где пришли настоящие волки (самый большой рост за три дня)
+    let wbx = null;
+    if (STORY && S[STORY.wq]) {
+      const a = S[STORY.wi][0], b = S[STORY.wq][0];
+      if (b >= t0 && a <= t1 && b <= upto) {
+        const xa = Math.max(m.l, xT(a)), xb = Math.min(m.l + iw, xT(b)), rise = Math.round(S[STORY.wq][1] - S[STORY.wi][1]);
+        let dj = '', pv = null;
+        for (const q of pts) if (q[0] >= a && q[0] <= b) { dj += (dj && !(pv && q[0] - pv[0] > gapLim) ? 'L' : 'M') + xT(q[0]).toFixed(1) + ',' + yT(q[1]).toFixed(1); pv = q; }
+        const l1 = 'волки', l2 = '+' + rise + ' $ за 3 дня', w = l2.length * 7 + 8, yp = yT(S[STORY.wq][1]);
+        const lx = xb + 8 + w < m.l + iw ? xb + 8 : xa - 8 - w, ly = clamp(yp - 4, m.t + 14, m.t + ih - 30);
+        wbx = [lx - 2, ly - 14, lx + w, ly + 20];
+        s += '<rect class="wb" x="' + xa.toFixed(1) + '" y="' + m.t + '" width="' + Math.max(3, xb - xa).toFixed(1) + '" height="' + ih + '" rx="3"/>' +
+          '<path class="wj" d="' + dj + '"/>' +
+          '<text class="wbl" x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '"><tspan class="h">' + l1 + '</tspan><tspan x="' + lx.toFixed(1) + '" dy="16">' + esc(l2) + '</tspan></text>';
+      }
+    }
     // посты: «гребёнка» внизу + точки на линии (все, если их немного, иначе самые громкие)
     const P = POSTS.filter(p => p.ms >= t0 && p.ms <= t1), many = P.length > 40;
     const top = P.filter(p => p.r != null).sort((a, b) => Math.abs(b.r) - Math.abs(a.r));
@@ -355,8 +371,12 @@
       '<path class="rug" d="' + rug + '"/><path class="rugc" d="' + rugC + '"/>' +
       '<line class="bl" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + yB + '" y2="' + yB + '"/>' +
       '<text class="blt" x="' + (m.l + iw + 8) + '" y="' + (+yB + 4) + '">обычно</text>';
+    // и что крики почти не двигают цену: штрихи «сейсмографа» держатся у пунктира «обычно»
+    if (STORY && RP.t == null && span > 20 * D)
+      s += '<text class="cl" x="' + (m.l + 6) + '" y="' + (m.t + ih - 8) + '"><tspan class="h">крики</tspan> ' +
+        (narrow ? nf(STORY.avg) + '% после поста, обычно ' + nf(STORY.base) + '%' : 'после поста цена за 15 минут сдвигается на ' + nf(STORY.avg) + '%, в обычные 15 минут на ' + nf(STORY.base) + '%') + ' ↓</text>';
     G.dots = [];
-    const boxes = [];
+    const boxes = wbx ? [wbx] : [];
     for (const p of dots) {
       if (p.ms > upto) continue;
       const X = xT(p.ms), v = priceLin(p.ms);
