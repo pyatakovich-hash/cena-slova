@@ -123,7 +123,7 @@
     const rug = $('vRug');
     if (rug) {
       const W = rug.clientWidth || 300, ph = W < 420;
-      const yr = mk(EXT[0]).getUTCFullYear(), d0 = Date.UTC(yr, 1, 28) - MSK;   // 28 февраля, полночь по Москве
+      const yr = mk(EXT[0]).getUTCFullYear(), d0 = PT.length ? Math.floor((PT[0] + MSK) / D) * D - MSK : EXT[0];   // день первого поста, полночь по Москве
       const N = Math.max(1, Math.floor((EXT[1] - d0) / D) + 1), cnt = new Array(N).fill(0);
       for (const t of PT) { const i = Math.floor((t - d0) / D); if (i >= 0 && i < N) cnt[i]++; }
       const mx = Math.max(1, ...cnt), ti = cnt.indexOf(mx);
