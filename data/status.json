@@ -1,6 +1,6 @@
 {
- "run": "2026-12-18T02:06:49Z",
- "seconds": 39,
+ "run": "2026-12-18T02:21:15Z",
+ "seconds": 12,
  "events": 401,
  "states": {
   "done": 269,
@@ -22,18 +22,18 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 1136,
+ "idle": 1137,
  "cfd": {
   "months": 10,
   "days": 33
  },
  "series": {
-  "h1": 4397,
-  "m5": 2539
+  "h1": 4399,
+  "m5": 2540
  },
  "usd_rub": 83.2852,
  "words": 160,
  "errors": [
-  "cfd dukascopy 2026-12-17: URLError: <urlopen error timed out>"
+  "cfd dukascopy 2026-12-17: HTTPError: HTTP Error 503: Service Unavailable"
  ]
 }
