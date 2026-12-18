@@ -79,7 +79,7 @@
 /* маршрут через всю сказку: при прокрутке по нему плывёт танкер, буйки отмечают главы, у третьей главы узкий пролив */
 .story{--px:clamp(14px,2vw,34px);--pl:clamp(56px,6vw,104px);--rw:96px;--hl:color-mix(in srgb,var(--oil) 70%,transparent);padding-left:var(--pl)}
 [data-theme=ice] .story{--hl:color-mix(in srgb,var(--cool) 55%,transparent)}
-.route{position:absolute;top:0;bottom:0;left:calc(var(--px) - var(--rw)/2);width:var(--rw);pointer-events:none}
+.route{position:absolute;top:0;height:100%;left:calc(var(--px) - var(--rw)/2);width:var(--rw);pointer-events:none;z-index:1}
 .rt{position:absolute;inset:0;overflow:visible}
 .rt-plan{fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-dasharray:1 8;opacity:.6}
 .rt-done{fill:none;stroke:var(--oil);stroke-width:2.5;stroke-linecap:round}
@@ -126,6 +126,27 @@ html:not([data-theme=ice]) .obj,html:not([data-theme=ice]) .ico3{filter:drop-sha
 .ship .gloss{fill:none;stroke:#fff;stroke-width:1;opacity:.22;stroke-linecap:round}
 .ship .wake{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-linecap:round;stroke-dasharray:3 5;opacity:.35}
 @keyframes bob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.ship{transition:opacity .45s var(--ease)}
+.route.wolfy .ship{opacity:0;transition:opacity .1s}
+.wolf{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;opacity:0;will-change:transform;transition:opacity .25s .2s}
+.wolf::before{content:'';position:absolute;inset:0;border-radius:50%;background:var(--oil);box-shadow:0 0 0 3px var(--bg),0 8px 18px rgba(0,0,0,.4);transform:scale(.2);transition:transform .55s cubic-bezier(.3,1.7,.5,1) .2s}
+[data-theme=ice] .wolf::before{background:var(--cool)}
+.route.wolfy .wolf::before{transform:none}
+.wolf img{position:absolute;left:14%;top:12%;width:72%;height:72%;object-fit:contain;transform:scale(.15) rotate(-30deg);transition:transform .6s cubic-bezier(.3,1.7,.5,1) .3s;filter:drop-shadow(0 0 .6px rgba(255,255,255,.5)) drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.route.wolfy .wolf{opacity:1}
+.route.wolfy .wolf img{transform:none;animation:howl 2.8s ease-in-out .9s infinite}
+@keyframes howl{0%,100%{transform:rotate(0)}30%{transform:rotate(-7deg) translateY(-2px)}60%{transform:rotate(3deg)}}
+.boom{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none}
+.boom i,.boom b{position:absolute;border-radius:50%}
+.boom .fl{left:-70px;top:-70px;width:140px;height:140px;background:radial-gradient(circle,#fffbe8 0,#ffd27a 18%,#ff9a2e 34%,rgba(255,90,0,.55) 52%,rgba(255,60,0,0) 70%);animation:bfl .9s cubic-bezier(.1,.8,.3,1) forwards}
+.boom .rg{left:-36px;top:-36px;width:72px;height:72px;border:3px solid #ffb04a;animation:brg .8s ease-out forwards}
+.boom .sm{left:-50px;top:-50px;width:100px;height:100px;background:radial-gradient(circle,rgba(40,40,46,.7),rgba(40,40,46,0) 68%);animation:bsm 1.5s ease-out .2s forwards;opacity:0}
+.boom u{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#ffd27a;box-shadow:0 0 6px 2px rgba(255,150,40,.8);animation:bdr .7s cubic-bezier(.1,.8,.3,1) forwards}
+.boom b{left:calc(var(--s)/-2);top:calc(var(--s)/-2);width:var(--s);height:var(--s);background:radial-gradient(circle at 34% 30%,#9aa0aa 0,#22252b 42%,#040405 100%);box-shadow:0 0 0 .6px rgba(255,255,255,.22);animation:bdr 1s cubic-bezier(.15,.7,.3,1) var(--d) forwards}
+@keyframes bfl{0%{transform:scale(.1);opacity:1}35%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+@keyframes brg{0%{transform:scale(.3);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+@keyframes bsm{0%{transform:scale(.4);opacity:0}25%{opacity:1}100%{transform:scale(2) translateY(-14px);opacity:0}}
+@keyframes bdr{0%{transform:none}75%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 22px)) scale(.35);opacity:0}}
 /* подсказка на обложке: листать вниз */
 .cue{position:absolute;left:50%;bottom:max(22px,3vh);z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;transform:translateX(-50%);font:600 11.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);text-decoration:none;opacity:calc(1 - var(--sy)*5);transition:color var(--fast)}
 .cue:hover{color:var(--ink)}
@@ -281,6 +302,9 @@ html:not([data-theme=ice]) .obj,html:not([data-theme=ice]) .ico3{filter:drop-sha
   .cta,.ghost{justify-content:center}
   .story{margin-top:0;--px:12px;--pl:34px;--rw:22px}
   .ship{width:16px;height:66px;margin:-42px 0 0 -8px}
+  .wolf{width:28px;height:28px;margin:-14px 0 0 -14px}
+  .wolf::before{box-shadow:0 0 0 2px var(--bg),0 4px 10px rgba(0,0,0,.4)}
+  .boom{scale:.7}
   .strait{display:none}
   .paws{display:none}
   .obj{height:76px;margin-bottom:16px}
@@ -313,6 +337,7 @@ html:not([data-theme=ice]) .obj,html:not([data-theme=ice]) .ico3{filter:drop-sha
   .ch[data-reveal] .next{opacity:1;transform:none}
   .next .ico,.cue i::after,.ship-b{animation:none}
   .ship-r{transition:none}
+  .wolf img,.wolf::before{transition:none;animation:none!important}
   .obj{opacity:1;transform:none;transition:none;animation:none!important}
   .paws i{transition:none}
   .fable mark{background-size:100% .16em;transition:none}

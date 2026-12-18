@@ -200,17 +200,25 @@ void main(){
   /* ---------- сказка: по маршруту слева плывёт танкер. Маршрут петляет от буйка к буйку (буёк = глава),
      пройденная часть закрашена, впереди пунктир. При прокрутке вверх танкер разворачивается ---------- */
   const story = document.querySelector('.story'), route = story && story.querySelector('.route');
-  let R = null, lastY = scrollY, dir = 1;
+  const mainEl = document.querySelector('main'), lastEl = document.querySelector('#method') || mainEl;
+  let R = null, lastY = scrollY, dir = 1, wolfy = null;
   function layRoute() {
     if (!route) return;
-    const svg = route.querySelector('.rt'), w = route.offsetWidth, h = story.offsetHeight, cx = w / 2;
-    if (!w || !h) return;
+    const svg = route.querySelector('.rt'), w = route.offsetWidth, hs = story.offsetHeight, cx = w / 2;
+    if (!w || !hs) return;
+    // после сказки маршрут уходит в поле слева от графика и тянется до конца страницы
+    const sr = story.getBoundingClientRect(), rr = route.getBoundingClientRect(), lr = lastEl.getBoundingClientRect();
+    const h = Math.max(hs, Math.round(lr.bottom - sr.top - 10));
+    const wf = route.querySelector('.wolf'), xt = cx + (Math.max((wf ? wf.offsetWidth : 28) / 2 + 1, sr.left / 2) - (rr.left + cx));
+    route.style.height = h + 'px';
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     const chs = [...story.querySelectorAll('.ch')];
     // буёк стоит на уровне первой строки текста главы; offsetTop не учитывает сдвиг из анимации появления
     const topIn = el => { let y = 0; while (el && el !== story) { y += el.offsetTop; el = el.offsetParent; } return y; };
     const nodes = chs.map(c => { const f = c.querySelector('.fable'); return topIn(f) + Math.min(30, f.offsetHeight / 2); });
-    const y0 = Math.max(0, nodes[0] - 90), y1 = h - 4, A = w * 0.36, stops = [y0, ...nodes, y1];
+    const n = nodes.length, y0 = Math.max(0, nodes[0] - 90), y1 = h - 4, A = w * 0.36, stops = [y0, ...nodes];
+    const ta = nodes[n - 1] + 60, tb = Math.max(ta + 80, hs);
+    const ease = t => t * t * (3 - 2 * t);
     // между соседними буйками маршрут делает один изгиб, по очереди влево и вправо
     const X = y => {
       if (y <= nodes[0]) return cx;
@@ -218,10 +226,12 @@ void main(){
         const a = stops[i], b = stops[i + 1];
         if (y <= b) return cx + (i % 2 ? A : -A) * Math.sin(Math.PI * (y - a) / (b - a));
       }
-      return cx;
+      if (y <= ta) return cx;
+      if (y <= tb) return cx + (xt - cx) * ease((y - ta) / (tb - ta));
+      return xt;
     };
     let d = '';
-    for (let y = y0; y <= y1; y += 6) d += (d ? 'L' : 'M') + X(y).toFixed(1) + ',' + y.toFixed(1);
+    for (let y = y0; y <= Math.min(y1, tb + 6); y += 6) d += (d ? 'L' : 'M') + X(y).toFixed(1) + ',' + y.toFixed(1);
     d += 'L' + X(y1).toFixed(1) + ',' + y1;
     svg.querySelector('.rt-plan').setAttribute('d', d);
     svg.querySelector('.rt-done').setAttribute('d', d);
@@ -229,23 +239,51 @@ void main(){
     // узкий пролив — у третьей главы, где волки перегородили дорогу к морю
     if (nodes[2] != null) route.style.setProperty('--sy3', nodes[2] + 'px');
     R = { X, y0, y1, nodes, chs, buoys: [...svg.querySelectorAll('.rt-buoys circle')], clip: svg.querySelector('.rtc'),
-          ship: route.querySelector('.ship'), turn: route.querySelector('.ship-r') };
+          ship: route.querySelector('.ship'), turn: route.querySelector('.ship-r'), wolf: route.querySelector('.wolf') };
+  }
+  // у третьей главы танкер взрывается: вспышка, кольцо и брызги нефти, дальше по маршруту бежит волк
+  function boom(x, y) {
+    if (reduce.matches) return;
+    const b = document.createElement('div'); b.className = 'boom'; b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    let h = '<i class="fl"></i><i class="rg"></i><i class="sm"></i>';
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * 2 * Math.PI + Math.random() * 0.4, r = 34 + Math.random() * 46, z = 4 + Math.random() * 9;
+      h += `<b style="--dx:${(Math.cos(a) * r).toFixed(1)}px;--dy:${(Math.sin(a) * r).toFixed(1)}px;--s:${z.toFixed(1)}px;--d:${(Math.random() * 0.08).toFixed(2)}s"></b>`;
+    }
+    for (let i = 0; i < 10; i++) {
+      const a = Math.random() * 2 * Math.PI, r = 40 + Math.random() * 60;
+      h += `<u style="--dx:${(Math.cos(a) * r).toFixed(1)}px;--dy:${(Math.sin(a) * r - 10).toFixed(1)}px"></u>`;
+    }
+    b.innerHTML = h; route.appendChild(b); setTimeout(() => b.remove(), 1600);
   }
   function sail() {
     if (!R) return;
-    const a = innerHeight * 0.55 - story.getBoundingClientRect().top, y = Math.max(R.y0, Math.min(R.y1, a));
+    // в самом низу страницы волк догоняет конец маршрута
+    const rest = document.documentElement.scrollHeight - innerHeight - scrollY;
+    const push = (innerHeight * 0.45 - 40) * Math.max(0, Math.min(1, 1 - rest / innerHeight));
+    const a = innerHeight * 0.55 + push - story.getBoundingClientRect().top, y = Math.max(R.y0, Math.min(R.y1, a));
     const x = R.X(y), k = (R.X(Math.min(R.y1, y + 4)) - R.X(Math.max(R.y0, y - 4))) / 8;
     R.clip.setAttribute('height', y.toFixed(1));
-    R.ship.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    const tr = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    R.ship.style.transform = tr;
+    if (R.wolf) R.wolf.style.transform = tr;
     // нос смотрит по ходу движения: вниз по маршруту или, если листают вверх, назад
     R.turn.style.transform = `rotate(${(-Math.atan(k) * 180 / Math.PI + (dir < 0 ? 180 : 0)).toFixed(1)}deg)`;
     R.buoys.forEach((c, i) => c.classList.toggle('on', a >= R.nodes[i] - 2));
     R.chs.forEach((c, i) => c.classList.toggle('on', a >= R.nodes[i] - 2));
+    const w = R.nodes[2] != null && a >= R.nodes[2] - 2;
+    if (w !== wolfy) {
+      if (wolfy === false && w) boom(R.X(R.nodes[2]), R.nodes[2]);
+      wolfy = w; route.classList.toggle('wolfy', w);
+    }
   }
   if (route) {
     layRoute();
-    new ResizeObserver(() => { layRoute(); sail(); }).observe(story);
-    document.fonts && document.fonts.ready.then(() => { layRoute(); sail(); });
+    const re = () => { layRoute(); sail(); };
+    new ResizeObserver(re).observe(story);
+    if (mainEl) new ResizeObserver(re).observe(mainEl);
+    addEventListener('resize', re);
+    document.fonts && document.fonts.ready.then(re);
   }
 
   /* ---------- прокрутка: навигация компактнее, блики и переливы смещаются ---------- */
