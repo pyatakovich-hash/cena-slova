@@ -1,6 +1,6 @@
 {
- "run": "2026-12-21T02:00:26Z",
- "seconds": 17,
+ "run": "2026-12-21T02:14:20Z",
+ "seconds": 4,
  "events": 401,
  "states": {
   "done": 269,
@@ -22,15 +22,14 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 1451,
- "dukascopy_days": 1,
+ "idle": 1452,
  "cfd": {
   "months": 10,
   "days": 37
  },
  "series": {
-  "h1": 4416,
-  "m5": 2529
+  "h1": 4417,
+  "m5": 2528
  },
  "usd_rub": 83.4458,
  "words": 160,
