@@ -1,6 +1,6 @@
 {
- "run": "2026-12-22T02:17:13Z",
- "seconds": 23,
+ "run": "2026-12-22T02:31:42Z",
+ "seconds": 3,
  "events": 401,
  "states": {
   "done": 269,
@@ -22,8 +22,7 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 1556,
- "dukascopy_days": 1,
+ "idle": 1557,
  "cfd": {
   "months": 10,
   "days": 38
