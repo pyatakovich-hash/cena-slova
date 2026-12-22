@@ -1,28 +1,40 @@
 {
- "run": "2026-12-22T18:46:43Z",
- "seconds": 2,
+ "run": "2026-12-22T19:00:22Z",
+ "seconds": 84,
  "events": 401,
  "states": {
-  "done": 269,
-  "closed": 132
+  "pending": 1,
+  "done": 271,
+  "closed": 129
  },
  "source_failures": {
-  "dukascopy": 0,
+  "dukascopy": 1,
   "yahoo": 0,
   "histdata": 0
  },
- "translator_failures": {},
- "with_prices": 288,
- "cnn": "ok: 38377 постов в архиве, 454 по теме с 2026-02-28",
+ "translator_failures": {
+  "google": 0
+ },
+ "with_prices": 291,
+ "cnn": "ok: 38482 постов в архиве, 461 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
- "yahoo_calls": 2,
- "translated": 0,
- "updated": [],
- "finished": 0,
+ "yahoo_calls": 6,
+ "translated": 7,
+ "updated": [
+  "ts-117831150056298432",
+  "ts-117825248937495045",
+  "ts-117824778784050448",
+  "ts-117822457137348739",
+  "ts-117820877690251852",
+  "ts-117769559060346854",
+  "ts-117768762071386597"
+ ],
+ "finished": 6,
+ "dukascopy_days": 2,
  "backlog": 0,
  "untranslated": 0,
- "idle": 1628,
+ "idle": 0,
  "cfd": {
   "months": 10,
   "days": 38
@@ -33,5 +45,7 @@
  },
  "usd_rub": 82.7624,
  "words": 160,
- "errors": []
+ "errors": [
+  "dukascopy-day ts-117769559060346854: URLError: <urlopen error timed out>"
+ ]
 }
