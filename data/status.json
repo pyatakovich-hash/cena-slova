@@ -1,6 +1,6 @@
 {
- "run": "2026-12-23T01:54:13Z",
- "seconds": 4,
+ "run": "2026-12-23T02:07:56Z",
+ "seconds": 31,
  "events": 401,
  "states": {
   "done": 272,
@@ -22,7 +22,7 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 30,
+ "idle": 31,
  "cfd": {
   "months": 10,
   "days": 38
@@ -33,5 +33,7 @@
  },
  "usd_rub": 82.7624,
  "words": 160,
- "errors": []
+ "errors": [
+  "cfd dukascopy 2026-12-22: TimeoutError: The read operation timed out"
+ ]
 }
