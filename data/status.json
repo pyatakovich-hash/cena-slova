@@ -1,13 +1,13 @@
 {
- "run": "2026-12-24T07:45:34Z",
- "seconds": 3,
+ "run": "2026-12-24T07:59:11Z",
+ "seconds": 39,
  "events": 401,
  "states": {
   "closed": 130,
   "done": 271
  },
  "source_failures": {
-  "dukascopy": 0,
+  "dukascopy": 1,
   "yahoo": 0,
   "histdata": 0
  },
@@ -16,22 +16,26 @@
  "cnn": "ok: 38517 постов в архиве, 463 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
- "yahoo_calls": 2,
+ "yahoo_calls": 3,
  "translated": 0,
- "updated": [],
+ "updated": [
+  "ts-117833490386272386"
+ ],
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 160,
+ "idle": 161,
  "cfd": {
   "months": 10,
   "days": 40
  },
  "series": {
   "h1": 4482,
-  "m5": 2493
+  "m5": 2490
  },
  "usd_rub": 82.3316,
  "words": 160,
- "errors": []
+ "errors": [
+  "dukascopy-day ts-117833490386272386: URLError: <urlopen error timed out>"
+ ]
 }
