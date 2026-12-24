@@ -1,6 +1,6 @@
 {
- "run": "2026-12-24T03:21:06Z",
- "seconds": 87,
+ "run": "2026-12-24T03:36:07Z",
+ "seconds": 13,
  "events": 401,
  "states": {
   "pending": 1,
@@ -15,7 +15,7 @@
  "translator_failures": {},
  "with_prices": 291,
  "cnn": "ok: 38517 постов в архиве, 463 по теме с 2026-02-28",
- "dukascopy_files": 1,
+ "dukascopy_files": 0,
  "dukascopy_missing": 0,
  "yahoo_calls": 3,
  "translated": 0,
@@ -25,7 +25,7 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 141,
+ "idle": 142,
  "cfd": {
   "months": 10,
   "days": 40
@@ -37,6 +37,6 @@
  "usd_rub": 82.3316,
  "words": 160,
  "errors": [
-  "dukascopy ts-117838237324657769: URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>"
+  "dukascopy ts-117838237324657769: HTTPError: HTTP Error 503: Service Unavailable"
  ]
 }
