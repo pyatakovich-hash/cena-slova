@@ -1,6 +1,6 @@
 {
- "run": "2026-12-25T01:47:17Z",
- "seconds": 4,
+ "run": "2026-12-25T02:01:05Z",
+ "seconds": 8,
  "events": 401,
  "states": {
   "closed": 130,
@@ -22,16 +22,18 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 239,
+ "idle": 240,
  "cfd": {
   "months": 10,
   "days": 40
  },
  "series": {
   "h1": 4487,
-  "m5": 2355
+  "m5": 2352
  },
  "usd_rub": 82.0458,
  "words": 160,
- "errors": []
+ "errors": [
+  "cfd dukascopy 2026-12-24: HTTPError: HTTP Error 503: Service Unavailable"
+ ]
 }
