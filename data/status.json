@@ -1,6 +1,6 @@
 {
- "run": "2026-12-25T17:31:43Z",
- "seconds": 3,
+ "run": "2026-12-25T17:45:38Z",
+ "seconds": 8,
  "events": 401,
  "states": {
   "closed": 130,
@@ -22,16 +22,17 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 308,
+ "idle": 309,
  "cfd": {
   "months": 10,
   "days": 41
  },
  "series": {
   "h1": 4495,
-  "m5": 2276
+  "m5": 2274
  },
- "usd_rub": 81.904,
  "words": 160,
- "errors": []
+ "errors": [
+  "cbr: HTTPError: HTTP Error 503: Service Unavailable"
+ ]
 }
