@@ -1,6 +1,6 @@
 {
- "run": "2026-12-27T21:47:48Z",
- "seconds": 4,
+ "run": "2026-12-27T22:01:22Z",
+ "seconds": 38,
  "events": 401,
  "states": {
   "pending": 1,
@@ -8,7 +8,7 @@
   "done": 270
  },
  "source_failures": {
-  "dukascopy": 0,
+  "dukascopy": 1,
   "yahoo": 0,
   "histdata": 0
  },
@@ -21,9 +21,9 @@
  "translated": 0,
  "updated": [],
  "finished": 0,
- "backlog": 0,
+ "backlog": 1,
  "untranslated": 0,
- "idle": 537,
+ "idle": 538,
  "cfd": {
   "months": 10,
   "days": 43
@@ -34,5 +34,7 @@
  },
  "usd_rub": 81.904,
  "words": 160,
- "errors": []
+ "errors": [
+  "dukascopy ts-117859658060474633: HTTPError: HTTP Error 503: Service Unavailable"
+ ]
 }
