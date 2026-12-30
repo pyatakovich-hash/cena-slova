@@ -1,6 +1,6 @@
 {
- "run": "2026-12-30T13:58:51Z",
- "seconds": 3,
+ "run": "2026-12-30T14:12:31Z",
+ "seconds": 45,
  "events": 401,
  "states": {
   "done": 270,
@@ -22,16 +22,17 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 269,
+ "idle": 270,
  "cfd": {
   "months": 10,
   "days": 46
  },
  "series": {
-  "h1": 4551,
+  "h1": 4552,
   "m5": 2230
  },
- "usd_rub": 82.081,
  "words": 160,
- "errors": []
+ "errors": [
+  "cbr: URLError: <urlopen error timed out>"
+ ]
 }
