@@ -1,6 +1,6 @@
 {
- "run": "2026-12-31T00:01:07Z",
- "seconds": 4,
+ "run": "2026-12-31T00:14:45Z",
+ "seconds": 5,
  "events": 401,
  "states": {
   "done": 270,
@@ -22,7 +22,8 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 313,
+ "idle": 314,
+ "histdata_months": 1,
  "cfd": {
   "months": 10,
   "days": 46
