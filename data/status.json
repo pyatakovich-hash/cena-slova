@@ -1,6 +1,6 @@
 {
- "run": "2027-01-01T02:00:29Z",
- "seconds": 8,
+ "run": "2027-01-01T02:14:00Z",
+ "seconds": 9,
  "events": 401,
  "states": {
   "done": 270,
@@ -22,14 +22,14 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 7,
+ "idle": 8,
  "cfd": {
   "months": 10,
   "days": 47
  },
  "series": {
   "h1": 4580,
-  "m5": 2221
+  "m5": 2218
  },
  "usd_rub": 83.0028,
  "words": 160,
