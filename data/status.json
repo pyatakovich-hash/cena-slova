@@ -1,5 +1,5 @@
 {
- "run": "2027-01-01T00:39:06Z",
+ "run": "2027-01-01T00:52:44Z",
  "seconds": 8,
  "events": 401,
  "states": {
@@ -22,7 +22,7 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 1,
+ "idle": 2,
  "cfd": {
   "months": 10,
   "days": 47
