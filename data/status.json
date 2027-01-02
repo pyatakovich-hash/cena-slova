@@ -1,5 +1,5 @@
 {
- "run": "2027-01-02T08:57:11Z",
+ "run": "2027-01-02T09:10:39Z",
  "seconds": 3,
  "events": 401,
  "states": {
@@ -13,7 +13,7 @@
  },
  "translator_failures": {},
  "with_prices": 288,
- "cnn": "ok: 38585 постов в архиве, 470 по теме с 2026-02-28",
+ "cnn": "ok: 38586 постов в архиве, 470 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
  "yahoo_calls": 2,
@@ -22,7 +22,7 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 12,
+ "idle": 13,
  "cfd": {
   "months": 10,
   "days": 49
