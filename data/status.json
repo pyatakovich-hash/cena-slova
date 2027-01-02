@@ -1,6 +1,6 @@
 {
- "run": "2027-01-02T12:33:41Z",
- "seconds": 3,
+ "run": "2027-01-02T12:47:09Z",
+ "seconds": 6,
  "events": 401,
  "states": {
   "closed": 133,
@@ -22,7 +22,8 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 28,
+ "idle": 29,
+ "histdata_months": 1,
  "cfd": {
   "months": 10,
   "days": 49
