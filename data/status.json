@@ -1,6 +1,6 @@
 {
- "run": "2027-01-02T04:21:52Z",
- "seconds": 3,
+ "run": "2027-01-02T04:35:32Z",
+ "seconds": 2,
  "events": 401,
  "states": {
   "pending": 1,
@@ -23,7 +23,7 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 1,
+ "idle": 2,
  "cfd": {
   "months": 10,
   "days": 49
