@@ -1,9 +1,10 @@
 {
- "run": "2027-01-02T17:31:45Z",
- "seconds": 2,
+ "run": "2027-01-02T17:45:29Z",
+ "seconds": 8,
  "events": 401,
  "states": {
-  "closed": 133,
+  "pending": 1,
+  "closed": 132,
   "done": 268
  },
  "source_failures": {
@@ -11,18 +12,21 @@
   "yahoo": 0,
   "histdata": 0
  },
- "translator_failures": {},
+ "translator_failures": {
+  "google": 1,
+  "mymemory": 0
+ },
  "with_prices": 288,
- "cnn": "ok: 38586 постов в архиве, 470 по теме с 2026-02-28",
+ "cnn": "ok: 38587 постов в архиве, 471 по теме с 2026-02-28",
  "dukascopy_files": 0,
  "dukascopy_missing": 0,
- "yahoo_calls": 2,
- "translated": 0,
+ "yahoo_calls": 3,
+ "translated": 1,
  "updated": [],
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 50,
+ "idle": 51,
  "cfd": {
   "months": 10,
   "days": 49
@@ -33,5 +37,7 @@
  },
  "usd_rub": 83.0028,
  "words": 160,
- "errors": []
+ "errors": [
+  "перевод google: HTTPError: HTTP Error 429: Too Many Requests"
+ ]
 }
