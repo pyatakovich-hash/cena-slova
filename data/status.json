@@ -1,6 +1,6 @@
 {
- "run": "2027-01-02T02:00:36Z",
- "seconds": 38,
+ "run": "2027-01-02T02:14:57Z",
+ "seconds": 11,
  "events": 401,
  "states": {
   "pending": 2,
@@ -23,7 +23,7 @@
  "finished": 0,
  "backlog": 0,
  "untranslated": 0,
- "idle": 113,
+ "idle": 114,
  "cfd": {
   "months": 10,
   "days": 48
@@ -35,6 +35,6 @@
  "usd_rub": 83.0028,
  "words": 160,
  "errors": [
-  "cfd dukascopy 2027-01-01: URLError: <urlopen error timed out>"
+  "cfd dukascopy 2027-01-01: HTTPError: HTTP Error 503: Service Unavailable"
  ]
 }
